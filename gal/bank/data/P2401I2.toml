@@ -264,7 +264,7 @@ topic = "eigen"
 page = 3
 task = "eigen"
 text = "c) Posto k = 0, determinare autovalori e autospazi della matrice A."
-data = { A = [[0, 0, 0], [1, -1, 2], [0, 0, 1]], keep = ["spectrum", "basis of V"] }
+data = { A = [[0, 0, 0], [1, -1, 2], [0, 0, 1]], keep = ["spettro", "base di V"] }
 
 
 [[item]]

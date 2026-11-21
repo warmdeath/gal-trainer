@@ -70,7 +70,7 @@ def _to_mpoly(v) -> MPoly:
     if isinstance(v, MPoly):
         return v
     if not v.is_rational():
-        raise ParseError("square roots can only appear in purely numerical answers")
+        raise ParseError("le radici quadrate possono comparire solo in risposte puramente numeriche")
     return MPoly.const(v.coef)
 
 
@@ -101,23 +101,23 @@ def _mul(a, b):
 def _div(a, b):
     a, b = _norm(a), _norm(b)
     if not isinstance(b, Surd):
-        raise ParseError("division by an expression containing variables is not allowed")
+        raise ParseError("non è ammessa la divisione per un'espressione che contiene variabili")
     if b.coef == 0:
-        raise ParseError("division by zero")
+        raise ParseError("divisione per zero")
     if isinstance(a, Surd):
         return a / b
     if not b.is_rational():
-        raise ParseError("cannot divide a polynomial by a square root")
+        raise ParseError("non si può dividere un polinomio per una radice quadrata")
     return a * MPoly.const(1 / b.coef)
 
 
 def _pow(a, b):
     b = _norm(b)
     if not (isinstance(b, Surd) and b.is_rational() and b.coef.denominator == 1 and b.coef >= 0):
-        raise ParseError("exponents must be non-negative integers")
+        raise ParseError("gli esponenti devono essere interi non negativi")
     k = int(b.coef)
     if k > 64:
-        raise ParseError("exponent too large")
+        raise ParseError("esponente troppo grande")
     out = Surd(1)
     for _ in range(k):
         out = _mul(out, a)
@@ -135,7 +135,7 @@ def _tokenize(s: str) -> list[tuple[str, str]]:
     while pos < len(s):
         m = _TOKEN.match(s, pos)
         if not m or m.end() == pos:
-            raise ParseError(f"I can't read '{s[pos:]}'")
+            raise ParseError(f"Non riesco a leggere '{s[pos:]}'")
         num, sq, name, op = m.groups()
         if num is not None:
             out.append(("num", num))
@@ -165,10 +165,10 @@ class _Parser:
 
     def parse(self):
         if not self.toks:
-            raise ParseError("empty answer")
+            raise ParseError("risposta vuota")
         v = self.expr()
         if self.peek()[0] != "eof":
-            raise ParseError(f"unexpected '{self.peek()[1]}'")
+            raise ParseError(f"simbolo inatteso: '{self.peek()[1]}'")
         return _norm(v)
 
     def expr(self):
@@ -221,25 +221,25 @@ class _Parser:
                 self.take()
                 inner = _norm(self.expr())
                 if self.take() != ("op", ")"):
-                    raise ParseError("missing ')'")
+                    raise ParseError("manca ')'")
             else:
                 inner = _norm(self.atom())
             if not isinstance(inner, Surd) or not inner.is_rational():
-                raise ParseError("sqrt(...) must contain a rational number")
+                raise ParseError("sqrt(...) deve contenere un numero razionale")
             if inner.coef < 0:
-                raise ParseError("square root of a negative number")
+                raise ParseError("radice quadrata di un numero negativo")
             return Surd.sqrt(inner.coef)
         if k == "name":
             if val in self.vars:
                 return MPoly.var(val)
-            raise ParseError(f"unknown symbol '{val}'" + (
-                f" (allowed variables: {', '.join(sorted(self.vars))})" if self.vars else ""))
+            raise ParseError(f"simbolo sconosciuto '{val}'" + (
+                f" (variabili ammesse: {', '.join(sorted(self.vars))})" if self.vars else ""))
         if (k, val) == ("op", "("):
             v = self.expr()
             if self.take() != ("op", ")"):
-                raise ParseError("missing ')'")
+                raise ParseError("manca ')'")
             return v
-        raise ParseError(f"unexpected '{val or 'end of input'}'")
+        raise ParseError(f"simbolo inatteso: '{val or 'fine della risposta'}'")
 
 
 def parse_expr(s: str, variables: Sequence[str] = ()):
@@ -249,21 +249,21 @@ def parse_expr(s: str, variables: Sequence[str] = ()):
 def parse_real(s: str) -> Surd:
     v = parse_expr(s)
     if not isinstance(v, Surd):
-        raise ParseError("expected a number")
+        raise ParseError("atteso un numero")
     return v
 
 
 def parse_scalar(s: str) -> Fraction:
     v = parse_real(s)
     if not v.is_rational():
-        raise ParseError("expected a rational number (fraction), not a square root")
+        raise ParseError("atteso un numero razionale (frazione), non una radice quadrata")
     return v.coef
 
 
 def parse_int(s: str) -> int:
     q = parse_scalar(s)
     if q.denominator != 1:
-        raise ParseError("expected an integer")
+        raise ParseError("atteso un numero intero")
     return int(q)
 
 
@@ -271,7 +271,7 @@ def parse_poly(s: str, var: str = "t") -> Poly:
     v = parse_expr(s, [var])
     if isinstance(v, Surd):
         if not v.is_rational():
-            raise ParseError("coefficients must be rational")
+            raise ParseError("i coefficienti devono essere razionali")
         return Poly([v.coef])
     coeffs: dict[int, Fraction] = {}
     for mono, c in v.t.items():
@@ -321,7 +321,7 @@ def _matching(s: str) -> bool:
 def _entries(s: str) -> list[str]:
     s = _strip_brackets(s)
     if not s:
-        raise ParseError("empty vector")
+        raise ParseError("vettore vuoto")
     if "," in s:
         parts = split_top(s, ",")
     else:
@@ -335,23 +335,23 @@ def _entries(s: str) -> list[str]:
             parts.append(carry + tok)
             carry = ""
         if carry:
-            raise ParseError("dangling sign")
+            raise ParseError("segno isolato (dangling sign)")
     if any(p == "" for p in parts):
-        raise ParseError("empty entry in vector")
+        raise ParseError("componente vuota nel vettore")
     return parts
 
 
 def parse_vector(s: str, n: int | None = None) -> list[Fraction]:
     v = [parse_scalar(p) for p in _entries(s)]
     if n is not None and len(v) != n:
-        raise ParseError(f"expected a vector with {n} components, got {len(v)}")
+        raise ParseError(f"atteso un vettore con {n} componenti, ricevute {len(v)}")
     return v
 
 
 def parse_vectors(s: str, n: int | None = None) -> list[list[Fraction]]:
     """Several vectors: '(1,0,1); (0,1,1)'  or  '(1,0,1), (0,1,1)'  or 'none'."""
     s = s.strip()
-    if s.lower() in ("", "none", "empty", "{}", "0 vectors", "nessuno", "vuota", "∅"):
+    if s.lower() in ("", "none", "empty", "{}", "0 vectors", "nessuno", "nessuna", "vuoto", "vuota", "∅"):
         return []
     s2 = s
     low = s2.lower()
@@ -381,14 +381,14 @@ def parse_matrix(s: str, shape: tuple[int, int] | None = None) -> Matrix:
     except ValueError as e:
         if isinstance(e, ParseError):
             raise
-        raise ParseError("all rows must have the same length (separate rows with ';')") from None
+        raise ParseError("tutte le righe devono avere la stessa lunghezza (separa le righe con ';')") from None
     if shape and M.shape != shape:
-        raise ParseError(f"expected a {shape[0]}x{shape[1]} matrix, got {M.m}x{M.n}")
+        raise ParseError(f"attesa una matrice {shape[0]}x{shape[1]}, ricevuta {M.m}x{M.n}")
     return M
 
 
 NONE_WORDS = {"none", "no solution", "no solutions", "nessuna", "impossible", "impossibile",
-              "empty", "vuoto", "∅", "{}"}
+              "empty", "vuoto", "vuota", "nessuno", "nessuna soluzione", "∅", "{}"}
 
 
 def parse_param(s: str, n: int) -> tuple[list[Fraction], list[list[Fraction]]] | None:
@@ -421,7 +421,7 @@ def parse_param(s: str, n: int) -> tuple[list[Fraction], list[list[Fraction]]] |
             dirs.append([sign * x for x in parse_vector(body, n)])
             continue
         if have_point:
-            raise ParseError("only one constant vector is allowed; write directions as t(...)")
+            raise ParseError("è ammesso un solo vettore costante; scrivi le direzioni come t(...)")
         point = [sign * x for x in parse_vector(term, n)]
         have_point = True
     return point, dirs
@@ -448,17 +448,17 @@ def parse_equations(s: str, names: Sequence[str]) -> list[tuple[list[Fraction], 
         if not part:
             continue
         if part.count("=") != 1:
-            raise ParseError(f"each equation needs exactly one '=': '{part}'")
+            raise ParseError(f"ogni equazione deve avere esattamente un '=': '{part}'")
         lhs, rhs = part.split("=")
         v = _add(_to_mpoly(_norm(parse_expr(lhs, names))),
                  _mul(Surd(-1), _to_mpoly(_norm(parse_expr(rhs, names)))))
         v = _to_mpoly(_norm(v))
         if v.degree() > 1:
-            raise ParseError("equations must be linear")
+            raise ParseError("le equazioni devono essere lineari")
         coeffs = [v.t.get((x,), Fraction(0)) for x in names]
         eqs.append((coeffs, -v.const_value()))
     if not eqs:
-        raise ParseError("no equations found")
+        raise ParseError("nessuna equazione trovata")
     return eqs
 
 
@@ -472,4 +472,4 @@ def parse_yesno(s: str) -> bool:
         return True
     if w in NO:
         return False
-    raise ParseError("answer yes or no (y/n)")
+    raise ParseError("rispondi sì o no (s/n)")

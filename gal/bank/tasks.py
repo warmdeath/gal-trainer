@@ -71,14 +71,14 @@ def _names(d, n):
 def t_open(d, text):
     """Proofs, examples, discussions: self-assessed against a model answer."""
     sol = d.get("solution", "")
-    return "", [("self-check", OpenAns(sol or "No model answer yet: compare with the handwritten "
-                                             "solution of the esercitazione, if any."))], []
+    return "", [("autovalutazione", OpenAns(sol or "Ancora nessuna risposta modello: confronta con la soluzione "
+                                             "scritta a mano dell'esercitazione, se c'è."))], []
 
 
 @task("yesno")
 def t_yesno(d, text):
     why = d.get("why", "")
-    return "", [("yes / no", YesNoAns(bool(d["answer"]), why))], [why] if why else []
+    return "", [("sì / no", YesNoAns(bool(d["answer"]), why))], [why] if why else []
 
 
 @task("values")
@@ -109,8 +109,8 @@ class _AcceptChoice(ChoiceAns):
             for k in self.also:
                 if ChoiceAns(self.options, k).check(text).ok:
                     from ..exercise import Check
-                    return Check.right(f"accepted — the intended answer is {chr(97 + self.correct)}), "
-                                       "but this option is also true as worded")
+                    return Check.right(f"accettata — la risposta prevista è {chr(97 + self.correct)}), "
+                                       "ma anche questa opzione è vera così come è scritta")
         return res
 
 
@@ -126,11 +126,11 @@ def t_mcq(d, text):
     ans = MultiChoiceAns(opts, idx, why) if multi else ChoiceAns(opts, idx[0], why)
     if d.get("accept") and not multi:     # equally valid alternatives (ambiguous original wording)
         ans = _AcceptChoice(opts, idx[0], why, [ord(c.lower()) - 97 for c in d["accept"]])
-    steps = [f"{chr(97 + i)}) {'TRUE ' if i in idx else 'false'} — {why[i]}" for i in sorted(why)]
+    steps = [f"{chr(97 + i)}) {'VERA ' if i in idx else 'falsa'} — {why[i]}" for i in sorted(why)]
     if isinstance(raw, str) and raw:
-        steps = [f"Correct: {', '.join(chr(97 + i) + ')' for i in idx)}  {opts[idx[0]] if len(idx) == 1 else ''}".rstrip(),
+        steps = [f"Corrette: {', '.join(chr(97 + i) + ')' for i in idx)}  {opts[idx[0]] if len(idx) == 1 else ''}".rstrip(),
                  raw]
-    return ans.render(), [("answer", ans)], steps
+    return ans.render(), [("risposta", ans)], steps
 
 
 # ------------------------------------------------------------------ chapter 1
@@ -148,11 +148,11 @@ def t_nsol(d, text):
     Ab = M_(d["Ab"])
     A, b = Ab.submatrix(range(Ab.m), range(Ab.n - 1)), Ab.col(Ab.n - 1)
     s = solve(A, b)
-    opts = ["no solutions", "exactly one solution", "infinitely many solutions"]
+    opts = ["nessuna soluzione", "esattamente una soluzione", "infinite soluzioni"]
     k = {"none": 0, "unique": 1, "inf": 2}[s.kind]
-    parts = [("how many", ChoiceAns(opts, k))]
+    parts = [("quante", ChoiceAns(opts, k))]
     if s.kind == "inf":
-        parts.append(("number of free parameters", IntAns(A.n - s.rank_A)))
+        parts.append(("numero di parametri liberi", IntAns(A.n - s.rank_A)))
     return named("(A|b)", Ab, aug=A.n), parts, s.steps
 
 
@@ -161,7 +161,7 @@ def t_rank(d, text):
     A = M_(d["A"])
     red = row_reduce(A)
     return named(d.get("name", "A"), A), [(f"rg({d.get('name', 'A')})", IntAns(red.rank))], red.steps + [
-        f"{red.rank} pivots ⇒ rg = {red.rank}"]
+        f"{red.rank} pivot ⇒ rg = {red.rank}"]
 
 
 @task("homog")
@@ -172,7 +172,7 @@ def t_homog(d, text):
     s = solve(A, [0] * A.m)
     nm = d.get("name", "A")
     return named(nm, A), [(f"rg({nm})", IntAns(A.n - len(K))),
-                          ("basis of Sol(A|0) ('none' if {0})", SpanAns(K, A.n, "Sol(A|0)"))], s.steps
+                          ("base di Sol(A|0) ('nessuno' se {0})", SpanAns(K, A.n, "Sol(A|0)"))], s.steps
 
 
 @task("det")
@@ -187,7 +187,7 @@ def t_inverse(d, text):
     A = M_(d["A"])
     nm = d.get("name", "A")
     inv, steps = inverse_steps(A)
-    parts = [("invertible?", YesNoAns(inv is not None, steps[-1]))]
+    parts = [("invertibile?", YesNoAns(inv is not None, steps[-1]))]
     if inv is not None:
         parts.append((f"{nm}^-1", MatrixAns(inv)))
     return named(nm, A), parts, steps
@@ -208,7 +208,7 @@ def eval_matrix_expr(expr: str, mats: dict[str, Matrix]):
         if not m or m.end() == pos:
             if expr[pos:].strip() == "":
                 break
-            raise TaskError(f"bad expression {expr!r}")
+            raise TaskError(f"espressione non valida {expr!r}")
         toks.append(m.group(1) or m.group(2) or m.group(3))
         pos = m.end()
     i = 0
@@ -227,7 +227,7 @@ def eval_matrix_expr(expr: str, mats: dict[str, Matrix]):
             op = take()
             w = term()
             if v.shape != w.shape:
-                raise _Undefined(f"{op}: different sizes {v.m}×{v.n} and {w.m}×{w.n}")
+                raise _Undefined(f"{op}: dimensioni diverse {v.m}×{v.n} e {w.m}×{w.n}")
             v = v + w if op == "+" else v - w
         return v
 
@@ -241,7 +241,7 @@ def eval_matrix_expr(expr: str, mats: dict[str, Matrix]):
                 v = w.scale(v)
                 continue
             if v.n != w.m:
-                raise _Undefined(f"product {v.m}×{v.n} · {w.m}×{w.n}: columns ≠ rows")
+                raise _Undefined(f"prodotto {v.m}×{v.n} · {w.m}×{w.n}: colonne ≠ righe")
             v = v * w
         return v
 
@@ -250,13 +250,13 @@ def eval_matrix_expr(expr: str, mats: dict[str, Matrix]):
         if t == "-":
             return factor().scale(-1)
         if t is None:
-            raise TaskError("unexpected end")
+            raise TaskError("fine inattesa")
         if t.isdigit():
             return Fraction(int(t))
         if t == "(":
             v = expr_()
             if take() != ")":
-                raise TaskError("missing )")
+                raise TaskError("manca )")
         else:
             v = mats[t]
         while peek() and peek().startswith("^"):
@@ -265,21 +265,21 @@ def eval_matrix_expr(expr: str, mats: dict[str, Matrix]):
                 v = v.T
             elif p == "^-1":
                 if not v.is_square:
-                    raise _Undefined("only square matrices can be inverted")
+                    raise _Undefined("solo le matrici quadrate si possono invertire")
                 inv = inverse(v)
                 if inv is None:
-                    raise _Undefined("the matrix is singular (det = 0): no inverse")
+                    raise _Undefined("la matrice è singolare (det = 0): niente inversa")
                 v = inv
             else:
                 k = int(p[1:])
                 if not v.is_square:
-                    raise _Undefined("powers need a square matrix")
+                    raise _Undefined("le potenze richiedono una matrice quadrata")
                 v = _fast_pow(v, k)
         return v
 
     v = expr_()
     if i != len(toks):
-        raise TaskError(f"trailing tokens in {expr!r}")
+        raise TaskError(f"simboli in eccesso in {expr!r}")
     return v
 
 
@@ -304,8 +304,8 @@ def t_matexpr(d, text):
             parts.append((lbl, MaybeMatrixAns(R)))
             steps.append(hcat(f"{lbl} = {expr} = " if lbl != expr else f"{expr} = ", fm(R)))
         except _Undefined as e:
-            parts.append((lbl, MaybeMatrixAns(None, why_undefined=f"Not defined: {e}.")))
-            steps.append(f"{expr}: not defined ({e}).")
+            parts.append((lbl, MaybeMatrixAns(None, why_undefined=f"Non definita: {e}.")))
+            steps.append(f"{expr}: non definita ({e}).")
     shown = named_many(*[(k, v) for k, v in mats.items()]) if d.get("show", True) else ""
     return shown, parts, steps
 
@@ -324,14 +324,14 @@ def t_indep(d, text):
     n = len(vs[0])
     r = span_rank(vs)
     red = row_reduce(Matrix.from_cols(vs))
-    steps = ["Coordinates as columns:", indent(fm(Matrix.from_cols(vs)))] + red.steps + [
-        f"rank = {r}; {len(vs)} vectors; dim V = {n}.",
-        f"independent ⇔ rank = #vectors: {'yes' if r == len(vs) else 'no'};  "
-        f"generators ⇔ rank = dim V: {'yes' if r == n else 'no'}."]
-    parts = [("linearly independent?", YesNoAns(r == len(vs), steps[-1]))]
+    steps = ["Coordinate come colonne:", indent(fm(Matrix.from_cols(vs)))] + red.steps + [
+        f"rango = {r}; {len(vs)} vettori; dim V = {n}.",
+        f"indipendenti ⇔ rango = #vettori: {'sì' if r == len(vs) else 'no'};  "
+        f"generatori ⇔ rango = dim V: {'sì' if r == n else 'no'}."]
+    parts = [("linearmente indipendenti?", YesNoAns(r == len(vs), steps[-1]))]
     if d.get("ask_generators", True):
-        parts.append(("generators of V?", YesNoAns(r == n, steps[-1])))
-    extra = "Vectors: " + ",  ".join(labels)
+        parts.append(("generatori di V?", YesNoAns(r == n, steps[-1])))
+    extra = "Vettori: " + ",  ".join(labels)
     if d.get("coords_note"):
         extra += "\n(" + d["coords_note"] + ")"
     return extra, parts, steps
@@ -343,10 +343,10 @@ def t_basis_span(d, text):
     n = len(vs[0])
     basis = column_space_basis(Matrix.from_cols(vs)) if vs else []
     red = row_reduce(Matrix.from_cols(vs))
-    steps = red.steps + [f"dim = {len(basis)}; basis (pivot columns): {fvs(basis)}"]
+    steps = red.steps + [f"dim = {len(basis)}; base (colonne dei pivot): {fvs(basis)}"]
     shown = "" if d.get("hide") else "W = Span(" + ", ".join(labels) + ")"
     return (shown + (f"\n({d['coords_note']})" if d.get("coords_note") else "")).strip(), \
-        [("dim W", IntAns(len(basis))), ("a basis of W (coordinates)", SpanAns(basis, n))], steps
+        [("dim W", IntAns(len(basis))), ("una base di W (coordinate)", SpanAns(basis, n))], steps
 
 
 @task("basis_eqs")
@@ -357,7 +357,7 @@ def t_basis_eqs(d, text):
     s = solve(A, [0] * A.m, names)
     eqs = ";  ".join(f"{flin(A.row(i), names)} = 0" for i in range(A.m))
     return ("" if d.get("hide") else f"W = {{ {eqs} }}") + (f"\n({d['coords_note']})" if d.get("coords_note") else ""), \
-        [("dim W", IntAns(len(K))), ("a basis of W (coordinates)", SpanAns(K, A.n))], s.steps
+        [("dim W", IntAns(len(K))), ("una base di W (coordinate)", SpanAns(K, A.n))], s.steps
 
 
 @task("coords")
@@ -367,10 +367,10 @@ def t_coords(d, text):
              (f"\n({d['coords_note']})" if d.get("coords_note") else ""))
     if len(B) != len(B[0]) or span_rank(B) < len(B):
         r = span_rank(B)
-        why = f"rank of the coordinate vectors = {r} < {len(B[0])}: not a basis."
-        return shown, [("is it a basis?", YesNoAns(False, why))], [why]
+        why = f"rango dei vettori delle coordinate = {r} < {len(B[0])}: non è una base."
+        return shown, [("è una base?", YesNoAns(False, why))], [why]
     s = solve(Matrix.from_cols(B), v, [f"λ{i + 1}" for i in range(len(B))])
-    return shown, [("is it a basis?", YesNoAns(True)), ("coordinates of v", VectorAns(s.particular))], s.steps
+    return shown, [("è una base?", YesNoAns(True)), ("coordinate di v", VectorAns(s.particular))], s.steps
 
 
 class CompleteAns(Answer):
@@ -381,21 +381,21 @@ class CompleteAns(Answer):
         super().__init__()
         self.given, self.model, self.n = given, model, n
         self.need = n - span_rank(given)
-        self.fmt_hint = f"{self.need} vector(s) separated by ';'"
+        self.fmt_hint = f"{self.need} vettori separati da ';'"
 
     def check(self, text):
         from ..core.parse import ParseError, parse_vectors
         from ..exercise import Check
         xs = parse_vectors(text, self.n)
         if len(xs) != self.need:
-            raise ParseError(f"give exactly {self.need} vector(s)")
+            raise ParseError(f"dai esattamente {self.need} vettori")
         if span_rank(self.given + xs) == self.n:
             return Check.right()
-        return Check.wrong("Together with the given vectors they do not span K^n: some vector you added "
-                           "is in the span of the others.")
+        return Check.wrong("Insieme ai vettori dati non generano K^n: qualche vettore che hai aggiunto "
+                           "sta nello Span degli altri.")
 
     def show(self):
-        return fvs(self.model) + "  (many other choices work)"
+        return fvs(self.model) + "  (vanno bene molte altre scelte)"
 
     def typed(self):
         return fvs(self.model)
@@ -416,14 +416,14 @@ def t_complete_basis(d, text):
     n = len(vs[0])
     r = span_rank(vs)
     extra = complete_with_canonical(vs, n)
-    steps = [f"rank of the given vectors = {r}" + (" (independent)" if r == len(vs) else " (dependent!)"),
-             "Add canonical vectors e_i one at a time, keeping those that increase the rank:",
-             f"e.g. {fvs(extra)}"]
+    steps = [f"rango dei vettori dati = {r}" + (" (indipendenti)" if r == len(vs) else " (dipendenti!)"),
+             "Aggiungi i vettori canonici e_i uno alla volta, tenendo quelli che aumentano il rango:",
+             f"es. {fvs(extra)}"]
     parts = []
     if d.get("ask_indep", True):
-        parts.append(("are the given vectors independent?", YesNoAns(r == len(vs))))
-    parts.append((f"{n - r} vector(s) completing them to span K^{n}", CompleteAns(vs, extra, n)))
-    return "Vectors: " + ",  ".join(labels) + (f"\n({d['coords_note']})" if d.get("coords_note") else ""), parts, steps
+        parts.append(("i vettori dati sono indipendenti?", YesNoAns(r == len(vs))))
+    parts.append((f"{n - r} vettori che li completano a generatori di K^{n}", CompleteAns(vs, extra, n)))
+    return "Vettori: " + ",  ".join(labels) + (f"\n({d['coords_note']})" if d.get("coords_note") else ""), parts, steps
 
 
 @task("in_span")
@@ -431,7 +431,7 @@ def t_in_span(d, text):
     vs, v = VS_(d["vectors"]), V_(d["v"])
     ok = in_span(v, vs)
     s = solve(Matrix.from_cols(vs), v, [f"λ{i + 1}" for i in range(len(vs))])
-    return f"v = {fv(v)} ∈ Span({', '.join(fv(x) for x in vs)}) ?", [("in the span?", YesNoAns(ok))], s.steps
+    return f"v = {fv(v)} ∈ Span({', '.join(fv(x) for x in vs)}) ?", [("sta nello Span?", YesNoAns(ok))], s.steps
 
 
 @task("cartesian")
@@ -443,9 +443,9 @@ def t_cartesian(d, text):
     basis = column_space_basis(Matrix.from_cols(dirs))
     eqs, steps = cartesian_from_param(P, basis, names)
     if len(basis) < len(dirs):
-        steps = [f"The generators are dependent: a basis is {fvs(basis)} (dim {len(basis)})."] + steps
+        steps = [f"I generatori sono dipendenti: una base è {fvs(basis)} (dim {len(basis)})."] + steps
     shown = fparam(P, dirs) if any(P) else f"Span({', '.join(fv(x) for x in dirs)})"
-    parts = [("Cartesian equations", EquationsAns(P, basis, names, eqs))]
+    parts = [("equazioni cartesiane", EquationsAns(P, basis, names, eqs))]
     if d.get("ask_dim"):
         parts.append(("dim", IntAns(len(basis))))
     return ("" if d.get("hide") else f"S = {shown}"), parts, steps
@@ -459,7 +459,7 @@ def _affine(obj):
     A, b = M_(obj["A"]), V_(obj.get("b", [0] * len(obj["A"])))
     s = solve(A, b)
     if s.kind == "none":
-        raise TaskError("empty affine subspace")
+        raise TaskError("sottospazio affine vuoto")
     return s.particular, s.basis
 
 
@@ -484,16 +484,16 @@ def t_affine_forms(d, text):
     n = len(P)
     names = _names(d, n)
     if span_rank(dirs) < len(dirs):
-        raise TaskError("points not in general position")
+        raise TaskError("punti non in posizione generale")
     eqs, steps = cartesian_from_param(P, dirs, names)
-    parts = [("parametric equation", AffineAns(P, dirs, n, "S")),
-             ("Cartesian equation(s)", EquationsAns(P, dirs, names, eqs))]
+    parts = [("equazione parametrica", AffineAns(P, dirs, n, "S")),
+             ("equazioni cartesiane", EquationsAns(P, dirs, names, eqs))]
     for q in d.get("check", []):
         q = V_(q)
         inside = in_span(vsub(q, P), dirs)
-        parts.append((f"does {fv(q)} lie on it?", YesNoAns(inside)))
-        steps.append(f"{fv(q)}: {'satisfies' if inside else 'does not satisfy'} the equations.")
-    steps = [f"Parametric: {fparam(P, dirs)}"] + steps
+        parts.append((f"{fv(q)} vi appartiene?", YesNoAns(inside)))
+        steps.append(f"{fv(q)}: {'soddisfa' if inside else 'non soddisfa'} le equazioni.")
+    steps = [f"Parametriche: {fparam(P, dirs)}"] + steps
     return "", parts, steps
 
 
@@ -528,24 +528,24 @@ def t_grassmann(d, text):
     eqW = kernel_basis(Matrix(W)) if W else ident
     inter = kernel_basis(Matrix(eqU + eqW)) if eqU + eqW else ident
     ssum = column_space_basis(Matrix.from_cols(U + W)) if U + W else []
-    steps = [f"basis of U: {fvs(U)}  (dim {len(U)})", f"basis of W: {fvs(W)}  (dim {len(W)})",
-             f"dim(U+W) = rank of all basis vectors together = {dsum}; a basis of U + W: {fvs(ssum)}",
+    steps = [f"base di U: {fvs(U)}  (dim {len(U)})", f"base di W: {fvs(W)}  (dim {len(W)})",
+             f"dim(U+W) = rango di tutti i vettori di base insieme = {dsum}; una base di U + W: {fvs(ssum)}",
              f"Grassmann: dim(U∩W) = {len(U)} + {len(W)} - {dsum} = {dint}",
-             f"U ∩ W: solve the Cartesian equations of U and of W together → basis {fvs(inter)}",
-             "direct sum ⇔ U ∩ W = {0}: " + ("yes" if dint == 0 else "no")]
-    allp = {"U": ("a basis of U", SpanAns(U, n, "U")), "W": ("a basis of W", SpanAns(W, n, "W")),
+             f"U ∩ W: risolvi insieme le equazioni cartesiane di U e di W → base {fvs(inter)}",
+             "somma diretta ⇔ U ∩ W = {0}: " + ("sì" if dint == 0 else "no")]
+    allp = {"U": ("una base di U", SpanAns(U, n, "U")), "W": ("una base di W", SpanAns(W, n, "W")),
             "dim_sum": ("dim(U + W)", IntAns(dsum)), "dim_int": ("dim(U ∩ W)", IntAns(dint)),
-            "direct": ("is the sum direct?", YesNoAns(dint == 0, steps[-1])),
-            "int_basis": ("a basis of U ∩ W ('none' if {0})", SpanAns(inter, n, "U ∩ W")),
-            "sum_basis": ("a basis of U + W", SpanAns(ssum, n, "U + W"))}
+            "direct": ("la somma è diretta?", YesNoAns(dint == 0, steps[-1])),
+            "int_basis": ("una base di U ∩ W ('nessuno' se {0})", SpanAns(inter, n, "U ∩ W")),
+            "sum_basis": ("una base di U + W", SpanAns(ssum, n, "U + W"))}
     u, w = d.get("uw", ["U", "W"])          # the paper's own names, e.g. ["V", "W"] or ["H", "K"]
     ren = lambda txt: txt.replace("U", "\0").replace("W", w).replace("\0", u)
     parts = [(ren(l), a) for l, a in (allp[k] for k in grassmann_keys(d))]
     return f"{u} = {show(d['U'])}\n{w} = {show(d['W'])}", parts, [ren(x) for x in steps]
 
 
-POS_OPTS = ["coincident / one contained in the other", "parallel (no common points)",
-            "incident (they meet, neither contains the other)", "skew (sghembi)"]
+POS_OPTS = ["coincidenti / uno contenuto nell'altro", "paralleli (nessun punto in comune)",
+            "incidenti (si incontrano, nessuno contiene l'altro)", "sghembi (skew)"]
 
 
 def classify_position(P1, V1, P2, V2) -> int:
@@ -566,15 +566,15 @@ def t_position(d, text):
     P2, V2 = _affine(d["S2"])
     k = classify_position(P1, V1, P2, V2)
     steps = [f"S1 = {fparam(P1, V1)}", f"S2 = {fparam(P2, V2)}",
-             f"giaciture: dim {span_rank(V1)}, {span_rank(V2)}; dim(sum of giaciture) = {span_rank(V1 + V2)}",
+             f"giaciture: dim {span_rank(V1)}, {span_rank(V2)}; dim(somma delle giaciture) = {span_rank(V1 + V2)}",
              f"P2 - P1 = {fv(vsub(P2, P1))} {'∈' if in_span(vsub(P2, P1), V1 + V2) else '∉'} S1,0 + S2,0 "
-             f"⇒ they {'do' if in_span(vsub(P2, P1), V1 + V2) else 'do not'} meet.",
+             f"⇒ {'si' if in_span(vsub(P2, P1), V1 + V2) else 'non si'} incontrano.",
              f"⇒ {POS_OPTS[k]}"]
     a1 = d.get("name1", "S1")
     a2 = d.get("name2", "S2")
     shown = f"{a1} = {_affine_text(d['S1'], names)}\n{a2} = {_affine_text(d['S2'], names)}"
     ans = ChoiceAns(POS_OPTS, k)
-    return shown + "\n" + ans.render(), [("position", ans)], steps
+    return shown + "\n" + ans.render(), [("posizione", ans)], steps
 
 
 # ------------------------------------------------------------------ chapter 3
@@ -588,10 +588,10 @@ def t_kerim(d, text):
     steps = s.steps + [f"ker: {fvs(K) if K else '{0}'} (dim {len(K)});  Im = Col: {fvs(C)} (dim {len(C)})",
                        f"nullità + rango: {len(K)} + {len(C)} = {A.n}"]
     shown = named(d.get("name", "A"), A) + (f"\n({d['coords_note']})" if d.get("coords_note") else "")
-    return shown, [("basis of ker (coordinates; 'none' if {0})", SpanAns(K, A.n, "ker")),
-                   ("basis of Im (coordinates)", SpanAns(C, A.m, "Im")),
-                   ("injective?", YesNoAns(not K, "Injective ⇔ ker = {0}.")),
-                   ("surjective?", YesNoAns(len(C) == A.m, "Surjective ⇔ rank = dim of the codomain."))], steps
+    return shown, [("base di ker (coordinate; 'nessuno' se {0})", SpanAns(K, A.n, "ker")),
+                   ("base di Im (coordinate)", SpanAns(C, A.m, "Im")),
+                   ("iniettiva?", YesNoAns(not K, "Iniettiva ⇔ ker = {0}.")),
+                   ("suriettiva?", YesNoAns(len(C) == A.m, "Suriettiva ⇔ rango = dim del codominio."))], steps
 
 
 @task("repmat")
@@ -603,10 +603,10 @@ def t_repmat(d, text):
     C = Matrix.from_cols(VS_(d["C"])) if "C" in d else Matrix.identity(A.m)
     Ci = inverse(C)
     if Ci is None or det(B) == 0:
-        raise TaskError("B or C is not a basis")
+        raise TaskError("B o C non è una base")
     R = Ci * A * B
-    steps = [hcat("f(b_j) in reference coordinates = A·B = ", fm(A * B)),
-             hcat("coordinates w.r.t. C: C^-1·(A·B) = ", fm(R))]
+    steps = [hcat("f(b_j) nelle coordinate di riferimento = A·B = ", fm(A * B)),
+             hcat("coordinate rispetto a C: C^-1·(A·B) = ", fm(R))]
     shown = "" if d.get("hide") else named(d.get("name", "A"), A)
     shown += (f"\n({d['coords_note']})" if d.get("coords_note") else "")
     parts = [(d.get("label", "M^B_C(f)"), MatrixAns(R))]
@@ -624,10 +624,10 @@ def t_interp_matrix(d, text):
     B, W = Matrix.from_cols(VS_(d["basis"])), Matrix.from_cols(VS_(d["images"]))
     Bi = inverse(B)
     if Bi is None:
-        raise TaskError("not a basis")
+        raise TaskError("non è una base")
     allm = {"E_E": W * Bi, "B_E": W, "B_B": Bi * W, "E_B": Bi * W * Bi}
     names = {"E_E": "M^E_E(f)", "B_E": "M^B_E(f)", "B_B": "M^B_B(f)", "E_B": "M^E_B(f)"}
-    parts, steps = [], [hcat("B (basis as columns) = ", fm(B), "   W (images as columns) = ", fm(W))]
+    parts, steps = [], [hcat("B (base come colonne) = ", fm(B), "   W (immagini come colonne) = ", fm(W))]
     for key in d.get("ask", ["E_E"]):
         parts.append((names[key], MatrixAns(allm[key])))
         steps.append(hcat(f"{names[key]} = ", fm(allm[key])))
@@ -645,11 +645,11 @@ def t_change_basis(d, text):
     steps = [hcat("M^B_C(id) = C^-1·B = ", fm(MBC)), hcat("M^C_B(id) = (M^B_C(id))^-1 = ", fm(MCB))]
     if "vB" in d:
         v = MBC.apply(V_(d["vB"]))
-        parts.append((f"(v)_C for (v)_B = {fv(V_(d['vB']))}", VectorAns(v)))
+        parts.append((f"(v)_C per (v)_B = {fv(V_(d['vB']))}", VectorAns(v)))
         steps.append(f"(v)_C = M^B_C(id)·(v)_B = {fv(v)}")
     if "vC" in d:
         v = MCB.apply(V_(d["vC"]))
-        parts.append((f"(v)_B for (v)_C = {fv(V_(d['vC']))}", VectorAns(v)))
+        parts.append((f"(v)_B per (v)_C = {fv(V_(d['vC']))}", VectorAns(v)))
         steps.append(f"(v)_B = M^C_B(id)·(v)_C = {fv(v)}")
     note = f"\n({d['coords_note']})" if d.get("coords_note") else ""
     return f"B = {{{', '.join(fv(c) for c in B.cols())}}}\nC = {{{', '.join(fv(c) for c in C.cols())}}}{note}", parts, steps
@@ -668,25 +668,25 @@ def t_eigen(d, text):
         from ..core.poly import poly_gcd
         squarefree = poly_gcd(p, Poly([k * p.c[k] for k in range(1, len(p.c))])).degree == 0
         if not (squarefree and real_root_count(p) == n):
-            raise TaskError("irrational eigenvalues with multiplicity")
+            raise TaskError("autovalori irrazionali con molteplicità")
         steps = [f"p_A(t) = {p} = {factored(p)}",
-                 f"p_A has {n} distinct real roots (some irrational) ⇒ all eigenvalues simple ⇒ diagonalisable over R."]
+                 f"p_A ha {n} radici reali distinte (alcune irrazionali) ⇒ tutti gli autovalori sono semplici ⇒ diagonalizzabile su R."]
         return named(d.get("name", "A"), A), [("p_A(t)", PolyAns(p)),
-                                              ("diagonalisable over R?", YesNoAns(True, steps[-1]))], steps
-    parts = [("p_A(t)", PolyAns(p)), ("spectrum over R", ScalarSetAns(list(roots), "S(A)"))]
+                                              ("diagonalizzabile su R?", YesNoAns(True, steps[-1]))], steps
+    parts = [("p_A(t)", PolyAns(p)), ("spettro su R", ScalarSetAns(list(roots), "S(A)"))]
     steps = [f"p_A(t) = {p} = {factored(p)}"]
     cols, ok = [], sum(roots.values()) == n
     for lam in sorted(roots):
         K = kernel_basis(Matrix.identity(n).scale(lam) - A)
         steps.append(f"λ = {fs(lam)}: ma = {roots[lam]}, V_λ = Span({fvs(K)}), mg = {len(K)}")
         if d.get("eigenspaces", True):
-            parts.append((f"basis of V_{fs(lam)}", SpanAns(K, n, f"V_{fs(lam)}")))
+            parts.append((f"base di V_{fs(lam)}", SpanAns(K, n, f"V_{fs(lam)}")))
         cols += K
         ok = ok and len(K) == roots[lam]
-    steps.append("diagonalisable over R: " + ("yes" if ok else "no"))
-    parts.append(("diagonalisable over R?", YesNoAns(ok, steps[-1])))
+    steps.append("diagonalizzabile su R: " + ("sì" if ok else "no"))
+    parts.append(("diagonalizzabile su R?", YesNoAns(ok, steps[-1])))
     if ok and d.get("ask_P", True):
-        parts.append(("P with P^-1AP diagonal", DiagonalizerAns(A, Matrix.from_cols(cols))))
+        parts.append(("P con P^-1AP diagonale", DiagonalizerAns(A, Matrix.from_cols(cols))))
     return named(d.get("name", "A"), A) + (f"\n({d['coords_note']})" if d.get("coords_note") else ""), parts, steps
 
 
@@ -697,11 +697,11 @@ def t_charpoly(d, text):
     roots, rest = p.rational_roots()
     if rest.degree > 0 and real_root_count(rest) > 0:
         if d.get("spectrum", True):
-            raise TaskError("irrational real eigenvalues: set spectrum = false")
+            raise TaskError("autovalori reali irrazionali: imposta spectrum = false")
         return named(d.get("name", "A"), A), [("p_A(t)", PolyAns(p))], [
-            f"p_A(t) = {p}; its real roots are irrational: {factored(p)} — use the quadratic formula."]
+            f"p_A(t) = {p}; le sue radici reali sono irrazionali: {factored(p)} — usa la formula risolutiva."]
     return named(d.get("name", "A"), A), [("p_A(t)", PolyAns(p)),
-                                          ("spectrum over R", ScalarSetAns(list(roots), "S(A)"))], \
+                                          ("spettro su R", ScalarSetAns(list(roots), "S(A)"))], \
         [f"p_A(t) = {p} = {factored(p)}"]
 
 
@@ -710,7 +710,7 @@ def _diag_over_R(A: Matrix) -> bool:
     roots, rest = p.rational_roots()
     if rest.degree > 0:
         if real_root_count(rest) > 0:
-            raise TaskError("irrational eigenvalues at this parameter value")
+            raise TaskError("autovalori irrazionali per questo valore del parametro")
         return False
     return all(len(kernel_basis(Matrix.identity(A.n).scale(l) - A)) == m for l, m in roots.items())
 
@@ -725,15 +725,15 @@ def t_param_diag(d, text):
     g = generic_value(cand)
     gen = _diag_over_R(pm.at(g))
     exc = [c for c in cand if _diag_over_R(pm.at(c)) != gen]
-    steps = [f"for generic {var} the matrix is {'' if gen else 'NOT '}diagonalisable over R"]
+    steps = [f"per {var} generico la matrice {'' if gen else 'NON '}è diagonalizzabile su R"]
     for c in cand:
         Ac = pm.at(c)
-        steps.append(f"{var} = {fs(c)}: p = {factored(charpoly(Ac))}; diagonalisable: {'yes' if _diag_over_R(Ac) else 'no'}")
+        steps.append(f"{var} = {fs(c)}: p = {factored(charpoly(Ac))}; diagonalizzabile: {'sì' if _diag_over_R(Ac) else 'no'}")
     if d.get("why"):
         steps.insert(0, d["why"])
     return fmt_pmatrix(pm, d.get("name", "A")), [
-        (f"diagonalisable over R for generic {var}?", YesNoAns(gen)),
-        (f"exceptional values of {var} (where the answer is the opposite; 'none' if none)", ScalarSetAns(exc))], steps
+        (f"diagonalizzabile su R per {var} generico?", YesNoAns(gen)),
+        (f"valori eccezionali di {var} (dove la risposta è opposta; 'nessuno' se non ce ne sono)", ScalarSetAns(exc))], steps
 
 
 class CharpolyMatrixAns(Answer):
@@ -743,7 +743,7 @@ class CharpolyMatrixAns(Answer):
     def __init__(self, p: Poly, model: Matrix, eigenspaces: dict | None = None):
         super().__init__()
         self.p, self.model, self.eig = p, model, eigenspaces or {}
-        self.fmt_hint = f"a {p.degree}×{p.degree} matrix, rows separated by ';'"
+        self.fmt_hint = f"una matrice {p.degree}×{p.degree}, righe separate da ';'"
 
     def check(self, text):
         from ..core.parse import parse_matrix
@@ -751,16 +751,16 @@ class CharpolyMatrixAns(Answer):
         X = parse_matrix(text, (self.p.degree, self.p.degree))
         q = charpoly(X)
         if q != self.p:
-            return Check.wrong(f"Your matrix has p(t) = {q}, not {self.p}.")
+            return Check.wrong(f"La tua matrice ha p(t) = {q}, non {self.p}.")
         for lam, basis in self.eig.items():
             K = kernel_basis(Matrix.identity(X.n).scale(lam) - X)
             if not (len(K) == len(basis) and same_span(K, basis)):
-                return Check.wrong(f"Right characteristic polynomial, but V_{fs(lam)} = Span({fvs(K)}), not Span({fvs(basis)}).", 0.5)
+                return Check.wrong(f"Polinomio caratteristico giusto, ma V_{fs(lam)} = Span({fvs(K)}), non Span({fvs(basis)}).", 0.5)
         return Check.right()
 
     def show(self):
         from ..core.fmt import fm_inline
-        return "\n" + fm(self.model) + f"\n(type: {fm_inline(self.model)}; any matrix with these properties is accepted)"
+        return "\n" + fm(self.model) + f"\n(scrivi: {fm_inline(self.model)}; va bene qualsiasi matrice con queste proprietà)"
 
     def typed(self):
         from ..core.fmt import fm_inline
@@ -778,9 +778,9 @@ def t_charpoly_target(d, text):
     p = p / p.c[-1]
     C = _companion(p)
     steps = [f"p = {p.show(d.get('var', 'x'))} = {factored(p).replace('t', d.get('var', 'x'))}",
-             "One answer: the matrice compagna C(p) (§4.5), with p_{C(p)} = p:", fm(C),
-             "If p splits into rational roots, a diagonal (or triangular) matrix with those roots also works."]
-    return "", [("a matrix A with p_A = p", CharpolyMatrixAns(p, C))], steps
+             "Una risposta: la matrice compagna C(p) (§4.5), con p_{C(p)} = p:", fm(C),
+             "Se p si fattorizza con radici razionali, va bene anche una matrice diagonale (o triangolare) con quelle radici."]
+    return "", [("una matrice A con p_A = p", CharpolyMatrixAns(p, C))], steps
 
 
 @task("eigen_target")
@@ -794,13 +794,13 @@ def t_eigen_target(d, text):
     P = Matrix.from_cols(Pcols)
     model = P * J * inverse(P)
     if charpoly(model) != p:
-        raise TaskError("model matrix does not have the requested p")
+        raise TaskError("la matrice modello non ha il p richiesto")
     for lam, basis in eig.items():
         if not same_span(kernel_basis(Matrix.identity(model.n).scale(lam) - model), basis):
-            raise TaskError("model matrix has the wrong eigenspace")
-    steps = ["Choose a basis adapted to the eigenspaces and build A = P·J·P⁻¹:", hcat("P = ", fm(P), "   J = ", fm(J)),
+            raise TaskError("la matrice modello ha l'autospazio sbagliato")
+    steps = ["Scegli una base adattata agli autospazi e costruisci A = P·J·P⁻¹:", hcat("P = ", fm(P), "   J = ", fm(J)),
              hcat("A = ", fm(model))]
-    return "", [("a matrix A with these properties", CharpolyMatrixAns(p, model, eig))], steps
+    return "", [("una matrice A con queste proprietà", CharpolyMatrixAns(p, model, eig))], steps
 
 
 @task("roots")
@@ -812,11 +812,11 @@ def t_roots(d, text):
     from ..core.poly import poly_gcd
     sqfree_deg = p.degree - poly_gcd(p, Poly([k * p.c[k] for k in range(1, len(p.c))])).degree
     steps = [f"p = {p.show(d.get('var', 'x'))} = {factored(p).replace('t', d.get('var', 'x'))}",
-             f"distinct roots in C: {sqfree_deg}; real: {nreal}; rational: {len(roots)}"]
+             f"radici distinte in C: {sqfree_deg}; reali: {nreal}; razionali: {len(roots)}"]
     return f"p({d.get('var', 'x')}) = {p.show(d.get('var', 'x'))}", [
-        ("rational roots", ScalarSetAns(list(roots), "the rational roots")),
-        ("number of distinct real roots", IntAns(nreal)),
-        ("number of distinct complex roots", IntAns(sqfree_deg))], steps
+        ("radici razionali", ScalarSetAns(list(roots), "le radici razionali")),
+        ("numero di radici reali distinte", IntAns(nreal)),
+        ("numero di radici complesse distinte", IntAns(sqfree_deg))], steps
 
 
 # ------------------------------------------------------------------ chapter 5
@@ -835,7 +835,7 @@ def t_metric(d, text):
              f"||v|| = {nv.pretty()}, ||w|| = {nw.pretty()}, d = ||v - w|| = {dist.pretty()}"]
     if len(parts) == 4:
         steps.append(f"cos θ = ⟨v,w⟩/(||v||·||w||) = {parts[3][1].value.pretty()}")
-    shown = f"v = {fv(v)},  w = {fv(w)}" + ("" if S is None else "\n" + named("Gram matrix", S))
+    shown = f"v = {fv(v)},  w = {fv(w)}" + ("" if S is None else "\n" + named("matrice di Gram", S))
     return shown, parts, steps
 
 
@@ -844,8 +844,8 @@ def t_gs(d, text):
     B = VS_(d["vectors"])
     S = M_(d["S"]) if "S" in d else None
     cs, steps = gram_schmidt(B, S)
-    return ("vectors: " + ", ".join(fv(b) for b in B) + ("" if S is None else "\n" + named("Gram matrix", S))), \
-        [("orthogonal basis c1, c2, ... (rescaling allowed)", ScaledVectorsAns(cs))], steps
+    return ("vettori: " + ", ".join(fv(b) for b in B) + ("" if S is None else "\n" + named("matrice di Gram", S))), \
+        [("base ortogonale c1, c2, ... (si può riscalare)", ScaledVectorsAns(cs))], steps
 
 
 @task("gram")
@@ -853,10 +853,10 @@ def t_gram(d, text):
     """Gram matrix of a bilinear form (given in canonical coordinates) + is it a scalar product?"""
     G = M_(d["G"])
     from ..topics.ch5 import complete_squares
-    ds, sq = complete_squares(G) if G.is_symmetric() else ([], ["not symmetric"])
+    ds, sq = complete_squares(G) if G.is_symmetric() else ([], ["non simmetrica"])
     ok = G.is_symmetric() and len(ds) == G.n and all(x > 0 for x in ds)
-    return "", [("Gram matrix", MatrixAns(G)), ("is it a scalar product?", YesNoAns(ok))], \
-        [fm(G)] + sq + [("positive definite and symmetric ⇒ scalar product" if ok else "not a scalar product")]
+    return "", [("matrice di Gram", MatrixAns(G)), ("è un prodotto scalare?", YesNoAns(ok))], \
+        [fm(G)] + sq + [("definita positiva e simmetrica ⇒ prodotto scalare" if ok else "non è un prodotto scalare")]
 
 
 @task("orthobasis")
@@ -875,21 +875,21 @@ def t_orthobasis(d, text):
     norms2 = [sc.square() * dot(dr, dr) for sc, dr in vecs]
     normal = ortho and all(x == 1 for x in norms2)
     show = lambda sc, dr: ("(" + ", ".join((sc * x).pretty() for x in dr) + ")")
-    steps = ["⟨b_i, b_j⟩ for i ≠ j: " + ", ".join((sc1 * sc2 * Surd(dot(d1, d2))).pretty()
+    steps = ["⟨b_i, b_j⟩ per i ≠ j: " + ", ".join((sc1 * sc2 * Surd(dot(d1, d2))).pretty()
                                                   for k, (sc1, d1) in enumerate(vecs) for (sc2, d2) in vecs[k + 1:]),
              "||b_i||² = " + ", ".join(fs(x) for x in norms2)]
-    parts = [("orthogonal?", YesNoAns(ortho)), ("orthonormal?", YesNoAns(normal))]
+    parts = [("ortogonale?", YesNoAns(ortho)), ("ortonormale?", YesNoAns(normal))]
     if ortho:
         if normal:
             coords = [sc * dot(v, dr) for sc, dr in vecs]
-            steps.append("Orthonormal: (v)_B = (⟨v,b1⟩, ..., ⟨v,bn⟩) = (" + ", ".join(c.pretty() for c in coords) + ")")
+            steps.append("Ortonormale: (v)_B = (⟨v,b1⟩, ..., ⟨v,bn⟩) = (" + ", ".join(c.pretty() for c in coords) + ")")
             parts.append(("(v)_B", RealVectorAns(coords)))
         else:
             coords = [Surd(dot(v, dr)) / Surd.sqrt(dot(dr, dr)) for _, dr in vecs]
-            steps.append("Normalise b'_i = b_i/||b_i||; then (v)_B' = (⟨v,b'_i⟩) = (" + ", ".join(c.pretty() for c in coords) + ")")
-            parts.append(("(v)_B' (B' = normalised B)", RealVectorAns(coords)))
+            steps.append("Normalizza b'_i = b_i/||b_i||; allora (v)_B' = (⟨v,b'_i⟩) = (" + ", ".join(c.pretty() for c in coords) + ")")
+            parts.append(("(v)_B' (B' = B normalizzata)", RealVectorAns(coords)))
     else:
-        steps.append("Some ⟨b_i, b_j⟩ ≠ 0: not orthogonal (so not orthonormal).")
+        steps.append("Qualche ⟨b_i, b_j⟩ ≠ 0: non ortogonale (quindi non ortonormale).")
     return "B = {" + ", ".join(show(sc, dr) for sc, dr in vecs) + "},  v = " + fv(v), parts, steps
 
 
@@ -901,7 +901,7 @@ def _pm(d, key="A"):
 def _drop_values(pm: PMatrix):
     prof = rank_profile(pm)
     if prof.irrational is not None:
-        raise TaskError(f"rank drops at irrational values (roots of {prof.irrational})")
+        raise TaskError(f"il rango cala in valori irrazionali (radici di {prof.irrational})")
     return prof
 
 
@@ -911,19 +911,19 @@ def t_param_invertible(d, text):
     p = pm.det()
     roots, rest = p.rational_roots() if p.degree > 0 else ({}, p)
     if p.degree > 0 and rest.degree > 0 and real_root_count(rest) > 0:
-        raise TaskError("irrational roots")
+        raise TaskError("radici irrazionali")
     if not p.c:
         roots = None
     var = pm.var
-    det_part = [(f"det as a polynomial in {var}", PolyAns(p, var=var))] if d.get("ask_det") else []
+    det_part = [(f"det come polinomio in {var}", PolyAns(p, var=var))] if d.get("ask_det") else []
     steps = [f"det = {p.show(var)}" + (f" = {factored(p).replace('t', var)}" if p.degree > 0 else ""),
-             ("never invertible (det ≡ 0)" if roots is None else
-              f"not invertible exactly for {var} ∈ {values_text(sorted(roots))}")]
+             ("mai invertibile (det ≡ 0)" if roots is None else
+              f"non invertibile esattamente per {var} ∈ {values_text(sorted(roots))}")]
     if roots is None:
-        return fmt_pmatrix(pm, d.get("name", "A")), det_part + [("invertible for some value?", YesNoAns(False))], steps
+        return fmt_pmatrix(pm, d.get("name", "A")), det_part + [("invertibile per qualche valore?", YesNoAns(False))], steps
     return fmt_pmatrix(pm, d.get("name", "A")), det_part + [
-        (f"values of {var} where it is NOT invertible ('none' if always invertible)",
-         ScalarSetAns(list(roots), f"the set of bad {var}"))], steps
+        (f"valori di {var} per cui NON è invertibile ('nessuno' se è sempre invertibile)",
+         ScalarSetAns(list(roots), f"l'insieme dei {var} critici"))], steps
 
 
 @task("param_rank")
@@ -931,17 +931,17 @@ def t_param_rank(d, text):
     pm = _pm(d)
     prof = _drop_values(pm)
     var = pm.var
-    parts = [(f"values of {var} where the rank drops ('none' if never)", ScalarSetAns(prof.drops)),
-             (f"rank for the other values of {var}", IntAns(prof.generic))]
-    steps = [f"generic rank {prof.generic}; the rank drops for {var} ∈ {values_text(prof.drops)}"]
+    parts = [(f"valori di {var} per cui il rango cala ('nessuno' se mai)", ScalarSetAns(prof.drops)),
+             (f"rango per gli altri valori di {var}", IntAns(prof.generic))]
+    steps = [f"rango generico {prof.generic}; il rango cala per {var} ∈ {values_text(prof.drops)}"]
     for c in prof.drops:
         r = rank(pm.at(c))
-        parts.append((f"rank for {var} = {fs(c)}", IntAns(r)))
-        steps.append(f"{var} = {fs(c)}: rank {r}")
+        parts.append((f"rango per {var} = {fs(c)}", IntAns(r)))
+        steps.append(f"{var} = {fs(c)}: rango {r}")
     return fmt_pmatrix(pm, d.get("name", "A")), parts, steps
 
 
-SYS_OPTS = ["no solutions", "exactly one solution", "infinitely many solutions"]
+SYS_OPTS = ["nessuna soluzione", "esattamente una soluzione", "infinite soluzioni"]
 
 
 def _sys_kind(A: Matrix, b) -> tuple[int, int]:
@@ -986,23 +986,23 @@ def t_param_system(d, text):
     g = generic_value(cand)
     gen = _sys_kind(pm.at(g), pb.at(g).col(0))
     crit = [c for c in cand if _sys_kind(pm.at(c), pb.at(c).col(0)) != gen]
-    parts = [(f"values of {var} where the answer changes ('none' if it never changes)", ScalarSetAns(crit)),
-             (f"for the other values of {var}", ChoiceAns(SYS_OPTS, gen[0]))]
+    parts = [(f"valori di {var} per cui la risposta cambia ('nessuno' se non cambia mai)", ScalarSetAns(crit)),
+             (f"per gli altri valori di {var}", ChoiceAns(SYS_OPTS, gen[0]))]
     if gen[0] == 2:
-        parts.append((f"free parameters for the other values of {var}", IntAns(gen[1])))
-    steps = [f"rg(A) drops for {var} ∈ {values_text(p1.drops)};  rg(A|b) drops for {var} ∈ {values_text(p2.drops)}",
-             f"generic {var}: rg(A) = {p1.generic}, rg(A|b) = {p2.generic} ⇒ {SYS_OPTS[gen[0]]}" +
+        parts.append((f"parametri liberi per gli altri valori di {var}", IntAns(gen[1])))
+    steps = [f"rg(A) cala per {var} ∈ {values_text(p1.drops)};  rg(A|b) cala per {var} ∈ {values_text(p2.drops)}",
+             f"{var} generico: rg(A) = {p1.generic}, rg(A|b) = {p2.generic} ⇒ {SYS_OPTS[gen[0]]}" +
              (f" (∞^{gen[1]})" if gen[0] == 2 else "")]
     for c in cand:
         A, b = pm.at(c), pb.at(c).col(0)
         kc, fc = _sys_kind(A, b)
         steps.append(f"{var} = {fs(c)}: rg(A) = {rank(A)}, rg(A|b) = {rank(A.hstack(Matrix.col_vector(b)))} ⇒ "
                      f"{SYS_OPTS[kc]}" + (f" (∞^{fc})" if kc == 2 else "") +
-                     ("" if c in crit else "  — same as the generic case"))
+                     ("" if c in crit else "  — come nel caso generico"))
         if c in crit:
-            parts.append((f"for {var} = {fs(c)}", ChoiceAns(SYS_OPTS, kc)))
+            parts.append((f"per {var} = {fs(c)}", ChoiceAns(SYS_OPTS, kc)))
             if kc == 2:
-                parts.append((f"free parameters for {var} = {fs(c)}", IntAns(fc)))
+                parts.append((f"parametri liberi per {var} = {fs(c)}", IntAns(fc)))
     return _param_eq_text(pm, pb, _names(d, pm.n)), parts, steps
 
 
@@ -1019,26 +1019,26 @@ def t_param_indep(d, text):
     gen_generic = prof.generic == dim
     bad_indep = prof.drops if indep_generic else None
     parts = []
-    steps = [f"rank of (v1|...|v{nvec}) is {prof.generic} except for {var} ∈ {values_text(prof.drops)}"]
+    steps = [f"il rango di (v1|...|v{nvec}) è {prof.generic} tranne per {var} ∈ {values_text(prof.drops)}"]
     for c in prof.drops:
-        steps.append(f"{var} = {fs(c)}: rank {rank(pm.at(c))}")
+        steps.append(f"{var} = {fs(c)}: rango {rank(pm.at(c))}")
     if indep_generic:
-        parts.append((f"values of {var} where they are DEPENDENT ('none' if never)", ScalarSetAns(prof.drops)))
+        parts.append((f"valori di {var} per cui sono DIPENDENTI ('nessuno' se mai)", ScalarSetAns(prof.drops)))
     else:
-        parts.append((f"independent for some {var}?", YesNoAns(False, "Too many vectors / rank never maximal.")))
+        parts.append((f"indipendenti per qualche {var}?", YesNoAns(False, "Troppi vettori / il rango non è mai massimo.")))
     if d.get("ask_generators", True):
         if gen_generic:
-            parts.append((f"values of {var} where they do NOT generate ('none' if never)", ScalarSetAns(prof.drops)))
+            parts.append((f"valori di {var} per cui NON generano ('nessuno' se mai)", ScalarSetAns(prof.drops)))
         else:
-            parts.append((f"generators for some {var}?", YesNoAns(False, f"The rank is at most {prof.generic} < {dim}.")))
+            parts.append((f"generatori per qualche {var}?", YesNoAns(False, f"Il rango è al massimo {prof.generic} < {dim}.")))
     labels = d.get("labels") or ["(" + ", ".join(pm.entry_text(i, j) for i in range(dim)) + ")" for j in range(nvec)]
-    return "Vectors: " + ",  ".join(labels) + (f"\n({d['coords_note']})" if d.get("coords_note") else ""), parts, steps
+    return "Vettori: " + ",  ".join(labels) + (f"\n({d['coords_note']})" if d.get("coords_note") else ""), parts, steps
 
 
 # ------------------------------------------------------------------ registry helpers
 def build_parts(task_name: str, data: dict, text: str):
     if task_name not in TASKS:
-        raise TaskError(f"unknown task '{task_name}'")
+        raise TaskError(f"task sconosciuto '{task_name}'")
     return TASKS[task_name](data, text)
 
 
@@ -1058,19 +1058,19 @@ def t_perp(d, text):
     S = M_(d["S"]) if "S" in d else None
     rows = [S.apply(w) if S is not None else w for w in W]
     perp = kernel_basis(Matrix(rows)) if rows else [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
-    steps = [f"basis of W: {fvs(W)} (dim {len(W)})",
-             "v ∈ W⊥ ⇔ ⟨v, w⟩ = 0 for every basis vector w: solve the homogeneous system with rows "
+    steps = [f"base di W: {fvs(W)} (dim {len(W)})",
+             "v ∈ W⊥ ⇔ ⟨v, w⟩ = 0 per ogni vettore w della base: risolvi il sistema omogeneo con righe "
              + "; ".join(fv(r) for r in rows),
              f"W⊥ = Span({', '.join(fv(x) for x in perp)}),  dim W⊥ = {n} - {len(W)} = {len(perp)}"]
     nm = d.get("name", "W")
-    steps = [x.replace("W⊥", f"{nm}⊥").replace("basis of W:", f"basis of {nm}:") for x in steps]
+    steps = [x.replace("W⊥", f"{nm}⊥").replace("base di W:", f"base di {nm}:") for x in steps]
     if d.get("orthogonal"):
         ob = _orth(perp, S)
-        steps.append(f"Gram-Schmidt → orthogonal basis {fvs(ob)}")
+        steps.append(f"Gram-Schmidt → base ortogonale {fvs(ob)}")
         basis_ans = OrthSpanAns(ob, n, f"{nm}⊥", S)
-        lbl = f"an ORTHOGONAL basis of {nm}⊥"
+        lbl = f"una base ORTOGONALE di {nm}⊥"
     else:
-        basis_ans, lbl = SpanAns(perp, n, f"{nm}⊥"), f"a basis of {nm}⊥ ('none' if {{0}})"
+        basis_ans, lbl = SpanAns(perp, n, f"{nm}⊥"), f"una base di {nm}⊥ ('nessuno' se {{0}})"
     parts = [(f"dim {nm}⊥", IntAns(len(perp))), (lbl, basis_ans)]
     if d.get("only_basis"):
         parts = parts[1:]
@@ -1095,12 +1095,12 @@ class OrthSpanAns(SpanAns):
             for j in range(i + 1, len(xs)):
                 if ip(xs[i], xs[j]) != 0:
                     from ..exercise import Check
-                    return Check.wrong(f"A basis of {self.what}, but not orthogonal: ⟨{fv(xs[i])}, {fv(xs[j])}⟩ ≠ 0 "
-                                       "(apply Gram-Schmidt).", 0.5)
+                    return Check.wrong(f"È una base di {self.what}, ma non ortogonale: ⟨{fv(xs[i])}, {fv(xs[j])}⟩ ≠ 0 "
+                                       "(applica Gram-Schmidt).", 0.5)
         return res
 
     def show(self):
-        return fvs(self.basis) if self.basis else "none (the space is {0})"
+        return fvs(self.basis) if self.basis else "nessuno (lo spazio è {0})"
 
 
 def _orth(vs, S=None):
@@ -1134,17 +1134,17 @@ def t_affine_meet(d, text):
     names = _names(d, n)
     n1, n2 = d.get("name1", "S"), d.get("name2", "T")
     if s is None or s.kind == "none":
-        steps = [f"{n1} ∩ {n2}: P1 + Σ a_i v_i = P2 + Σ c_j w_j has no solution (Rouché-Capelli): "
+        steps = [f"{n1} ∩ {n2}: P1 + Σ a_i v_i = P2 + Σ c_j w_j non ha soluzioni (Rouché-Capelli): "
                  f"{n1} ∩ {n2} = ∅."]
-        return "", [(f"{n1} ∩ {n2} ('none' if empty)", AffineAns(None, [], n, f"{n1} ∩ {n2}"))], steps
+        return "", [(f"{n1} ∩ {n2} ('nessuna' se è vuota)", AffineAns(None, [], n, f"{n1} ∩ {n2}"))], steps
     k = len(V1)
     pt = [P1[i] + sum(s.particular[j] * V1[j][i] for j in range(k)) for i in range(n)]
     dirs = []
     for b in s.basis:
         dirs.append([sum(b[j] * V1[j][i] for j in range(k)) for i in range(n)])
     dirs = column_space_basis(Matrix.from_cols(dirs)) if dirs and any(any(x) for x in dirs) else []
-    steps = [f"Solve P1 + Σ a_i v_i = P2 + Σ c_j w_j:  {n1} ∩ {n2} = {fparam(pt, dirs)}"]
-    return "", [(f"{n1} ∩ {n2} ('none' if empty)", AffineAns(pt, dirs, n, f"{n1} ∩ {n2}"))], steps
+    steps = [f"Risolvi P1 + Σ a_i v_i = P2 + Σ c_j w_j:  {n1} ∩ {n2} = {fparam(pt, dirs)}"]
+    return "", [(f"{n1} ∩ {n2} ('nessuna' se è vuota)", AffineAns(pt, dirs, n, f"{n1} ∩ {n2}"))], steps
 
 
 @task("proj")
@@ -1165,7 +1165,7 @@ def t_proj(d, text):
         pw = [a + k * b for a, b in zip(pw, c)]
     pp = vsub(v, pw)
     nm = d.get("name", "W")
-    steps = [f"orthogonal basis of {nm} (Gram-Schmidt): {fvs(ob)}",
+    steps = [f"base ortogonale di {nm} (Gram-Schmidt): {fvs(ob)}",
              f"π_{nm}(v) = Σ ⟨v, c_i⟩/⟨c_i, c_i⟩ c_i = {fv(pw)}",
              f"π_{nm}⊥(v) = v − π_{nm}(v) = {fv(pp)}"]
     ask = d.get("ask", ["W", "perp"])

@@ -238,7 +238,7 @@ page = 3
 task = "kerim"
 setup = "Sia L: R³ → R³, L(x, y, z) = (x − z, 2x − y − 2z, 3x − 3z)."
 text = "a) Determinare una base, la dimensione e un sistema di equazioni cartesiane per ker(L) e per Im(L). (Give the bases; equations: ker L = {x = z, y = 0}, Im L = {3x − z = 0}.)"
-data = { A = [[1, 0, -1], [2, -1, -2], [3, 0, -3]], keep = ["basis of ker", "basis of Im"] }
+data = { A = [[1, 0, -1], [2, -1, -2], [3, 0, -3]], keep = ["base di ker", "base di Im"] }
 
 
 [[item]]
@@ -250,7 +250,7 @@ topic = "eigen"
 page = 3
 task = "charpoly"
 text = "b) Determinare gli autovalori di L."
-data = { A = [[1, 0, -1], [2, -1, -2], [3, 0, -3]], keep = ["spectrum"] }
+data = { A = [[1, 0, -1], [2, -1, -2], [3, 0, -3]], keep = ["spettro"] }
 
 
 [[item]]

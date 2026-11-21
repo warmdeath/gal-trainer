@@ -215,7 +215,7 @@ topic = "isometries"
 page = 2
 task = "gram"
 text = "b) Verificare che la forma quadratica q(x) = xᵀMx è definita positiva."
-data = { G = [[1, -1, 0], [-1, 2, 0], [0, 0, 1]], keep = ["is it"] }
+data = { G = [[1, -1, 0], [-1, 2, 0], [0, 0, 1]], keep = ["è un"] }
 
 
 [[item]]
@@ -290,7 +290,7 @@ topic = "diagonalization"
 page = 3
 task = "eigen"
 text = "b) Per i valori di t trovati, calcolare la matrice P e la matrice diagonale D tali che A_t = PDP⁻¹."
-data = { A = [[1, 1, 1], [0, 2, 1], [0, 0, 1]], name = "A_1", keep = ["P with"] }
+data = { A = [[1, 1, 1], [0, 2, 1], [0, 0, 1]], name = "A_1", keep = ["P con"] }
 
 
 [[item]]

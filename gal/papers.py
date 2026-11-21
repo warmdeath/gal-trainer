@@ -92,10 +92,10 @@ class PaperResult:
 
     def verdict(self) -> str:
         if paper_format(self.source) == "itinere":
-            return f"{self.scaled}/16 in the prova in itinere format."
+            return f"{self.scaled}/16 nel formato della prova in itinere."
         ok = self.scaled >= ORAL_THRESHOLD
-        return (f"{self.scaled}/32: " + ("admitted to the prova teorica (≥ 16)." if ok
-                                         else "not yet admitted to the prova teorica (< 16)."))
+        return (f"{self.scaled}/32: " + ("ammesso alla prova teorica (≥ 16)." if ok
+                                         else "non ancora ammesso alla prova teorica (< 16)."))
 
 
 # ------------------------------------------------------------------ study plan

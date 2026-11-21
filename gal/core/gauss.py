@@ -144,7 +144,7 @@ def rank(M: Matrix) -> int:
 def det(M: Matrix) -> Fraction:
     """Determinant via MEG: (-1)^swaps · product of the pivots."""
     if not M.is_square:
-        raise ValueError("det needs a square matrix")
+        raise ValueError("il determinante richiede una matrice quadrata")
     red = row_reduce(M, integer=False)
     if red.rank < M.n:
         return Fraction(0)
@@ -195,8 +195,8 @@ def det_steps(M: Matrix, name: str = "A", depth: int = 0) -> list[str]:
             best = (z, "col", j)
     _, kind, idx = best
     what = "riga" if kind == "row" else "colonna"
-    out = [f"{pad}Laplace expansion of det({name}) along {what} {idx + 1} "
-           f"({'row' if kind == 'row' else 'column'} with the most zeros):"]
+    out = [f"{pad}Sviluppo di Laplace (Laplace expansion) di det({name}) lungo la {what} {idx + 1} "
+           f"(la {what} con più zeri):"]
     terms, total = [], Fraction(0)
     for k in range(n):
         i, j = (idx, k) if kind == "row" else (k, idx)
@@ -212,7 +212,7 @@ def det_steps(M: Matrix, name: str = "A", depth: int = 0) -> list[str]:
         terms.append(f"(-1)^({i + 1}+{j + 1})·({fs(a)})·({fs(d)})")
         total += sign * a * d
     if not terms:
-        out.append(f"{pad}  the whole {('row' if kind == 'row' else 'column')} is zero → det = 0")
+        out.append(f"{pad}  tutta la {what} è nulla → det = 0")
     out.append(f"{pad}det({name}) = " + (" + ".join(terms) if terms else "0") + f" = {fs(total)}")
     return out
 
@@ -225,15 +225,15 @@ def inverse(M: Matrix) -> Matrix | None:
 def inverse_steps(M: Matrix) -> tuple[Matrix | None, list[str]]:
     """Gauss-Jordan on (A | I_n). Returns (A^-1 or None, steps)."""
     if not M.is_square:
-        raise ValueError("only square matrices can be invertible")
+        raise ValueError("solo le matrici quadrate possono essere invertibili")
     n = M.n
     red = row_reduce(M.hstack(Matrix.identity(n)), jordan=True, ncols=n, aug=n)
-    steps = ["Gauss-Jordan on (A | I):\n" + indent(fm(M.hstack(Matrix.identity(n)), n))] + red.steps
+    steps = ["Gauss-Jordan su (A | I):\n" + indent(fm(M.hstack(Matrix.identity(n)), n))] + red.steps
     if red.rank < n:
-        steps.append(f"The left block has a zero row: rg(A) = {red.rank} < {n}, so A is NOT invertible.")
+        steps.append(f"Il blocco di sinistra ha una riga nulla: rg(A) = {red.rank} < {n}, quindi A NON è invertibile.")
         return None, steps
     inv = red.result.submatrix(range(n), range(n, 2 * n))
-    steps.append("The left block is I, so the right block is A^-1.")
+    steps.append("Il blocco di sinistra è I, quindi il blocco di destra è A^-1.")
     return inv, steps
 
 
@@ -303,12 +303,12 @@ def solve(A: Matrix, b: Sequence, names: Sequence[str] | None = None) -> Solutio
     red = row_reduce(Ab, jordan=True, ncols=n, aug=n)
     R = red.result
     rA = red.rank
-    steps = ["Complete matrix (A|b):\n" + indent(fm(Ab, n))] + red.steps
+    steps = ["Matrice completa (A|b):\n" + indent(fm(Ab, n))] + red.steps
     bad = [i for i in range(rA, A.m) if R[i, n] != 0]
     if bad:
         steps.append(
-            f"Row {bad[0] + 1} reads 0 = {fs(R[bad[0], n])}: impossible. "
-            f"rg(A) = {rA} < rg(A|b) = {rA + 1} → no solutions (Rouché-Capelli)."
+            f"La riga {bad[0] + 1} dice 0 = {fs(R[bad[0], n])}: impossibile. "
+            f"rg(A) = {rA} < rg(A|b) = {rA + 1} → nessuna soluzione (Rouché-Capelli)."
         )
         return Solution("none", None, [], rA, rA + 1, steps)
     pivot_cols = [j for _, j in red.pivots]
@@ -317,11 +317,11 @@ def solve(A: Matrix, b: Sequence, names: Sequence[str] | None = None) -> Solutio
         part[j] = R[r, n]
     basis = kernel_basis(A)
     free = [names[j] for j in range(n) if j not in pivot_cols]
-    steps.append(f"rg(A) = rg(A|b) = {rA}: the system is solvable (Rouché-Capelli), "
-                 f"with n - rg(A) = {n} - {rA} = {n - rA} free variable(s).")
+    steps.append(f"rg(A) = rg(A|b) = {rA}: il sistema è risolubile (Rouché-Capelli), "
+                 f"con n - rg(A) = {n} - {rA} = {n - rA} variabili libere (free variables).")
     if free:
-        steps.append("Dependent variables (pivots): " + ", ".join(names[j] for j in pivot_cols)
-                     + ";  free variables: " + ", ".join(free) + ".")
+        steps.append("Variabili dipendenti (pivot): " + ", ".join(names[j] for j in pivot_cols)
+                     + ";  variabili libere: " + ", ".join(free) + ".")
         for (r, j) in red.pivots:
             rest = [(-R[r, f], names[f]) for f in range(n) if f not in pivot_cols and R[r, f] != 0]
             from .fmt import flin
@@ -335,5 +335,5 @@ def solve(A: Matrix, b: Sequence, names: Sequence[str] | None = None) -> Solutio
         from .fmt import fparam
         steps.append("Sol(A|b) = v_P + Sol(A|0) = " + fparam(part, basis))
         return Solution("inf", part, basis, rA, rA, steps)
-    steps.append("Unique solution: " + ", ".join(f"{names[j]} = {fs(part[j])}" for j in range(n)))
+    steps.append("Soluzione unica: " + ", ".join(f"{names[j]} = {fs(part[j])}" for j in range(n)))
     return Solution("unique", part, [], rA, rA, steps)

@@ -97,9 +97,9 @@ def test_timed_run_stops_when_time_is_up(tmp_path):
     app.ask = Late(answers[:12] + ["y"] * 10)
     res = app.run_paper(src, timed=True)
     out = buf.getvalue()
-    assert "Time is up" in out
+    assert "Tempo scaduto" in out
     assert 0 < res.points < max_points(src)
-    assert any(sc.note == "not reached" for sc in res.scores)
+    assert any(sc.note == "non raggiunta" for sc in res.scores)
 
 
 def test_wrong_answers_and_self_grades(tmp_path):
@@ -138,7 +138,7 @@ def test_plan_command_and_next(tmp_path):
     app, buf = make_app([], tmp_path)
     app.prof.exam_date = (date.today() + timedelta(days=60)).isoformat()
     app.command("plan")
-    assert app.prof.plan and "Study plan" in buf.getvalue()
+    assert app.prof.plan and "Piano di studio" in buf.getvalue()
     first = app.prof.plan[0]
     adv = advise(app.prof, date.fromisoformat(first["date"]))
     assert adv.action == "paper" and adv.source == first["paper"]

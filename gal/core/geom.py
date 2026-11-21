@@ -31,13 +31,13 @@ def cartesian_from_param(point: Sequence, dirs: Sequence[Sequence],
     steps = []
     if not dirs:
         eqs = [([Fraction(int(i == j)) for j in range(n)], P[i]) for i in range(n)]
-        steps.append("The subspace is the single point " + fv(P) + ": its equations are "
+        steps.append("Il sottospazio è il solo punto " + fv(P) + ": le sue equazioni sono "
                      + ", ".join(f"{names[i]} = {fs(P[i])}" for i in range(n)) + ".")
         return eqs, steps
     M = Matrix.from_cols(dirs)
     sym = [_lin_expr([Fraction(int(i == j)) for j in range(n)], -P[i], names) for i in range(n)]
-    steps.append("x = (" + ", ".join(names) + ") lies in the subspace iff x - P ∈ Span(directions), i.e. iff "
-                 "rg(M) = rg(M | x - P), where M has the direction vectors as columns:")
+    steps.append("x = (" + ", ".join(names) + ") sta nel sottospazio se e solo se x - P ∈ Span(direzioni), cioè se e solo se "
+                 "rg(M) = rg(M | x - P), dove M ha come colonne i vettori direzione:")
     rows = [[fs(x) for x in M.row(i)] + [sym[i]] for i in range(n)]
     steps.append(indent(_aug_text(rows)))
     # E·M = U (echelon); the same row operations act on the last column
@@ -53,9 +53,9 @@ def cartesian_from_param(point: Sequence, dirs: Sequence[Sequence],
         eqs.append((full[:-1], full[-1]))
     col = [_lin_expr(E.row(i), -dot(E.row(i), P), names) for i in range(n)]
     rows = [[fs(x) for x in U.row(i)] + [col[i]] for i in range(n)]
-    steps.append("Row reduce (the same operations act on the last column):")
+    steps.append("Riduci a scala con il MEG (le stesse operazioni agiscono sull'ultima colonna):")
     steps.append(indent(_aug_text(rows)))
-    steps.append(f"rg(M) = {r}, so the last {n - r} entr{'y' if n - r == 1 else 'ies'} of the last column must vanish:")
+    steps.append(f"rg(M) = {r}, quindi {'l\'ultimo elemento' if n - r == 1 else f'gli ultimi {n - r} elementi'} dell'ultima colonna {'deve' if n - r == 1 else 'devono'} annullarsi:")
     for a, b in eqs:
         steps.append(f"    {flin(a, names)} = {fs(b)}")
     return eqs, steps

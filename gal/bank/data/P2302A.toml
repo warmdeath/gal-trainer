@@ -238,7 +238,7 @@ page = 3
 task = "gram"
 setup = "Sia M = (2 1; 1 2) e ⟨v, w⟩ := vᵀMw = 2v1w1 + v1w2 + v2w1 + 2v2w2 in R²."
 text = "a) Verificare che ⟨v, w⟩ è un prodotto scalare in R²."
-data = { G = [[2, 1], [1, 2]], keep = ["is it"] }
+data = { G = [[2, 1], [1, 2]], keep = ["è un"] }
 
 
 [[item]]

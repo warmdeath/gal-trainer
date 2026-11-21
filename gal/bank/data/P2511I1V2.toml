@@ -77,7 +77,7 @@ page = 2
 task = "kerim"
 setup = "Si consideri l'applicazione lineare F: R³ → R[t]_≤2 definita da F(a, b, c)ᵀ = (a + b) + (a + b)t + ct². (Coordinates: canonical on R³, {1, t, t²} on R[t]_≤2.)"
 text = "i) Determinare una base dell'immagine di F e la dimensione del nucleo di F (give a basis of the kernel: its size is the dimension)."
-data = { A = [[1, 1, 0], [1, 1, 0], [0, 0, 1]], keep = ["basis of ker", "basis of Im"], coords_note = "coordinates: canonical on R³, {1, t, t²} on R[t]_≤2" }
+data = { A = [[1, 1, 0], [1, 1, 0], [0, 0, 1]], keep = ["base di ker", "base di Im"], coords_note = "coordinates: canonical on R³, {1, t, t²} on R[t]_≤2" }
 
 [[item]]
 id = "P2511I1V2-E1ii"
@@ -88,7 +88,7 @@ topic = "linear_maps"
 page = 2
 task = "homog"
 text = "ii) Data l'applicazione lineare L: R³ → R[t]_≤2, L(a, b, c)ᵀ = a + ct + (a + b)t², determinare una base del sottospazio U = {(a, b, c)ᵀ ∈ R³ : F(a, b, c)ᵀ = L(a, b, c)ᵀ} ⊆ R³. (U = ker(F − L): the matrix below is M(F) − M(L).)"
-data = { A = [[0, 1, 0], [1, 1, -1], [-1, -1, 1]], keep = ["basis"] }
+data = { A = [[0, 1, 0], [1, 1, -1], [-1, -1, 1]], keep = ["base"] }
 
 [[item]]
 id = "P2511I1V2-E1iii"

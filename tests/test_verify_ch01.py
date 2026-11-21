@@ -63,7 +63,7 @@ def test_matrices():
         m, p, q, n = ex.data["dims"]
         a = ans(ex)
         txt = a.options[a.correct]
-        assert txt == (f"AB ∈ M({m},{n})" if p == q else "AB is not defined")
+        assert txt == (f"AB ∈ M({m},{n})" if p == q else "AB non è definito")
     run("matrices", "ptype", ptype)
 
 
@@ -120,7 +120,7 @@ def test_rank():
         b = smv(ex.data["b"])
         none = Akk.row_join(b).rank() > Akk.rank()
         c = ans(ex, 1)
-        assert c.options[c.correct] == ("no solutions" if none else "infinitely many solutions (∞^1)")
+        assert c.options[c.correct] == ("nessuna soluzione" if none else "infinite soluzioni (∞^1)")
     run("rank", "rouche_k", rk)
 
 

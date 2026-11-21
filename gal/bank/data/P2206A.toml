@@ -213,7 +213,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "b) Determinare nucleo e immagine di L, una loro base e le rispettive dimensioni. (Coordinates w.r.t. {1, x, x²}; the matrix below has columns L(1), L(x), L(x²).)"
-data = { A = [[0, 1, 0], [1, 0, 1], [1, 1, 1]], keep = ["basis of ker", "basis of Im"], coords_note = "coordinates w.r.t. {1, x, x²}" }
+data = { A = [[0, 1, 0], [1, 0, 1], [1, 1, 1]], keep = ["base di ker", "base di Im"], coords_note = "coordinates w.r.t. {1, x, x²}" }
 
 
 [[item]]
@@ -252,7 +252,7 @@ page = 3
 task = "charpoly"
 setup = "Sia T: R³ → R³, T(x, y, z) = (x + y + z, y, y + 3z)."
 text = "a) Determinare gli autovalori di T."
-data = { A = [[1, 1, 1], [0, 1, 0], [0, 1, 3]], keep = ["spectrum"] }
+data = { A = [[1, 1, 1], [0, 1, 0], [0, 1, 3]], keep = ["spettro"] }
 
 
 [[item]]
@@ -264,7 +264,7 @@ topic = "diagonalization"
 page = 3
 task = "eigen"
 text = "b) Stabilire se T è diagonalizzabile."
-data = { A = [[1, 1, 1], [0, 1, 0], [0, 1, 3]], keep = ["diagonalisable"] }
+data = { A = [[1, 1, 1], [0, 1, 0], [0, 1, 3]], keep = ["diagonalizzabile"] }
 
 
 [[item]]

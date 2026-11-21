@@ -201,7 +201,7 @@ page = 2
 task = "kerim"
 setup = "Sia L: R³ → R³ l'applicazione lineare L(x, y, z) = (x + 2y + 3z, y + 2z, x + y + z)."
 text = "a) Determinare base e dimensione di immagine e nucleo di L."
-data = { A = [[1, 2, 3], [0, 1, 2], [1, 1, 1]], keep = ["basis of ker", "basis of Im"] }
+data = { A = [[1, 2, 3], [0, 1, 2], [1, 1, 1]], keep = ["base di ker", "base di Im"] }
 
 
 [[item]]

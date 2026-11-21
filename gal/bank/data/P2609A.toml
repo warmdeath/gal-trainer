@@ -246,7 +246,7 @@ topic = "linear_maps"
 page = 3
 task = "kerim"
 text = "iii) Determinare una base di ker(f). (Coordinates w.r.t. E = {1, x, x², x³}: (0, 1, 0, 0) is the polynomial x.)"
-data = { A = [[1, 0, 0, 0], [-1, 0, -1, -1], [0, 0, 1, 0], [0, 0, 0, 1]], keep = ["basis of ker"], coords_note = "coordinates w.r.t. {1, x, x², x³}" }
+data = { A = [[1, 0, 0, 0], [-1, 0, -1, -1], [0, 0, 1, 0], [0, 0, 0, 1]], keep = ["base di ker"], coords_note = "coordinates w.r.t. {1, x, x², x³}" }
 
 [[item]]
 id = "P2609A-E2iv"
@@ -282,7 +282,7 @@ topic = "scalar_products"
 page = 3
 task = "gram"
 text = "ii) Verificare che ⟨·,·⟩ è un prodotto scalare su V."
-data = { G = [[2, 1, 0], [1, 2, 1], [0, 1, 2]], keep = ["is it"] }
+data = { G = [[2, 1, 0], [1, 2, 1], [0, 1, 2]], keep = ["è un"] }
 
 [[item]]
 id = "P2609A-E3iii"

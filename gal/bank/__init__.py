@@ -222,7 +222,7 @@ def solved_in_text(item: Item) -> str:
     for src, pages in item.solved_in:
         path = src.files[0]["path"] if src.files else ""
         pg = f", p. {', '.join(str(p) for p in pages)}" if pages else ""
-        out.append(f"Solved in class (handwritten): {src.title}{pg}  →  {path}")
+        out.append(f"Risolto in aula (a mano): {src.title}{pg}  →  {path}")
     return "\n".join(out)
 
 

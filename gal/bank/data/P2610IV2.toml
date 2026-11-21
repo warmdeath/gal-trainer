@@ -113,7 +113,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "c) Determinare una base di ker(L_A) e stabilire se L_A è iniettiva e/o suriettiva."
-data = { A = [[1, 0, 1, 0], [0, 1, 1, 0], [1, 1, 2, 0], [0, 0, 0, 1]], keep = ["basis of ker", "injective", "surjective"] }
+data = { A = [[1, 0, 1, 0], [0, 1, 1, 0], [1, 1, 2, 0], [0, 0, 0, 1]], keep = ["base di ker", "iniettiva", "suriettiva"] }
 
 [[item]]
 id = "P2610IV2-Ed"

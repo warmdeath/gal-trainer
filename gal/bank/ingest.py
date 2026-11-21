@@ -133,7 +133,7 @@ def extract_text(path: Path) -> tuple[str, int]:
         r = PdfReader(str(path))
         return "\n".join(p.extract_text() or "" for p in r.pages), pages or len(r.pages)
     except ImportError:
-        raise RuntimeError("no PDF text extractor: install poppler-utils (pdftotext) or `pip install pypdf`") from None
+        raise RuntimeError("nessun estrattore di testo PDF: installa poppler-utils (pdftotext) oppure `pip install pypdf`") from None
 
 
 HEADER = re.compile(r"(?:^|\f)[ \t]*(Esercizio|Domanda|Compito)\s+(\d+)\s*\.?", re.MULTILINE)
@@ -252,11 +252,11 @@ def skeleton_toml(sid: str, title: str, kind: str, rel: str, digest: str, pages:
         while iid in seen:
             iid += "b"
         seen.add(iid)
-        note = f"\n(Automatically extracted: formulas and matrices may be garbled — check the PDF, page {page}.)"
+        note = f"\n(Estratto automaticamente: formule e matrici possono essere illeggibili — controlla il PDF, pagina {page}.)"
         extra = [f'section = "{"I" if word == "Domanda" else "II"}"', f"points = {pts[word]}"] if pts else []
         lines += ["[[item]]", f"id = {q(iid)}", f"ref = {q(f'{word} {n}')}", f"topic = {q(guess_topic(body))}",
-                  f"page = {page}"] + extra + ['task = "open"', f"text = {q((body or '(no text extracted)') + note)}",
-                  'data = { solution = "(see the PDF / its solutions)" }', ""]
+                  f"page = {page}"] + extra + ['task = "open"', f"text = {q((body or '(nessun testo estratto)') + note)}",
+                  'data = { solution = "(vedi il PDF / le sue soluzioni)" }', ""]
     return "\n".join(lines)
 
 
@@ -283,17 +283,17 @@ class Report:
     def text(self) -> str:
         out = []
         for p, sid, n in self.new:
-            out.append(f"NEW      {p.name} → {sid} ({n} item(s), self-check until transcribed)")
+            out.append(f"NUOVO    {p.name} → {sid} ({n} esercizi, in autovalutazione finché non viene trascritto)")
         for p, sid in self.changed:
-            out.append(f"CHANGED  {p.name}: differs from the version transcribed in {sid} "
-                       "(review it; `gal ingest --rehash` accepts it)")
+            out.append(f"CAMBIATO {p.name}: diverso dalla versione trascritta in {sid} "
+                       "(controllalo; `gal ingest --rehash` lo accetta)")
         for p, sid in self.duplicates:
-            out.append(f"same     {p.name} = {sid} (re-downloaded copy, ignored)")
+            out.append(f"uguale   {p.name} = {sid} (copia riscaricata, ignorata)")
         for sid in self.rehashed:
-            out.append(f"rehashed {sid}")
+            out.append(f"rehash   {sid}")
         for p, e in self.errors:
-            out.append(f"ERROR    {p.name}: {e}")
-        return "\n".join(out) or "Nothing new: every PDF is already in the bank."
+            out.append(f"ERRORE   {p.name}: {e}")
+        return "\n".join(out) or "Niente di nuovo: ogni PDF è già nella banca."
 
 
 def known_files(bdir: Path):
@@ -384,8 +384,8 @@ def ingest(root: Path | None = None, bdir: Path | None = None, rehash: bool = Fa
 def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(prog="gal ingest", description=__doc__.split("\n\n")[0])
-    ap.add_argument("--rehash", action="store_true", help="accept revised versions of known PDFs")
-    ap.add_argument("--material", default=None, help="folder containing the material folders")
+    ap.add_argument("--rehash", action="store_true", help="accetta le versioni riviste di PDF già noti")
+    ap.add_argument("--material", default=None, help="cartella che contiene le cartelle del materiale")
     ns = ap.parse_args(argv)
     rep = ingest(Path(ns.material) if ns.material else None, rehash=ns.rehash)
     print(rep.text())

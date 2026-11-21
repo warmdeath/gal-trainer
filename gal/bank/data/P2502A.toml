@@ -250,7 +250,7 @@ topic = "diagonalization"
 page = 3
 task = "eigen"
 text = "b) Stabilire se T è diagonalizzabile."
-data = { A = [[1, 1, 1], [0, 1, 1], [0, 0, 1]], keep = ["diagonalisable"] }
+data = { A = [[1, 1, 1], [0, 1, 1], [0, 0, 1]], keep = ["diagonalizzabile"] }
 
 
 [[item]]
@@ -289,7 +289,7 @@ page = 4
 task = "gram"
 setup = "Sia V = R[x]_≤1 lo spazio dei polinomi di grado al più 1, con l'operazione ⟨p(x), q(x)⟩ = p(0)q(0) + p(1)q(1). (In coordinates w.r.t. {1, x} its Gram matrix is G = (2 1; 1 1).)"
 text = "a) Dimostrare che l'operazione ⟨·,·⟩ è un prodotto scalare in V."
-data = { G = [[2, 1], [1, 1]], keep = ["is it"] }
+data = { G = [[2, 1], [1, 1]], keep = ["è un"] }
 
 
 [[item]]

@@ -252,7 +252,7 @@ topic = "eigen"
 page = 3
 task = "eigen"
 text = "b) Per k = 2, trovare una base di R⁴ formata da autovettori di A."
-data = { A = [[3, 0, 1, 0], [1, 2, 1, 0], [0, 0, 2, 0], [-1, 2, 3, 1]], keep = ["basis of V"] }
+data = { A = [[3, 0, 1, 0], [1, 2, 1, 0], [0, 0, 2, 0], [-1, 2, 3, 1]], keep = ["base di V"] }
 
 
 [[item]]

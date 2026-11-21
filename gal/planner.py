@@ -50,22 +50,22 @@ def advise(prof: Profile, today: date | None = None, include_extra: bool = False
         from .papers import due_session
         s = due_session(prof.plan, today)
         if s:
-            when = "today" if s["date"] == today.isoformat() else f"since {s['date']}"
-            return Advice("paper", None, f"Your study plan has a timed past paper due {when}: {s['paper']}. "
-                                         "Full exam conditions: no notes, timer on.", source=s["paper"])
+            when = "oggi" if s["date"] == today.isoformat() else f"dal {s['date']}"
+            return Advice("paper", None, f"Il tuo piano di studio prevede un tema d'esame a tempo {when}: {s['paper']}. "
+                                         "Condizioni d'esame reali: niente appunti, timer attivo.", source=s["paper"])
     core = [t for t in TOPICS if include_extra or not t.extra]
     due_weak = [t for t in core if prof.stats(t.id).is_due(today) and not prof.stats(t.id).mastered]
     if due_weak:
         t = min(due_weak, key=lambda t: (prof.stats(t.id).mastery, TOPICS.index(t)))
         st = prof.stats(t.id)
-        return Advice("review", t, f"Spaced repetition: '{t.title}' is due and your mastery is "
-                                   f"{st.mastery:.0%} (needs {MASTERED:.0%}).")
+        return Advice("review", t, f"Ripasso a intervalli (spaced repetition): '{t.title}' è da ripassare e la tua padronanza (mastery) è "
+                                   f"{st.mastery:.0%} (serve {MASTERED:.0%}).")
     overdue = [t for t in core if prof.stats(t.id).mastered and prof.stats(t.id).due
                and (today - date.fromisoformat(prof.stats(t.id).due)).days >= OVERDUE_DAYS]
     if overdue:
         t = min(overdue, key=lambda t: prof.stats(t.id).due)
-        return Advice("review", t, f"'{t.title}' was mastered but its review is overdue since "
-                                   f"{prof.stats(t.id).due}: refresh it before it fades.")
+        return Advice("review", t, f"'{t.title}' era padroneggiato, ma il ripasso è scaduto dal "
+                                   f"{prof.stats(t.id).due}: rinfrescalo prima che svanisca.")
     for t in core:
         st = prof.stats(t.id)
         if st.mastered:
@@ -74,22 +74,22 @@ def advise(prof: Profile, today: date | None = None, include_extra: bool = False
         if weak is not None:
             ws = prof.stats(weak.id)
             act = "learn" if not ws.started else "practice"
-            return Advice(act, weak, f"'{t.title}' builds on '{weak.title}', where your mastery is "
-                                     f"{ws.mastery:.0%}: strengthen it first.")
+            return Advice(act, weak, f"'{t.title}' si basa su '{weak.title}', dove la tua padronanza è "
+                                     f"{ws.mastery:.0%}: rinforzalo prima.")
         if not st.started:
-            return Advice("learn", t, f"Next new topic in the course order ({t.ref}).")
-        return Advice("practice", t, f"Keep practising: mastery {st.mastery:.0%} "
-                                     f"after {st.attempts} exercise(s).")
+            return Advice("learn", t, f"Prossimo argomento nuovo nell'ordine del corso ({t.ref}).")
+        return Advice("practice", t, f"Continua ad allenarti: padronanza {st.mastery:.0%} "
+                                     f"dopo {st.attempts} esercizi.")
     due = [t for t in core if prof.stats(t.id).is_due(today)]
     if due:
         t = min(due, key=lambda t: prof.stats(t.id).mastery)
-        return Advice("review", t, "Everything is mastered; this one is due for a refresh.")
+        return Advice("review", t, "Tutto padroneggiato; questo argomento è da ripassare.")
     official = _unsolved_official(prof)
     if official:
         sid, title, n = official
-        return Advice("official", None, f"All topics are mastered: now the official material. {title} still has "
-                                        f"{n} exercise(s) you have not solved.", source=sid)
-    return Advice("exam", None, "All topics mastered and nothing is due: time for a timed mock exam!")
+        return Advice("official", None, f"Tutti gli argomenti sono padroneggiati: ora il materiale ufficiale. In {title} restano "
+                                        f"{n} esercizi che non hai ancora risolto.", source=sid)
+    return Advice("exam", None, "Tutto padroneggiato e niente da ripassare: è il momento di una simulazione d'esame a tempo!")
 
 
 def _unsolved_official(prof: Profile):

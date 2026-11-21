@@ -8,7 +8,7 @@ import argparse
 import random
 import sys
 import time
-from datetime import date
+from datetime import date, datetime
 from typing import Callable
 
 from rich.console import Console
@@ -25,62 +25,65 @@ from .planner import advise
 from .profile import PAST_WEIGHT, parse_grade, MASTERED, Profile, home_dir
 from .topics import BY_ID, TOPICS, Topic
 
-QUIT = {"q", "quit", "exit", "menu", "back", ":q"}
-SKIP = {"skip", "s?", "pass", "salta"}
-HINT = {"?", "hint", "help", "format"}
+QUIT = {"q", "quit", "exit", "menu", "back", ":q", "esci", "fine", "basta"}
+SKIP = {"skip", "s?", "pass", "salta", "soluzione"}
+HINT = {"?", "hint", "help", "format", "aiuto", "formato"}
+YES_WORDS = {"y", "yes", "s", "si", "sì"}
+NO_WORDS = {"n", "no"}
 OFFICIAL_SHARE = 0.3   # in 'practice', share of exercises taken from the official sheets (if unsolved ones exist)
 
 BANNER = """\
 GAL trainer — Geometria e Algebra Lineare (Politecnico di Milano)
-Course notes: Note_GAL26.pdf. Exact arithmetic: type fractions like -3/2, roots like sqrt(2).
-Type 'help' for the commands, 'next' to let the trainer choose."""
+Dispense del corso: Note_GAL26.pdf. Aritmetica esatta: scrivi frazioni come -3/2, radici come sqrt(2).
+Scrivi 'aiuto' per i comandi, 'prossimo' per lasciar scegliere al trainer."""
 
 HELP = """\
-Commands
-  next                 the trainer picks what to study (spaced repetition + course order)
-  topics               list all topics with your mastery
-  learn <topic>        lesson + worked examples, then practice
-  practice <topic>     unlimited random exercises ('q' to stop)       (alias: p)
-  review               practise the topics that are due today
-  exam [n] [minutes]   timed mock exam with n exercises (default 6, 10 min each)
-  stats                progress report, exam history, days to the exam
-  examdate YYYY-MM-DD  set the date of your exam
-  ai                   bonus chapter: why this matters for AI (a tiny neural network)
-  reset                delete your progress
-  quit
-<topic> can be its number in 'topics', its id (e.g. det, rank) or a prefix of the id.
+Comandi (tra parentesi il nome inglese, che funziona ugualmente)
+  prossimo (next)          il trainer sceglie cosa studiare (ripasso a intervalli + ordine del corso)
+  argomenti (topics)       tutti gli argomenti con la tua padronanza (mastery)
+  impara <arg> (learn)     lezione + esempi svolti, poi esercizi
+  esercizi <arg> (practice)  esercizi casuali illimitati ('q' per smettere)     (alias: p)
+  ripasso (review)         esercitati sugli argomenti da ripassare oggi
+  esame [n] [minuti] (exam)  simulazione d'esame a tempo con n esercizi (default 6, 10 min l'uno)
+  statistiche (stats)      progressi, storico degli esami, giorni all'esame
+  dataesame AAAA-MM-GG (examdate)  imposta la data del tuo esame
+  ia (ai)                  capitolo bonus: perché serve all'IA (una piccola rete neurale)
+  sync esporta [file] / sync importa <file>   sincronizza i progressi con la versione browser
+  reset                    cancella i tuoi progressi
+  esci (quit)
+<arg> può essere il suo numero in 'argomenti', il suo id (es. det, rank) o un prefisso dell'id.
 
-Official course material (Fogli, Quiz, Esercitazioni)
-  sheets               list the official sheets/quizzes with your progress   (alias: material)
-  sheet <n>            work through Foglio di esercizi n, in order (skips what you already got right)
-  quiz [n]             theory drill: 10 random quiz questions, or Quiz n in order
-  official <topic>     the official exercises of one topic
-  item <id>            one official exercise, e.g. item F02-E4a
-  ingest [--rehash]    add newly downloaded PDFs (put the folders next to Note_GAL26.pdf)
-  proofs [sheet]       the proofs / open questions (self-graded), with your grades
-  grade <ids> <y|p|n>  enter grades for proofs you did on paper, e.g. grade F07-E13 F07-E14 y F05-E2 p
-                       (also 0.7, 70%, 3/4; ids without a grade: shown one by one with the model answer)
+Materiale ufficiale del corso (Fogli, Quiz, Esercitazioni)
+  fogli (sheets)           i fogli/quiz ufficiali con i tuoi progressi   (alias: material)
+  foglio <n> (sheet)       svolgi il Foglio di esercizi n in ordine (salta quelli già giusti)
+  quiz [n]                 allenamento di teoria: 10 domande di quiz a caso, oppure il Quiz n in ordine
+  ufficiali <arg> (official)  gli esercizi ufficiali di un argomento
+  item <id>                un esercizio ufficiale, es. item F02-E4a
+  ingest [--rehash]        aggiungi PDF appena scaricati (metti le cartelle accanto a Note_GAL26.pdf)
+  dimostrazioni [foglio] (proofs)  le dimostrazioni / domande aperte (autovalutate), con i tuoi voti
+  voto <id> <s|p|n> (grade)  inserisci i voti delle dimostrazioni fatte su carta, es. voto F07-E13 F07-E14 s F05-E2 p
+                           (anche 0.7, 70%, 3/4; id senza voto: mostrati uno alla volta con la risposta modello)
 
-Real exam papers (temi d'esame), in exam conditions
-  papers               all transcribed past papers, format, your best score
-  paper [id]           sit a paper under the real rules: timer, /32 (appello) or /16 (itinere);
-                       without id: the one your study plan has due.  'paper P2602AV1 untimed'
-  plan                 your study plan: timed papers twice a week, every other day in the last
-                       2 weeks before the exam.  'plan rebuild' after changing the exam date
-  examinfo             the rules of the exam (Informazioni sull'esame)
+Temi d'esame veri (past papers), in condizioni d'esame
+  temi (papers)            tutti i temi trascritti, formato, il tuo miglior punteggio
+  tema [id] (paper)        svolgi un tema con le regole vere: timer, /32 (appello) o /16 (itinere);
+                           senza id: quello previsto dal tuo piano.  'tema P2602AV1 libero' = senza tempo
+  piano (plan)             il tuo piano di studio: temi a tempo due volte a settimana, a giorni alterni
+                           nelle ultime 2 settimane prima dell'esame.  'piano ricalcola' dopo aver cambiato la data
+  regole (examinfo)        le regole dell'esame (Informazioni sull'esame)
 
-Real past exams done on paper outside the trainer (graded by you or another agent; weight 2×)
-  past                 list the past papers you recorded + exam readiness
-  past add             record one, exercise by exercise (topics + points) or just the total
-  past add <label> 24/30   quick form: only the total (no topic mastery update)
-  past rm <n>          delete record n (mastery already updated is kept)
+Esami veri fatti su carta fuori dal trainer (corretti da te o da un altro agente; peso 2×)
+  passati (past)           i temi passati che hai registrato + preparazione all'esame
+  passati aggiungi (past add)   registrane uno, esercizio per esercizio (argomenti + punti) o solo il totale
+  passati aggiungi <nome> 24/30   forma rapida: solo il totale (non aggiorna la padronanza degli argomenti)
+  passati rm <n>           cancella il record n (la padronanza già aggiornata resta)
 
-While answering
-  ?        show the expected answer format       skip   show the solution (counts as wrong)
-  q        stop practising
-Answer formats: number 3/4, root 2*sqrt(3)/3, vector (1, -2, 0), matrix 1 2; 3 4,
-several vectors (1,0,1); (0,1,1), parametric (1,0,0) + t(1,1,0) + s(0,0,1), 'none',
-equations x - 2z = 0; y + w = 1, polynomial t^3 - 4t^2 + 5t - 2, yes/no, letter a/b/c."""
+Mentre rispondi
+  ?        mostra il formato di risposta atteso      salta   mostra la soluzione (conta come sbagliata)
+  q        smetti di esercitarti
+Formati di risposta: numero 3/4, radice 2*sqrt(3)/3, vettore (1, -2, 0), matrice 1 2; 3 4,
+più vettori (1,0,1); (0,1,1), parametrica (1,0,0) + t(1,1,0) + s(0,0,1), 'nessuno'/'nessuna',
+equazioni x - 2z = 0; y + w = 1, polinomio t^3 - 4t^2 + 5t - 2, sì/no, lettera a/b/c."""
 
 ALIASES = {"det": "determinant", "inv": "inverse", "gs": "gram_schmidt", "diag": "diagonalization",
            "proj": "projections", "grassmann": "sum_intersection", "maps": "linear_maps",
@@ -100,6 +103,10 @@ def resolve_topic(arg: str) -> Topic | None:
     matches = [t for t in TOPICS if t.id.startswith(a)] or [t for t in TOPICS if a in t.id or a in t.title.lower()
                                                            or a in t.title_it.lower()]
     return matches[0] if len(matches) >= 1 else None
+
+
+ACTION_IT = {"learn": "impara", "practice": "esercizi", "review": "ripasso", "exam": "simulazione d'esame",
+             "paper": "tema d'esame", "official": "materiale ufficiale"}
 
 
 def bar(x: float, width: int = 10) -> str:
@@ -151,7 +158,7 @@ class App:
         self.out(Panel(Text(BANNER), title="GAL trainer", border_style="cyan"))
         days = self.prof.days_to_exam()
         if days is not None and days >= 0:
-            self.out(f"{days} days to your exam ({self.prof.exam_date}).  Change it with: examdate YYYY-MM-DD",
+            self.out(f"{days} giorni al tuo esame ({self.prof.exam_date}).  Cambiala con: dataesame AAAA-MM-GG",
                      "dim")
         self.material_notice()
         self.plan_notice()
@@ -161,46 +168,45 @@ class App:
                 continue
             if not self.command(line):
                 break
-        self.out("Arrivederci! Progress saved.", "cyan")
+        self.out("Arrivederci! Progressi salvati.", "cyan")
 
     def command(self, line: str) -> bool:
         """Execute one command; False means quit."""
         cmd, _, arg = line.partition(" ")
         cmd = cmd.lower()
-        if cmd in ("quit", "exit", "q"):
+        if cmd in ("quit", "exit", "q", "esci", "fine"):
             return False
-        if cmd in ("help", "h", "?"):
+        if cmd in ("help", "h", "?", "aiuto", "comandi"):
             self.out(HELP)
-        elif cmd in ("topics", "list", "ls"):
+        elif cmd in ("topics", "list", "ls", "argomenti"):
             self.show_topics()
-        elif cmd in ("learn", "lesson", "l"):
+        elif cmd in ("learn", "lesson", "l", "impara", "lezione"):
             t = self._topic_arg(arg)
             if t:
                 self.learn(t)
-        elif cmd in ("practice", "p", "train"):
+        elif cmd in ("practice", "p", "train", "esercizi", "allenati"):
             t = self._topic_arg(arg)
             if t:
                 self.practice(t)
-        elif cmd == "next":
+        elif cmd in ("next", "prossimo", "avanti"):
             self.next()
-        elif cmd == "review":
+        elif cmd in ("review", "ripasso", "ripassa"):
             self.review()
-        elif cmd == "exam":
+        elif cmd in ("exam", "esame", "simulazione"):
             nums = [int(x) for x in arg.split() if x.isdigit()]
             n = nums[0] if nums else 6
             minutes = nums[1] if len(nums) > 1 else None
             self.exam(max(1, min(n, 12)), minutes)
-        elif cmd in ("stats", "progress"):
+        elif cmd in ("stats", "progress", "statistiche", "progressi"):
             self.show_stats()
-        elif cmd == "examdate":
+        elif cmd in ("examdate", "dataesame", "data"):
             try:
-                date.fromisoformat(arg.strip())
-                self.prof.exam_date = arg.strip()
+                self.prof.set_exam_date(arg.strip())
                 self.prof.save()
-                self.out(f"Exam date set to {arg.strip()}.")
+                self.out(f"Data dell'esame impostata al {arg.strip()}.")
             except ValueError:
-                self.out("Use the format YYYY-MM-DD, e.g. examdate 2027-01-18", "red")
-        elif cmd == "ai":
+                self.out("Usa il formato AAAA-MM-GG, es. dataesame 2027-01-18", "red")
+        elif cmd in ("ai", "ia"):
             from .ai.chapter import run_chapter
             run_chapter(self)
         elif cmd in ("sheets", "material", "bank", "fogli"):
@@ -212,7 +218,7 @@ class App:
                 self.work_source(arg, default_prefix="Q")
             else:
                 self.quiz_drill()
-        elif cmd == "official":
+        elif cmd in ("official", "ufficiali"):
             t = self._topic_arg(arg)
             if t:
                 self.official(t)
@@ -222,11 +228,11 @@ class App:
             self.show_papers()
         elif cmd in ("paper", "tema", "appello"):
             self.paper_command(arg)
-        elif cmd in ("plan", "piano", "schedule"):
+        elif cmd in ("plan", "piano", "schedule", "calendario"):
             self.plan_command(arg)
         elif cmd in ("examinfo", "regole", "rules"):
             self.show_exam_info()
-        elif cmd in ("past", "pastexam"):
+        elif cmd in ("past", "pastexam", "passati"):
             self.past_command(arg)
         elif cmd in ("grade", "voto"):
             self.grade_items(arg)
@@ -234,39 +240,41 @@ class App:
             self.show_proofs(arg)
         elif cmd == "ingest":
             self.run_ingest(rehash="--rehash" in arg)
+        elif cmd == "sync":
+            self.sync_command(arg)
         elif cmd == "reset":
-            if self.ask("Delete ALL progress? type 'yes' to confirm: ").strip().lower() == "yes":
+            if self.ask("Cancellare TUTTI i progressi? scrivi 'sì' per confermare: ").strip().lower() in ("yes", "sì", "si"):
                 path = self.prof.path
                 self.prof.__init__(path=path)
                 self.prof.save()
-                self.out("Progress reset.")
+                self.out("Progressi azzerati.")
         else:
             t = resolve_topic(line)
             if t:
                 self.practice(t)
             else:
-                self.out(f"Unknown command '{cmd}'. Type 'help'.", "red")
+                self.out(f"Comando sconosciuto '{cmd}'. Scrivi 'aiuto'.", "red")
         return True
 
     def _topic_arg(self, arg: str) -> Topic | None:
         if not arg.strip():
-            self.out("Which topic? e.g. 'practice det' — see 'topics'.", "yellow")
+            self.out("Quale argomento? es. 'esercizi det' — vedi 'argomenti'.", "yellow")
             return None
         t = resolve_topic(arg)
         if t is None:
-            self.out(f"No topic matches '{arg}'. See 'topics'.", "red")
+            self.out(f"Nessun argomento corrisponde a '{arg}'. Vedi 'argomenti'.", "red")
         return t
 
     # ------------------------------------------------------------ views
     def show_topics(self) -> None:
         wide = self.con.width >= 110
-        tab = Table(title="Topics (order of Note_GAL26.pdf)", show_lines=False, pad_edge=False)
+        tab = Table(title="Argomenti (ordine di Note_GAL26.pdf)", show_lines=False, pad_edge=False)
         tab.add_column("#", justify="right")
         tab.add_column("id", no_wrap=True)
-        tab.add_column("topic")
-        tab.add_column("mastery", no_wrap=True)
-        tab.add_column("done", justify="right")
-        tab.add_column("review", no_wrap=True)
+        tab.add_column("argomento")
+        tab.add_column("padronanza", no_wrap=True)
+        tab.add_column("fatti", justify="right")
+        tab.add_column("ripasso", no_wrap=True)
         today = date.today()
         chapter = None
         for i, t in enumerate(TOPICS, 1):
@@ -274,11 +282,11 @@ class App:
                 chapter = t.chapter
                 tab.add_row("", "", Text(t.chapter, style="bold cyan"), "", "", "")
             st = self.prof.stats(t.id)
-            due = "" if not st.started else ("now" if st.is_due(today) else st.due or "")
+            due = "" if not st.started else ("ora" if st.is_due(today) else st.due or "")
             mark = " ✓" if st.mastered else ""
             title = Text(f"{t.ref} {t.title_it}", style="bold")
             if wide:
-                title.append(f" — {t.title}", style="dim")
+                title.append(f" ({t.title})", style="dim")
             tab.add_row(str(i), t.id, title, f"{bar(st.mastery, 8)} {st.mastery:4.0%}{mark}", str(st.attempts), due)
         self.out(tab)
 
@@ -287,16 +295,16 @@ class App:
         mastered = [t for t in TOPICS if self.prof.stats(t.id).mastered]
         core = [t for t in TOPICS if not t.extra]
         days = self.prof.days_to_exam()
-        lines = [f"Topics started: {len(started)}/{len(TOPICS)},  mastered: {len(mastered)}/{len(core)} core topics."]
+        lines = [f"Argomenti iniziati: {len(started)}/{len(TOPICS)},  padroneggiati: {len(mastered)}/{len(core)} argomenti del programma."]
         if days is not None:
-            lines.append(f"Exam date {self.prof.exam_date}: {days} day(s) left.")
+            lines.append(f"Data dell'esame {self.prof.exam_date}: mancano {days} giorni.")
             left = [t for t in core if not self.prof.stats(t.id).mastered]
             if days > 0 and left:
-                lines.append(f"Pace: about {len(left) / max(days, 1):.1f} topic(s) per day to master the rest.")
+                lines.append(f"Ritmo: circa {len(left) / max(days, 1):.1f} argomenti al giorno per padroneggiare il resto.")
         total = sum(self.prof.stats(t.id).attempts for t in TOPICS)
         good = sum(self.prof.stats(t.id).correct for t in TOPICS)
         if total:
-            lines.append(f"Exercises: {total}, fully correct: {good} ({good / total:.0%}).")
+            lines.append(f"Esercizi: {total}, completamente giusti: {good} ({good / total:.0%}).")
         try:
             bank = self._bank()
         except Exception:
@@ -308,19 +316,19 @@ class App:
             for src in sorted(bank.sources.values(), key=lambda s: s.id):
                 if src.items and src.kind in ("sheet", "quiz"):
                     per.append(f"{src.id} {sum(1 for i in src.items if self.prof.item_done(i.id))}/{len(src.items)}")
-            lines.append(f"Official exercises: {done}/{len(bank.items)} solved ({tried} attempted).  " + "  ".join(per))
+            lines.append(f"Esercizi ufficiali: {done}/{len(bank.items)} risolti ({tried} tentati).  " + "  ".join(per))
         ready = self.prof.readiness()
         if ready:
             g, k = ready
-            lines.append(f"Exam readiness: {g}/30 (weighted mean of your last {k} mock/past exam(s); "
-                         f"real past papers count {PAST_WEIGHT:g}×).")
+            lines.append(f"Preparazione all'esame: {g}/30 (media pesata delle tue ultime {k} simulazioni/temi passati; "
+                         f"i temi veri contano {PAST_WEIGHT:g}×).")
         weak = sorted((t for t in started), key=lambda t: self.prof.stats(t.id).mastery)[:5]
         if weak:
-            lines.append("Weakest: " + ", ".join(f"{t.id} ({self.prof.stats(t.id).mastery:.0%})" for t in weak))
-        self.out(Panel(Text("\n".join(lines)), title="Progress", border_style="green"))
+            lines.append("Più deboli: " + ", ".join(f"{t.id} ({self.prof.stats(t.id).mastery:.0%})" for t in weak))
+        self.out(Panel(Text("\n".join(lines)), title="Progressi", border_style="green"))
         if self.prof.exams:
-            tab = Table(title="Mock exams")
-            for c in ("date", "exercises", "grade /30", "minutes used"):
+            tab = Table(title="Simulazioni d'esame")
+            for c in ("data", "esercizi", "voto /30", "minuti usati"):
                 tab.add_column(c)
             for e in self.prof.exams[-10:]:
                 tab.add_row(e.get("date", ""), str(e.get("n", "")), str(e.get("grade", "")), str(e.get("minutes_used", "")))
@@ -330,26 +338,26 @@ class App:
 
     # ------------------------------------------------------------ learning
     def learn(self, t: Topic) -> None:
-        self.out(Rule(f"{t.ref}  {t.title_it}  —  {t.title}"))
+        self.out(Rule(f"{t.ref}  {t.title_it}  ({t.title})"))
         if t.extra:
-            self.out("(Extra topic: not in the official notes yet.)", "yellow")
+            self.out("(Argomento extra: non ancora nelle dispense ufficiali.)", "yellow")
         for k, (head, body) in enumerate(t.lesson):
             self.out(Panel(Text(reflow(body)), title=head, border_style="blue"))
             if k < len(t.lesson) - 1 and self._pause():
                 return
         for k, make in enumerate(t.examples, 1):
-            if self._pause("Enter: worked example, q: stop "):
+            if self._pause("Invio: esempio svolto, q: esci "):
                 return
             ex = make()
-            self.out(Panel(Text(ex.prompt + self._choices(ex)), title=f"Worked example {k}", border_style="magenta"))
-            self.out(Panel(Text("\n".join(ex.solution) + "\n\nAnswer: " + ex.answer_text()),
-                           title="Solution", border_style="green"))
+            self.out(Panel(Text(ex.prompt + self._choices(ex)), title=f"Esempio svolto {k}", border_style="magenta"))
+            self.out(Panel(Text("\n".join(ex.solution) + "\n\nRisposta: " + ex.answer_text()),
+                           title="Soluzione", border_style="green"))
         self.prof.mark_lesson(t.id)
         self.prof.save()
-        if self.ask("Start practising this topic? [Y/n] ").strip().lower() not in {"n", "no"} | QUIT:
+        if self.ask("Iniziare gli esercizi su questo argomento? [S/n] ").strip().lower() not in NO_WORDS | QUIT:
             self.practice(t)
 
-    def _pause(self, label="Enter: continue, q: stop ") -> bool:
+    def _pause(self, label="Invio: continua, q: esci ") -> bool:
         return self.ask(label).strip().lower() in QUIT
 
     @staticmethod
@@ -360,10 +368,10 @@ class App:
     def next(self) -> None:
         adv = advise(self.prof)
         days = self.prof.days_to_exam()
-        tail = f"  ({days} days to the exam)" if days is not None and days >= 0 else ""
-        self.out(Panel(Text(adv.reason + tail), title=f"Next: {adv.action}" +
-                       (f" — {adv.topic.title}" if adv.topic else ""), border_style="cyan"))
-        if self.ask("Go? [Y/n] ").strip().lower() in {"n", "no"} | QUIT:
+        tail = f"  ({days} giorni all'esame)" if days is not None and days >= 0 else ""
+        self.out(Panel(Text(adv.reason + tail), title=f"Prossimo: {ACTION_IT.get(adv.action, adv.action)}" +
+                       (f" — {adv.topic.title_it}" if adv.topic else ""), border_style="cyan"))
+        if self.ask("Via? [S/n] ").strip().lower() in NO_WORDS | QUIT:
             return
         if adv.action == "exam":
             self.exam(6, None)
@@ -380,10 +388,10 @@ class App:
         today = date.today()
         due = [t for t in TOPICS if self.prof.stats(t.id).is_due(today)]
         if not due:
-            self.out("Nothing is due today. Try 'next'.")
+            self.out("Oggi non c'è niente da ripassare. Prova 'prossimo'.")
             return
         due.sort(key=lambda t: self.prof.stats(t.id).mastery)
-        self.out("Due today: " + ", ".join(t.id for t in due))
+        self.out("Da ripassare oggi: " + ", ".join(t.id for t in due))
         for t in due:
             ex = t.random_exercise(self.rng)
             res = self.solve_exercise(ex, t)
@@ -394,8 +402,8 @@ class App:
     def practice(self, t: Topic) -> None:
         st = self.prof.stats(t.id)
         if not st.lesson_seen and not st.started:
-            self.out(f"Tip: 'learn {t.id}' shows the lesson first.", "dim")
-        self.out(Rule(f"Practice: {t.title_it} ({t.ref}) — 'q' to stop"))
+            self.out(f"Consiglio: 'impara {t.id}' mostra prima la lezione.", "dim")
+        self.out(Rule(f"Esercizi: {t.title_it} ({t.ref}) — 'q' per smettere"))
         n = 0
         while True:
             ex = None
@@ -408,54 +416,54 @@ class App:
             if res is None:
                 break
             st = self.prof.stats(t.id)
-            self.out(f"Mastery {bar(st.mastery)} {st.mastery:.0%}" + ("  ✓ mastered!" if st.mastered else ""), "cyan")
-            if self.ask("Enter: next exercise, q: stop ").strip().lower() in QUIT:
+            self.out(f"Padronanza {bar(st.mastery)} {st.mastery:.0%}" + ("  ✓ padroneggiato!" if st.mastered else ""), "cyan")
+            if self.ask("Invio: prossimo esercizio, q: esci ").strip().lower() in QUIT:
                 break
 
     def solve_exercise(self, ex: Exercise, t: Topic, number: int | None = None) -> float | None:
         """Ask every part; returns the score in [0,1], or None if the student quit."""
-        title = f"Exercise {number}" if number else "Exercise"
+        title = f"Esercizio {number}" if number else "Esercizio"
         self.out(Panel(Text(ex.prompt), title=f"{title} · {t.id} · {ex.kind}", border_style="magenta"))
         scores, wrong_msgs = [], []
         for part in ex.parts:
-            label = (part.label + ": ") if len(ex.parts) > 1 or part.label != "Answer" else "> "
+            label = (part.label + ": ") if len(ex.parts) > 1 or part.label != "Risposta" else "> "
             if getattr(part.answer, "self_assessed", False):
-                if self.ask("Work it out on paper (or type your answer), then press Enter to see the model answer ") \
+                if self.ask("Risolvilo su carta (o scrivi la tua risposta), poi premi Invio per vedere la risposta modello ") \
                         .strip().lower() in QUIT:
                     return None
                 self.out(Panel(Text(part.answer.show() + ("\n\n" + "\n".join(ex.solution) if ex.solution else "")),
-                               title="Model answer", border_style="green"))
-                label = "Did you get it right? y = yes, p = partly, n = no: "
+                               title="Risposta modello", border_style="green"))
+                label = "Era giusta? s = sì, p = in parte, n = no: "
             while True:
                 txt = self.ask(label).strip()
                 low = txt.lower()
                 if low in QUIT:
                     return None
                 if low in HINT:
-                    self.out("Format: " + part.answer.fmt_hint, "yellow")
+                    self.out("Formato: " + part.answer.fmt_hint, "yellow")
                     continue
                 if low in SKIP:
                     scores.append(0.0)
-                    wrong_msgs.append(f"{part.label}: skipped — answer {part.answer.show()}")
+                    wrong_msgs.append(f"{part.label}: saltata — risposta {part.answer.show()}")
                     break
                 try:
                     res = part.answer.check(txt)
                 except ParseError as e:
-                    self.out(f"I can't read that: {e}. Format: {part.answer.fmt_hint}  (type ? for help)", "yellow")
+                    self.out(f"Non riesco a leggerla: {e}. Formato: {part.answer.fmt_hint}  (scrivi ? per aiuto)", "yellow")
                     continue
                 if res.ok:
-                    self.out("✓ correct" + (f" — {res.msg}" if res.msg else ""), "green")
+                    self.out("✓ giusto" + (f" — {res.msg}" if res.msg else ""), "green")
                     scores.append(1.0)
                 else:
-                    self.out("✗ not correct." + (f" Likely error: {res.msg}" if res.msg else ""), "red")
+                    self.out("✗ non è corretto." + (f" Errore probabile: {res.msg}" if res.msg else ""), "red")
                     scores.append(res.score)
                     wrong_msgs.append(f"{part.label}: {res.msg}" if res.msg else part.label)
                 break
         score = sum(scores) / len(scores)
         self_assessed = all(getattr(p.answer, "self_assessed", False) for p in ex.parts)
         if score < 0.999 and not self_assessed:
-            body = "\n".join(ex.solution) + "\n\nCorrect answer:\n" + ex.answer_text()
-            self.out(Panel(Text(body), title="Step-by-step solution", border_style="yellow"))
+            body = "\n".join(ex.solution) + "\n\nRisposta corretta:\n" + ex.answer_text()
+            self.out(Panel(Text(body), title="Soluzione passo per passo", border_style="yellow"))
         self.prof.record(t.id, score, ex.kind, source="bank" if "item_id" in ex.data else "practice")
         if "item_id" in ex.data:
             self.prof.record_item(ex.data["item_id"], score)
@@ -476,9 +484,9 @@ class App:
             return
         if new:
             names = ", ".join(p.name for p in new[:4]) + (" ..." if len(new) > 4 else "")
-            self.out(Panel(Text(f"New course material found ({len(new)} PDF): {names}\n"
-                                "Type 'ingest' to add it to the practice bank."),
-                           title="New material", border_style="yellow"))
+            self.out(Panel(Text(f"Trovato nuovo materiale del corso ({len(new)} PDF): {names}\n"
+                                "Scrivi 'ingest' per aggiungerlo alla banca degli esercizi."),
+                           title="Nuovo materiale", border_style="yellow"))
 
     def run_ingest(self, rehash: bool = False) -> None:
         from .bank import reload_bank
@@ -486,26 +494,26 @@ class App:
         try:
             rep = ingest(rehash=rehash)
         except Exception as e:
-            self.out(f"Ingest failed: {e}", "red")
+            self.out(f"Ingest non riuscito: {e}", "red")
             return
         self.out(Panel(Text(rep.text()), title="Ingest", border_style="cyan"))
         reload_bank()
 
     def show_sources(self) -> None:
         bank = self._bank()
-        tab = Table(title="Official course material")
-        for c in ("id", "title", "items", "auto-checked", "done ✓", "status"):
+        tab = Table(title="Materiale ufficiale del corso")
+        for c in ("id", "titolo", "esercizi", "corretti in automatico", "fatti ✓", "stato"):
             tab.add_column(c)
         for src in sorted(bank.sources.values(), key=lambda s: ({"sheet": 0, "quiz": 1, "esercitazione": 2}.get(s.kind, 3), s.id)):
             if src.kind == "esercitazione":
                 linked = sum(len(s["items"]) for s in src.solutions)
-                tab.add_row(src.id, src.title, "—", "—", "—", f"handwritten, {linked} solutions linked")
+                tab.add_row(src.id, src.title, "—", "—", "—", f"a mano, {linked} soluzioni collegate")
                 continue
             done = sum(1 for i in src.items if self.prof.item_done(i.id))
             tab.add_row(src.id, src.title, str(len(src.items)), str(sum(i.auto for i in src.items)),
                         f"{done}/{len(src.items)}", src.status)
         self.out(tab)
-        self.out("Work through one with: sheet 2  ·  quiz 3  ·  quiz (random theory drill)  ·  official <topic>", "dim")
+        self.out("Svolgine uno con: foglio 2  ·  quiz 3  ·  quiz (teoria a caso)  ·  ufficiali <argomento>", "dim")
 
     def _official_exercise(self, t: Topic):
         """A not-yet-solved auto-checked official item of topic t, or None."""
@@ -522,38 +530,38 @@ class App:
     def _do_items(self, items, title: str) -> None:
         from .bank import TaskError, build
         if not items:
-            self.out("Nothing to do here.", "yellow")
+            self.out("Qui non c'è niente da fare.", "yellow")
             return
-        self.out(Rule(f"{title} — {len(items)} exercise(s), 'q' to stop"))
+        self.out(Rule(f"{title} — {len(items)} esercizi, 'q' per smettere"))
         for k, it in enumerate(items, 1):
             try:
                 ex = build(it)
             except TaskError as e:
-                self.out(f"{it.id}: cannot be auto-checked ({e}); see the PDF.", "yellow")
+                self.out(f"{it.id}: non si può correggere in automatico ({e}); vedi il PDF.", "yellow")
                 continue
             topic = BY_ID.get(it.topic) or TOPICS[0]
             if self.solve_exercise(ex, topic, number=k) is None:
                 return
-            if k < len(items) and self.ask("Enter: next, q: stop ").strip().lower() in QUIT:
+            if k < len(items) and self.ask("Invio: prossimo, q: esci ").strip().lower() in QUIT:
                 return
-        self.out("Done!", "green")
+        self.out("Fatto!", "green")
 
     def work_source(self, arg: str, default_prefix: str = "F") -> None:
         bank = self._bank()
         ref = arg.strip()
         src = bank.resolve_source(ref) or (bank.resolve_source(default_prefix + ref) if ref.isdigit() else None)
         if src is None:
-            self.out(f"No source '{ref}'. See 'sheets'.", "red")
+            self.out(f"Nessuna fonte '{ref}'. Vedi 'fogli'.", "red")
             return
         if src.kind == "esercitazione":
-            lines = [f"{src.title}: handwritten solutions — open {src.files[0]['path'] if src.files else ''}"]
+            lines = [f"{src.title}: soluzioni scritte a mano — apri {src.files[0]['path'] if src.files else ''}"]
             for s in src.solutions:
                 lines.append(f"  p. {', '.join(map(str, s['pages']))}: {', '.join(s['items'])}")
             self.out(Panel(Text("\n".join(lines)), title=src.id))
             return
         todo = [i for i in src.items if not self.prof.item_done(i.id)]
         if not todo:
-            if self.ask(f"You already solved all of {src.title}. Redo everything? [y/N] ").strip().lower() not in ("y", "yes", "s", "si", "sì"):
+            if self.ask(f"Hai già risolto tutto {src.title}. Rifare tutto? [s/N] ").strip().lower() not in YES_WORDS:
                 return
             todo = list(src.items)
         self._do_items(todo, src.title)
@@ -567,18 +575,18 @@ class App:
             rest = [i for i in items if i not in pick]
             self.rng.shuffle(rest)
             pick += rest[:n - len(pick)]
-        self._do_items(pick, "Quiz drill (official multiple-choice questions)")
+        self._do_items(pick, "Allenamento quiz (domande a scelta multipla ufficiali)")
 
     def official(self, t: Topic) -> None:
         items = self._bank().by_topic(t.id)
         todo = [i for i in items if not self.prof.item_done(i.id)] or items
-        self._do_items(todo, f"Official exercises: {t.title_it}")
+        self._do_items(todo, f"Esercizi ufficiali: {t.title_it}")
 
     def do_item_id(self, iid: str) -> None:
         bank = self._bank()
         it = bank.items.get(iid) or bank.items.get(iid.upper())
         if it is None:
-            self.out(f"No item '{iid}'.", "red")
+            self.out(f"Nessun esercizio '{iid}'.", "red")
             return
         self._do_items([it], it.title())
 
@@ -592,12 +600,12 @@ class App:
         from .papers import ORAL_NOTE, ORAL_THRESHOLD, RULES
         body = "\n".join([
             RULES["appello"]["label"] + ".",
-            "  Test: only the chosen answers count. Exercises: the result AND the correctness and",
-            "  clarity of the reasoning count, so justify every step (in this trainer: on paper).",
-            RULES["itinere"]["label"] + " (chapters 1-3, optional).",
-            "  At the first winter appello the written score is max(PC, 2/3 (PI + PC)).",
-            f"Prova teorica: needs ≥ {ORAL_THRESHOLD}/32 in the written exam. " + ORAL_NOTE,
-            "No books, notes or electronic devices: practise the papers the same way."])
+            "  Test: contano solo le risposte scelte. Esercizi: contano il risultato E la correttezza e la",
+            "  chiarezza del ragionamento, quindi giustifica ogni passaggio (in questo trainer: su carta).",
+            RULES["itinere"]["label"] + " (capitoli 1-3, facoltativa).",
+            "  Al primo appello invernale il voto dello scritto è max(PC, 2/3 (PI + PC)).",
+            f"Prova teorica: servono ≥ {ORAL_THRESHOLD}/32 allo scritto. " + ORAL_NOTE,
+            "Niente libri, appunti o dispositivi elettronici: esercitati sui temi allo stesso modo."])
         self.out(Panel(Text(body), title="L'esame di GAL (A.A. 2026/27)", border_style="magenta"))
 
     def _paper_best(self, sid: str):
@@ -608,10 +616,10 @@ class App:
         from .papers import full_points, paper_format, paper_minutes, papers
         ps = papers(self._bank())
         if not ps:
-            self.out("No exam papers transcribed yet.", "yellow")
+            self.out("Nessun tema d'esame ancora trascritto.", "yellow")
             return
-        tab = Table(title="Past exam papers (temi d'esame)")
-        for c in ("id", "paper", "format", "lecturer", "auto-checked", "your best"):
+        tab = Table(title="Temi d'esame (past papers)")
+        for c in ("id", "tema", "formato", "docente", "corretti in automatico", "tuo migliore"):
             tab.add_column(c)
         for src in ps:
             b = self._paper_best(src.id)
@@ -620,26 +628,26 @@ class App:
                         (src.paper or {}).get("lecturer", "?"), f"{auto}/{len(src.items)}",
                         f"{b['scaled']}/{b['scale']:g}" if b and "scaled" in b else "—")
         self.out(tab)
-        self.out("Sit one with: paper <id>   (or just 'paper' for the one your plan has due)")
+        self.out("Svolgine uno con: tema <id>   (oppure solo 'tema' per quello previsto dal tuo piano)")
 
     def paper_command(self, arg: str) -> None:
         from .papers import due_session, next_session
         words = arg.split()
-        timed = "untimed" not in [w.lower() for w in words]
-        words = [w for w in words if w.lower() != "untimed"]
+        timed = not ({"untimed", "libero", "senzatempo"} & {w.lower() for w in words})
+        words = [w for w in words if w.lower() not in ("untimed", "libero", "senzatempo")]
         bank = self._bank()
         if not words:
             today = date.today()
             s = due_session(self.prof.plan, today) or next_session(self.prof.plan, today)
             if not s:
-                self.out("No plan yet: type 'plan' to create one, or 'papers' and 'paper <id>'.", "yellow")
+                self.out("Ancora nessun piano: scrivi 'piano' per crearne uno, oppure 'temi' e 'tema <id>'.", "yellow")
                 return
             sid = s["paper"]
         else:
             sid = words[0].upper()
         src = bank.sources.get(sid)
         if src is None or src.kind != "exam":
-            self.out(f"No exam paper '{sid}'. Type 'papers' for the list.", "red")
+            self.out(f"Nessun tema d'esame '{sid}'. Scrivi 'temi' per l'elenco.", "red")
             return
         self.run_paper(src, timed=timed)
 
@@ -651,19 +659,19 @@ class App:
         minutes = paper_minutes(src)
         note = []
         if (src.paper or {}).get("points_estimated"):
-            note.append("Exercise points are not printed on this paper: they are split evenly.")
+            note.append("I punti degli esercizi non sono stampati su questo tema: sono divisi in parti uguali.")
         if (src.paper or {}).get("lecturer") not in (None, "Frapporti"):
-            note.append("Paper by a previous lecturer: same structure, timed with this year's rules; "
-                        f"score also shown out of {full_points(src):g}.")
+            note.append("Tema di un docente precedente: stessa struttura, a tempo con le regole di quest'anno; "
+                        f"punteggio mostrato anche su {full_points(src):g}.")
         self.out(Panel(Text(f"{src.title}\n{RULES[fmt]['label']}\n"
-                            f"This paper: {len(src.items)} questions, {max_points(src):g} points" +
-                            (f", {minutes} minutes." if timed else ", untimed.") + "\n" +
+                            f"Questo tema: {len(src.items)} domande, {max_points(src):g} punti" +
+                            (f", {minutes} minuti." if timed else ", senza tempo.") + "\n" +
                             "\n".join(note) + ("\n" if note else "") +
-                            "Like the real exam: no feedback until the end, no notes. Proofs and "
-                            "explanations: write them on paper, you grade them at the end against the "
-                            "model answer.\nType 'skip' to leave an answer blank, 'q' to hand in."),
-                       title="Exam paper", border_style="red"))
-        if self.ask("Press Enter to start" + (" the clock " if timed else " ")).strip().lower() in QUIT:
+                            "Come all'esame vero: nessun riscontro fino alla fine, niente appunti. Dimostrazioni e "
+                            "spiegazioni: scrivile su carta, le valuti alla fine confrontandole con la "
+                            "risposta modello.\nScrivi 'salta' per lasciare una risposta in bianco, 'q' per consegnare."),
+                       title="Tema d'esame", border_style="red"))
+        if self.ask("Premi Invio per iniziare" + (" (parte il tempo) " if timed else " ")).strip().lower() in QUIT:
             return None
         t0 = self.clock()
         deadline = t0 + minutes * 60
@@ -674,7 +682,7 @@ class App:
         def expired():
             return timed and remaining() <= 0
         if timed:
-            self.toolbar = lambda: f" {src.id} · time left: {_mmss(remaining())} "
+            self.toolbar = lambda: f" {src.id} · tempo rimasto: {_mmss(remaining())} "
         res = PaperResult(src)
         built = {}
         open_items = []
@@ -685,25 +693,25 @@ class App:
                 sc = ItemScore(it)
                 res.scores.append(sc)
                 if handed_in or expired():
-                    sc.note = "not reached"
+                    sc.note = "non raggiunta"
                     continue
                 try:
                     ex = build(it, with_setup=False)
                 except TaskError as e:
-                    sc.note = f"not available: {e}"
+                    sc.note = f"non disponibile: {e}"
                     continue
                 built[it.id] = ex
                 if it.setup and it.exercise_key != last_setup_key:
                     self.out(Panel(Text(reflow(it.setup)), title=f"{it.ref.split(' ')[0]} {it.exercise_key.split('-E')[-1]}"
                                    if it.section == "II" else it.ref, border_style="red"))
                 last_setup_key = it.exercise_key
-                left = f" · {_mmss(remaining())} left" if timed else ""
+                left = f" · {_mmss(remaining())} rimasti" if timed else ""
                 self.out(Panel(Text(ex.prompt.split("\n", 1)[1] if "\n" in ex.prompt else ex.prompt),
                                title=f"{it.ref} · {it.points:g} pt{left}", border_style="red"))
                 fr = []
                 for part in ex.parts:
                     if getattr(part.answer, "self_assessed", False):
-                        txt = self.ask("Write it on paper; Enter when done (q = hand in): ").strip()
+                        txt = self.ask("Scrivila su carta; Invio quando hai finito (q = consegna): ").strip()
                         if txt.lower() in QUIT:
                             handed_in = True
                         open_items.append((it, part))
@@ -712,7 +720,7 @@ class App:
                         if handed_in:
                             break
                         continue
-                    label = (part.label + ": ") if len(ex.parts) > 1 or part.label != "Answer" else "> "
+                    label = (part.label + ": ") if len(ex.parts) > 1 or part.label != "Risposta" else "> "
                     while True:
                         if expired():
                             break
@@ -724,15 +732,15 @@ class App:
                             fr.append(0.0)
                             break
                         if txt.lower() in HINT:
-                            self.out("Format: " + part.answer.fmt_hint, "yellow")
+                            self.out("Formato: " + part.answer.fmt_hint, "yellow")
                             continue
                         try:
                             r = part.answer.check(txt)
                         except ParseError as err:
-                            self.out(f"I can't read that: {err}", "yellow")
+                            self.out(f"Non riesco a leggerla: {err}", "yellow")
                             continue
                         if expired():
-                            self.out("⏰ Time is up — this answer arrived too late.", "red")
+                            self.out("⏰ Tempo scaduto — questa risposta è arrivata troppo tardi.", "red")
                             break
                         sc.answered = True
                         fr.append(1.0 if r.ok else r.score)
@@ -741,24 +749,24 @@ class App:
                         break
                 sc._parts = fr
                 if expired() and not handed_in:
-                    self.out("⏰ Time is up! Pens down.", "red")
+                    self.out("⏰ Tempo scaduto! Penne giù.", "red")
                     handed_in = True
         finally:
             self.toolbar = None
         used = round((self.clock() - t0) / 60, 1)
         # ---- self-grading of proofs / explanations
         if open_items:
-            self.out(Panel(Text("Now grade what you wrote, against the model answer: y = right, p = partly, "
-                                "n = wrong (or 0.7, 70%, 3/4). Be as strict as the examiner: clarity counts."),
-                           title="Self-grading", border_style="yellow"))
+            self.out(Panel(Text("Ora valuta quello che hai scritto, confrontandolo con la risposta modello: s = giusto, p = in parte, "
+                                "n = sbagliato (oppure 0.7, 70%, 3/4). Sii severo come chi corregge: la chiarezza conta."),
+                           title="Autovalutazione", border_style="yellow"))
         for it, part in open_items:
-            self.out(Panel(Text(f"{it.ref}: {it.text}\n\nModel answer:\n{part.answer.show()}"),
+            self.out(Panel(Text(f"{it.ref}: {it.text}\n\nRisposta modello:\n{part.answer.show()}"),
                            title=f"{it.ref} · {it.points:g} pt", border_style="green"))
             while True:
-                g = parse_grade(self.ask("Your grade: "))
+                g = parse_grade(self.ask("Il tuo voto: "))
                 if g is not None:
                     break
-                self.out("Type y, p, n, a number between 0 and 1, a percentage or points like 3/4.", "yellow")
+                self.out("Scrivi s, p, n, un numero fra 0 e 1, una percentuale o dei punti come 3/4.", "yellow")
             sc = next(x for x in res.scores if x.item is it)
             sc._parts = [g if v is None else v for v in getattr(sc, "_parts", [])] or [g]
         for sc in res.scores:
@@ -772,11 +780,11 @@ class App:
     def _paper_report(self, res, timed: bool) -> None:
         from .papers import full_points, paper_format
         src = res.source
-        tab = Table(title=f"{src.title}: {res.points:g}/{res.max:g} points")
-        for c in ("question", "topic", "points", "notes"):
+        tab = Table(title=f"{src.title}: {res.points:g}/{res.max:g} punti")
+        for c in ("domanda", "argomento", "punti", "note"):
             tab.add_column(c)
         for sc in res.scores:
-            ex_note = sc.note or ("" if sc.answered else "blank")
+            ex_note = sc.note or ("" if sc.answered else "in bianco")
             tab.add_row(sc.item.ref, sc.item.topic, f"{sc.points:g}/{sc.item.points:g}", ex_note)
         self.out(tab)
         p1, m1 = res.section_points("I")
@@ -785,10 +793,10 @@ class App:
         if m1:
             lines.append(f"Parte I (test): {p1:g}/{m1:g}   Parte II (esercizi): {p2:g}/{m2:g}")
         if res.max != full_points(src):
-            lines.append(f"Scaled to the paper's full scale: {res.scaled}/{full_points(src):g}")
+            lines.append(f"Riportato alla scala piena del tema: {res.scaled}/{full_points(src):g}")
         lines.append(res.verdict())
-        lines.append(f"Time used: {res.minutes_used} min" + ("" if timed else " (untimed)"))
-        self.out(Panel(Text("\n".join(lines)), title="Result", border_style="bold"))
+        lines.append(f"Tempo usato: {res.minutes_used} min" + ("" if timed else " (senza tempo)"))
+        self.out(Panel(Text("\n".join(lines)), title="Risultato", border_style="bold"))
         exercises = [{"item": sc.item.id, "topics": [sc.item.topic] if sc.item.topic in BY_ID else [],
                       "got": sc.points, "max": float(sc.item.points or 0)}
                      for sc in res.scores if sc.item.points]
@@ -812,13 +820,13 @@ class App:
         today = date.today()
         s = due_session(self.prof.plan, today)
         if s:
-            self.out(Panel(Text(f"Timed paper due {'today' if s['date'] == today.isoformat() else 'since ' + s['date']}: "
-                                f"{s['paper']}. Type 'paper' to sit it (exam conditions)."),
-                           title="Study plan", border_style="red"))
+            self.out(Panel(Text(f"Tema a tempo previsto {'oggi' if s['date'] == today.isoformat() else 'dal ' + s['date']}: "
+                                f"{s['paper']}. Scrivi 'tema' per svolgerlo (condizioni d'esame)."),
+                           title="Piano di studio", border_style="red"))
             return
         s = next_session(self.prof.plan, today)
         if s:
-            self.out(f"Next timed paper: {s['paper']} on {s['date']}.", "dim")
+            self.out(f"Prossimo tema a tempo: {s['paper']} il {s['date']}.", "dim")
 
     def plan_command(self, arg: str) -> None:
         from .papers import make_plan, paper_format, paper_minutes
@@ -826,20 +834,21 @@ class App:
         try:
             exam = date.fromisoformat(self.prof.exam_date)
         except ValueError:
-            self.out("Set your exam date first: examdate YYYY-MM-DD", "red")
+            self.out("Prima imposta la data dell'esame: dataesame AAAA-MM-GG", "red")
             return
         today = date.today()
-        if arg.strip().lower() in ("rebuild", "reset", "new") or not self.prof.plan:
+        if arg.strip().lower() in ("rebuild", "reset", "new", "ricalcola", "nuovo") or not self.prof.plan:
             kept = [s for s in self.prof.plan if s.get("done")]
             done = self.prof.papers_done() | {s["paper"] for s in kept}
             fresh = make_plan(bank, today, exam, done)
             self.prof.plan = kept + fresh
+            self.prof.plan_t = datetime.now().isoformat(timespec="seconds")
             self.prof.save()
-            self.out(f"Study plan: {len(fresh)} timed papers from {today.isoformat()} to the exam on {exam.isoformat()}"
-                     " (twice a week, every other day in the last 2 weeks; 60-minute itinere papers first, "
-                     "this year's lecturer's appelli as the final dress rehearsals).", "green")
-        tab = Table(title="Study plan: timed past papers")
-        for c in ("date", "day", "paper", "format", "status"):
+            self.out(f"Piano di studio: {len(fresh)} temi a tempo dal {today.isoformat()} all'esame del {exam.isoformat()}"
+                     " (due volte a settimana, a giorni alterni nelle ultime 2 settimane; prima i temi di itinere da 60 minuti, "
+                     "gli appelli del docente di quest'anno come prove generali finali).", "green")
+        tab = Table(title="Piano di studio: temi d'esame a tempo")
+        for c in ("data", "giorno", "tema", "formato", "stato"):
             tab.add_column(c)
         for s in self.prof.plan:
             d = date.fromisoformat(s["date"])
@@ -847,17 +856,49 @@ class App:
             fmt = f"{paper_format(src)} {paper_minutes(src)}'" if src else "?"
             title = src.title if src else s["paper"]
             if s.get("done"):
-                st = "✓ " + s.get("result", "done")
+                st = "✓ " + s.get("result", "fatto")
             elif d < today:
-                st = "overdue"
+                st = "in ritardo"
             elif d == today:
-                st = "TODAY"
+                st = "OGGI"
             else:
                 st = ""
-            tab.add_row(s["date"], d.strftime("%a"), f"{s['paper']}  {title}", fmt, st)
+            tab.add_row(s["date"], WEEKDAYS_IT[d.weekday()], f"{s['paper']}  {title}", fmt, st)
         self.out(tab)
-        self.out("'paper' sits the next one. Missed a day? It stays due until you do it; "
-                 "'plan rebuild' re-spreads the remaining papers from today.")
+        self.out("'tema' svolge il prossimo. Hai saltato un giorno? Resta da fare finché non lo fai; "
+                 "'piano ricalcola' ridistribuisce i temi rimasti a partire da oggi.")
+
+    # ------------------------------------------------------------ manual sync with the browser version
+    def sync_command(self, arg: str) -> None:
+        """sync esporta [file]  /  sync importa <file>: the profile travels as a JSON file."""
+        import json
+        from pathlib import Path
+        words = arg.split(maxsplit=1)
+        sub = words[0].lower() if words else ""
+        target = words[1].strip().strip('"') if len(words) > 1 else ""
+        if sub in ("esporta", "export", "salva"):
+            path = Path(target or f"gal-profilo-{date.today().isoformat()}.json").expanduser()
+            data = dict(self.prof.to_dict(), exported=datetime.now().isoformat(timespec="seconds"),
+                        app="gal-trainer")
+            path.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+            self.out(f"Profilo esportato in {path.resolve()}.\n"
+                     "Nella versione browser: Profilo → Importa, e scegli questo file.", "green")
+        elif sub in ("importa", "import", "carica") and target:
+            from .profile import Profile
+            path = Path(target).expanduser()
+            try:
+                other = Profile.from_dict(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError) as e:
+                self.out(f"Non riesco a importare {path}: {e}", "red")
+                return
+            rep = self.prof.merge(other)
+            self.prof.save()
+            changes = ", ".join(f"{k}: {v}" for k, v in rep.items() if v) or "niente di nuovo"
+            self.out(f"Profilo unito (merge) da {path.name} — {changes}.", "green")
+        else:
+            self.out("Uso: sync esporta [file.json]  ·  sync importa <file.json>\n"
+                     "Esporta qui e importa nel browser (o viceversa): l'unione tiene il meglio dei due "
+                     "senza contare due volte lo stesso esercizio.", "yellow")
 
     # ------------------------------------------------------------ self-graded proofs
     def _match_items(self, ref: str):
@@ -876,8 +917,8 @@ class App:
     def grade_items(self, arg: str) -> None:
         toks = arg.replace(",", " ").split()
         if not toks:
-            self.out("Usage: grade F07-E13 F07-E14 y F05-E2 p   (grades: y / p / n, 0.7, 70%, 3/4). "
-                     "'proofs' lists the ids.", "yellow")
+            self.out("Uso: voto F07-E13 F07-E14 s F05-E2 p   (voti: s / p / n, 0.7, 70%, 3/4). "
+                     "'dimostrazioni' elenca gli id.", "yellow")
             return
         pending, done, unknown = [], [], []
         for tok in toks:
@@ -903,9 +944,9 @@ class App:
             model = "\n".join(p.answer.show() for p in ex.parts) if ex else ""
             self.out(Panel(Text(body), title=it.title(), border_style="cyan"))
             if model:
-                self.out(Panel(Text(model), title="Model answer", border_style="green"))
+                self.out(Panel(Text(model), title="Risposta modello", border_style="green"))
             while True:
-                txt = self.ask("Your grade (y / p / n, or 0.7, 70%, 3/4; q = stop): ").strip()
+                txt = self.ask("Il tuo voto (s / p / n, oppure 0.7, 70%, 3/4; q = esci): ").strip()
                 if txt.lower() in QUIT:
                     pending = []
                     break
@@ -914,24 +955,24 @@ class App:
                     self._record_grade(it, g)
                     done.append((it, g))
                     break
-                self.out("Type y, p, n, a number between 0 and 1, a percentage or points like 3/4.", "yellow")
+                self.out("Scrivi s, p, n, un numero fra 0 e 1, una percentuale o dei punti come 3/4.", "yellow")
             if not pending:
                 break
         if unknown:
-            self.out("Not understood (no such item, or a grade with no item before it): " + ", ".join(unknown), "red")
+            self.out("Non capito (esercizio inesistente, o voto senza esercizio prima): " + ", ".join(unknown), "red")
         if done:
             self.prof.save()
-            self.out("Recorded: " + ", ".join(f"{it.id} {g:.0%}" for it, g in done), "green")
+            self.out("Registrato: " + ", ".join(f"{it.id} {g:.0%}" for it, g in done), "green")
 
     def show_proofs(self, arg: str) -> None:
         bank = self._bank()
         src = bank.resolve_source(arg if not arg.strip().isdigit() else "F" + arg.strip()) if arg.strip() else None
         if arg.strip() and src is None:
-            self.out(f"No sheet/quiz '{arg.strip()}'. Type 'sheets' for the list.", "red")
+            self.out(f"Nessun foglio/quiz '{arg.strip()}'. Scrivi 'fogli' per l'elenco.", "red")
             return
         items = [i for i in (src.items if src else bank.items.values()) if not i.auto]
-        tab = Table(title="Proofs and open questions (self-graded)" + (f" — {src.title}" if src else ""))
-        for c in ("id", "topic", "question", "your best"):
+        tab = Table(title="Dimostrazioni e domande aperte (autovalutate)" + (f" — {src.title}" if src else ""))
+        for c in ("id", "argomento", "domanda", "tuo migliore"):
             tab.add_column(c)
         for it in items:
             st = self.prof.bank.get(it.id)
@@ -939,49 +980,49 @@ class App:
             q = " ".join(it.text.split())
             tab.add_row(it.id, it.topic, q[:60] + ("…" if len(q) > 60 else ""), best)
         self.out(tab)
-        self.out("Grade the ones you did on paper with: grade <id> [<id> ...] <y|p|n>  "
-                 "(or 'grade <id>' to see the model answer first).")
+        self.out("Valuta quelle fatte su carta con: voto <id> [<id> ...] <s|p|n>  "
+                 "(oppure 'voto <id>' per vedere prima la risposta modello).")
 
     # ------------------------------------------------------------ real past exams
     def _past_table(self) -> None:
-        tab = Table(title=f"Real past exams (weight {PAST_WEIGHT:g}×)")
-        for c in ("#", "paper", "taken", "graded by", "points", "grade /30", "exercises"):
+        tab = Table(title=f"Esami veri passati (peso {PAST_WEIGHT:g}×)")
+        for c in ("#", "tema", "svolto", "corretto da", "punti", "voto /30", "esercizi"):
             tab.add_column(c)
         for k, e in enumerate(self.prof.past_exams, 1):
             exs = "; ".join(f"{'+'.join(x.get('topics', [])) or '?'} {x['got']:g}/{x['max']:g}" for x in e["exercises"])
             tab.add_row(str(k), e["paper"], e["taken"], e["grader"], f"{e['points']:g}/{e['max']:g}",
-                        str(e["grade"]), exs or "(total only)")
+                        str(e["grade"]), exs or "(solo il totale)")
         self.out(tab)
 
     def past_command(self, arg: str) -> None:
         words = arg.split()
         sub = words[0].lower() if words else ""
-        if sub in ("", "list", "ls"):
+        if sub in ("", "list", "ls", "lista"):
             if not self.prof.past_exams:
-                self.out("No past exams recorded yet. After doing a real past paper on paper and grading it, "
-                         "type 'past add'.")
+                self.out("Ancora nessun esame passato registrato. Dopo aver svolto e corretto un tema vero su carta, "
+                         "scrivi 'passati aggiungi'.")
             else:
                 self._past_table()
                 ready = self.prof.readiness()
                 if ready:
-                    self.out(f"Exam readiness: {ready[0]}/30 over your last {ready[1]} mock/past exam(s).", "bold")
-        elif sub in ("add", "new"):
+                    self.out(f"Preparazione all'esame: {ready[0]}/30 sulle tue ultime {ready[1]} simulazioni/temi passati.", "bold")
+        elif sub in ("add", "new", "aggiungi", "nuovo"):
             rest = words[1:]
             if len(rest) >= 2 and self._points(rest[-1]):
                 got, mx = self._points(rest[-1])
                 self._save_past(" ".join(rest[:-1]), [], total=(got, mx))
             else:
                 self._past_interactive(" ".join(rest))
-        elif sub in ("rm", "del", "delete") and len(words) == 2 and words[1].isdigit():
+        elif sub in ("rm", "del", "delete", "elimina", "cancella") and len(words) == 2 and words[1].isdigit():
             k = int(words[1])
             if 1 <= k <= len(self.prof.past_exams):
                 e = self.prof.past_exams.pop(k - 1)
                 self.prof.save()
-                self.out(f"Deleted '{e['paper']}'. (Topic mastery it already updated is kept.)")
+                self.out(f"Eliminato '{e['paper']}'. (La padronanza degli argomenti già aggiornata resta.)")
             else:
-                self.out(f"No record {k}: type 'past' for the list.", "red")
+                self.out(f"Nessun record {k}: scrivi 'passati' per l'elenco.", "red")
         else:
-            self.out("Usage: past | past add | past add <label> 24/30 | past rm <n>", "yellow")
+            self.out("Uso: passati | passati aggiungi | passati aggiungi <nome> 24/30 | passati rm <n>", "yellow")
 
     @staticmethod
     def _points(txt: str):
@@ -1002,41 +1043,41 @@ class App:
         return None if txt.lower() in QUIT else txt
 
     def _past_interactive(self, label: str) -> None:
-        self.out(Panel(Text("Record a real past exam you did on paper (q at any prompt cancels).\n"
-                            "Per exercise you give its topics and your points: each exercise then updates "
-                            f"the mastery of its topics with weight {PAST_WEIGHT:g}×, because past papers "
-                            "show the real exam format."), title="Past exam", border_style="magenta"))
+        self.out(Panel(Text("Registra un esame vero che hai svolto su carta (q a qualsiasi domanda annulla).\n"
+                            "Per ogni esercizio dai i suoi argomenti e i tuoi punti: ogni esercizio aggiorna poi "
+                            f"la padronanza dei suoi argomenti con peso {PAST_WEIGHT:g}×, perché i temi passati "
+                            "mostrano il formato vero dell'esame."), title="Esame passato", border_style="magenta"))
         if not label:
-            label = self._ask_quit("Which paper? (e.g. 'tema 07/02/2024' or a source id like X01): ")
+            label = self._ask_quit("Quale tema? (es. 'tema 07/02/2024' o un id come X01): ")
             if not label:
                 return
-        taken = self._ask_quit(f"Date you did it [{date.today().isoformat()}]: ")
+        taken = self._ask_quit(f"Data in cui l'hai svolto [{date.today().isoformat()}]: ")
         if taken is None:
             return
         if taken:
             try:
                 date.fromisoformat(taken)
             except ValueError:
-                self.out("Use YYYY-MM-DD; using today.", "yellow")
+                self.out("Usa AAAA-MM-GG; uso la data di oggi.", "yellow")
                 taken = ""
-        grader = self._ask_quit("Graded by [self] (self / agent / a name): ")
+        grader = self._ask_quit("Corretto da [self] (self / agent / un nome): ")
         if grader is None:
             return
-        minutes = self._ask_quit("Minutes used (Enter to skip): ")
+        minutes = self._ask_quit("Minuti usati (Invio per saltare): ")
         if minutes is None:
             return
         try:
             minutes_v = float(minutes) if minutes else None
         except ValueError:
             minutes_v = None
-        n = self._ask_quit("Number of exercises (Enter = only the total grade): ")
+        n = self._ask_quit("Numero di esercizi (Invio = solo il voto totale): ")
         if n is None:
             return
         exercises = []
         if n.isdigit() and int(n) > 0:
             for k in range(1, int(n) + 1):
                 while True:
-                    tt = self._ask_quit(f"Exercise {k} — topics (e.g. systems, rank; Enter = unknown): ")
+                    tt = self._ask_quit(f"Esercizio {k} — argomenti (es. systems, rank; Invio = non so): ")
                     if tt is None:
                         return
                     topics, bad = [], []
@@ -1045,39 +1086,39 @@ class App:
                         (topics.append(t.id) if t else bad.append(w.strip()))
                     if not bad:
                         break
-                    self.out(f"Unknown topic(s): {', '.join(bad)}. Type 'topics' later for the ids; try again.", "yellow")
+                    self.out(f"Argomenti sconosciuti: {', '.join(bad)}. Scrivi 'argomenti' dopo per gli id; riprova.", "yellow")
                 while True:
-                    pts = self._ask_quit(f"Exercise {k} — points (got/max, e.g. 5/8): ")
+                    pts = self._ask_quit(f"Esercizio {k} — punti (ottenuti/max, es. 5/8): ")
                     if pts is None:
                         return
                     pm = self._points(pts) if "/" in pts else None
                     if pm:
                         break
-                    self.out("Write it as got/max, e.g. 5/8 or 4.5/6.", "yellow")
+                    self.out("Scrivilo come ottenuti/max, es. 5/8 oppure 4.5/6.", "yellow")
                 exercises.append({"n": k, "topics": topics, "got": pm[0], "max": pm[1]})
             self._save_past(label, exercises, taken=taken or None, grader=grader or "self", minutes=minutes_v)
         else:
             while True:
-                tot = self._ask_quit("Total (e.g. 24/30, or 27/33): ")
+                tot = self._ask_quit("Totale (es. 24/30, oppure 27/33): ")
                 if tot is None:
                     return
                 pm = self._points(tot)
                 if pm:
                     break
-                self.out("Write it as got/max, e.g. 24/30.", "yellow")
+                self.out("Scrivilo come ottenuti/max, es. 24/30.", "yellow")
             self._save_past(label, [], taken=taken or None, grader=grader or "self", minutes=minutes_v, total=pm)
 
     def _save_past(self, label, exercises, taken=None, grader="self", minutes=None, total=None) -> None:
         rec = self.prof.add_past_exam(label, exercises, taken=taken, grader=grader, minutes=minutes, total=total)
         self.prof.save()
-        verdict = "passed (≥ 18/30)" if rec["grade"] >= 18 else "not yet passing (< 18/30)"
-        msg = f"Recorded '{rec['paper']}': {rec['points']:g}/{rec['max']:g} = {rec['grade']}/30, {verdict}."
+        verdict = "sufficiente (≥ 18/30)" if rec["grade"] >= 18 else "non ancora sufficiente (< 18/30)"
+        msg = f"Registrato '{rec['paper']}': {rec['points']:g}/{rec['max']:g} = {rec['grade']}/30, {verdict}."
         if exercises:
             weak = [e for e in exercises if e["got"] / e["max"] < 0.5 and e["topics"]]
             if weak:
-                msg += "\nTo review first: " + ", ".join("+".join(e["topics"]) for e in weak)
+                msg += "\nDa ripassare per primi: " + ", ".join("+".join(e["topics"]) for e in weak)
         else:
-            msg += "\n(Total only: topic mastery unchanged. Use 'past add' without the total to give per-exercise topics.)"
+            msg += "\n(Solo il totale: padronanza degli argomenti invariata. Usa 'passati aggiungi' senza il totale per dare gli argomenti di ogni esercizio.)"
         self.out(msg, "bold")
 
     # ------------------------------------------------------------ exam
@@ -1085,30 +1126,30 @@ class App:
         studied = [t.id for t in TOPICS if self.prof.stats(t.id).started]
         pool = None
         if len(studied) >= 4 and len(studied) < len(TOPICS) - 2:
-            if self.ask("Only topics you have started? [Y/n] ").strip().lower() not in ("n", "no"):
+            if self.ask("Solo gli argomenti che hai già iniziato? [S/n] ").strip().lower() not in NO_WORDS:
                 pool = studied
         ex = build_exam(self.rng, self.prof, n, minutes, pool, past=self._past_exam_exercises(pool))
-        self.out(Panel(Text(f"{n} exercises, {ex.minutes} minutes. No feedback until the end.\n"
-                            "Type 'skip' to leave an answer blank, 'q' to hand in early."),
-                       title="Mock exam", border_style="red"))
-        if self.ask("Press Enter to start the clock ").strip().lower() in QUIT:
+        self.out(Panel(Text(f"{n} esercizi, {ex.minutes} minuti. Nessun riscontro fino alla fine.\n"
+                            "Scrivi 'salta' per lasciare una risposta in bianco, 'q' per consegnare prima."),
+                       title="Simulazione d'esame", border_style="red"))
+        if self.ask("Premi Invio per far partire il tempo ").strip().lower() in QUIT:
             return
         ex.start()
         t0 = self.clock()
-        self.toolbar = lambda: f" Time left: {_mmss(ex.remaining())} "
+        self.toolbar = lambda: f" Tempo rimasto: {_mmss(ex.remaining())} "
         handed_in = False
         try:
             for k, item in enumerate(ex.items, 1):
                 if ex.expired() or handed_in:
                     break
                 e = item.exercise
-                self.out(Panel(Text(e.prompt), title=f"Exam {k}/{n} · {_mmss(ex.remaining())} left",
+                self.out(Panel(Text(e.prompt), title=f"Esame {k}/{n} · {_mmss(ex.remaining())} rimasti",
                                border_style="red"))
                 for part in e.parts:
-                    label = (part.label + ": ") if len(e.parts) > 1 or part.label != "Answer" else "> "
+                    label = (part.label + ": ") if len(e.parts) > 1 or part.label != "Risposta" else "> "
                     while True:
                         if ex.expired():
-                            self.out("⏰ Time is up!", "red")
+                            self.out("⏰ Tempo scaduto!", "red")
                             break
                         txt = self.ask(label).strip()
                         if txt.lower() in QUIT:
@@ -1117,18 +1158,18 @@ class App:
                         if txt.lower() in SKIP or not txt:
                             item.answers.append(None)
                             item.scores.append(0.0)
-                            item.msgs.append("blank")
+                            item.msgs.append("in bianco")
                             break
                         if txt.lower() in HINT:
-                            self.out("Format: " + part.answer.fmt_hint, "yellow")
+                            self.out("Formato: " + part.answer.fmt_hint, "yellow")
                             continue
                         try:
                             res = part.answer.check(txt)
                         except ParseError as err:
-                            self.out(f"I can't read that: {err}", "yellow")
+                            self.out(f"Non riesco a leggerla: {err}", "yellow")
                             continue
                         if ex.expired():
-                            self.out("⏰ Time is up — this answer arrived too late.", "red")
+                            self.out("⏰ Tempo scaduto — questa risposta è arrivata troppo tardi.", "red")
                             break
                         item.answers.append(txt)
                         item.scores.append(res.score if not res.ok else 1.0)
@@ -1142,17 +1183,17 @@ class App:
         self._exam_report(ex, used)
 
     def _exam_report(self, ex: Exam, used: float) -> None:
-        tab = Table(title=f"Mock exam result: {ex.grade30()}/30")
-        for c in ("#", "topic", "score", "notes"):
+        tab = Table(title=f"Risultato della simulazione: {ex.grade30()}/30")
+        for c in ("#", "argomento", "punteggio", "note"):
             tab.add_column(c)
         for k, item in enumerate(ex.items, 1):
             n = len(item.exercise.parts)
             sc = sum(item.scores)
-            note = "; ".join(m for m in item.msgs if m) if item.msgs else "not reached"
-            tab.add_row(str(k), BY_ID[item.exercise.topic].title, f"{sc:.1f}/{n}", note[:80])
+            note = "; ".join(m for m in item.msgs if m) if item.msgs else "non raggiunto"
+            tab.add_row(str(k), BY_ID[item.exercise.topic].title_it, f"{sc:.1f}/{n}", note[:80])
         self.out(tab)
-        verdict = ("passed (≥ 18/30)" if ex.grade30() >= 18 else "not yet passing (< 18/30)")
-        self.out(f"Time used: {used} min of {ex.minutes}. Verdict: {verdict}.", "bold")
+        verdict = ("sufficiente (≥ 18/30)" if ex.grade30() >= 18 else "non ancora sufficiente (< 18/30)")
+        self.out(f"Tempo usato: {used} min su {ex.minutes}. Esito: {verdict}.", "bold")
         for item in ex.items:
             self.prof.record(item.exercise.topic, item.score, item.exercise.kind, source="exam")
             owners = item.exercise.data.get("part_items")
@@ -1168,16 +1209,19 @@ class App:
                             "scores": [round(i.score, 3) for i in ex.items]})
         self.prof.save()
         while True:
-            a = self.ask("Review a solution: number (Enter to finish) ").strip()
+            a = self.ask("Rivedi una soluzione: numero (Invio per finire) ").strip()
             if not a or a.lower() in QUIT:
                 break
             if a.isdigit() and 1 <= int(a) <= len(ex.items):
                 e = ex.items[int(a) - 1].exercise
                 given = ex.items[int(a) - 1].answers
-                self.out(Panel(Text(e.prompt), title=f"Exercise {a}"))
-                self.out(Panel(Text("\n".join(e.solution) + "\n\nCorrect answer:\n" + e.answer_text() +
-                                    "\n\nYour answers: " + ", ".join(x or "(blank)" for x in given)),
-                               title="Solution", border_style="green"))
+                self.out(Panel(Text(e.prompt), title=f"Esercizio {a}"))
+                self.out(Panel(Text("\n".join(e.solution) + "\n\nRisposta corretta:\n" + e.answer_text() +
+                                    "\n\nLe tue risposte: " + ", ".join(x or "(in bianco)" for x in given)),
+                               title="Soluzione", border_style="green"))
+
+
+WEEKDAYS_IT = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"]
 
 
 def _mmss(sec: float) -> str:
@@ -1187,9 +1231,9 @@ def _mmss(sec: float) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="gal", description="GAL trainer (Politecnico di Milano)")
-    ap.add_argument("command", nargs="*", help="optional command to run directly, e.g. 'next' or 'practice det'")
-    ap.add_argument("--seed", type=int, default=None, help="random seed (reproducible exercises)")
-    ap.add_argument("--profile", default=None, help="path of the profile JSON")
+    ap.add_argument("command", nargs="*", help="comando facoltativo da eseguire subito, es. 'prossimo' o 'esercizi det'")
+    ap.add_argument("--seed", type=int, default=None, help="seme casuale (esercizi riproducibili)")
+    ap.add_argument("--profile", default=None, help="percorso del profilo JSON")
     ns = ap.parse_args(argv)
     from pathlib import Path
     prof = Profile.load(Path(ns.profile) if ns.profile else None)

@@ -14,15 +14,15 @@ def test_product_BA_and_entrywise():
     ex = ex_product(None, (A, B))
     a = ex.parts[0].answer
     assert a.check("2 1; 4 3").ok                     # AB
-    assert "commutative" in a.check("3 4; 1 2").msg   # BA
-    assert "entry by entry" in a.check("0 2; 3 0").msg
+    assert "commutativo" in a.check("3 4; 1 2").msg   # BA
+    assert "elemento per elemento" in a.check("0 2; 3 0").msg
 
 
 def test_inverse_transposed():
     A = Matrix([[1, 2], [3, 4]])
     ex = ex_inverse(None, A)
     inv = inverse(A)
-    assert "transpose" in ex.parts[0].answer.check("; ".join(" ".join(str(x) for x in r) for r in inv.T.rows)).msg
+    assert "trasposta" in ex.parts[0].answer.check("; ".join(" ".join(str(x) for x in r) for r in inv.T.rows)).msg
 
 
 def test_det_missing_signs():
@@ -30,7 +30,7 @@ def test_det_missing_signs():
     a = ex.parts[0].answer
     assert a.value == 1
     assert "(-1)^(i+j)" in a.check("-79").msg  # 1·(-24) + 2·(-20) + 3·(-5): expansion without signs
-    assert "sign" in a.check("-1").msg.lower()
+    assert "segno" in a.check("-1").msg.lower()
 
 
 def test_charpoly_sign_convention():
@@ -47,11 +47,11 @@ def test_projection_non_orthogonal_basis():
 
 def test_generic_matrix_diagnoses():
     a = MatrixAns(Matrix([[1, 2], [3, 4]]))
-    assert "transpose" in a.check("1 3; 2 4").msg
-    assert "entry (2,1)" in a.check("1 2; 5 4").msg
-    assert "2 times" in a.check("2 4; 6 8").msg
+    assert "trasposta" in a.check("1 3; 2 4").msg
+    assert "elemento (2,1)" in a.check("1 2; 5 4").msg
+    assert "2 volte" in a.check("2 4; 6 8").msg
     v = VectorAns([1, 2, 3])
-    assert "component 2" in v.check("(1, 5, 3)").msg
-    assert "wrong sign" in v.check("(-1, -2, -3)").msg
+    assert "componente 2" in v.check("(1, 5, 3)").msg
+    assert "segno sbagliato" in v.check("(-1, -2, -3)").msg
     s = ScalarAns(Fraction(3, 4))
-    assert "reciprocal" in s.check("4/3").msg
+    assert "reciproco" in s.check("4/3").msg

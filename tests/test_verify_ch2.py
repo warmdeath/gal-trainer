@@ -171,11 +171,11 @@ def test_affine_positions():
         a = ans(ex, 0)
         txt = a.options[a.correct]
         if sp.simplify(eq) == 0:
-            assert "contained" in txt
+            assert "contenuta" in txt
         elif not sol:
-            assert "parallel" in txt
+            assert "parallele" in txt
         else:
-            assert "incident" in txt
+            assert "incidenti" in txt
             assert smv(ans(ex, 1).v) == P1 + sol[0] * v1
     run("affine", "line_plane", lp)
 
@@ -186,11 +186,11 @@ def test_affine_positions():
         a = ans(ex)
         txt = a.options[a.correct]
         if A.rank() == 2:
-            assert txt.startswith("incident")
+            assert txt.startswith("incidenti")
         elif Ab.rank() == 1:
-            assert txt == "coincident"
+            assert txt == "coincidenti"
         else:
-            assert txt.startswith("parallel")
+            assert txt.startswith("paralleli")
     run("affine", "plane_plane", pp)
 
 

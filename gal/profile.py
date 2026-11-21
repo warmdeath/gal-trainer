@@ -17,7 +17,9 @@ MIN_ATTEMPTS = 3                 # ... and at least this many exercises
 PREREQ_OK = 0.6                  # mastery of a prerequisite needed to move on
 DEFAULT_EXAM_DATE = "2027-01-18"
 PAST_WEIGHT = 2.0                # a real past exam counts like 2 ordinary results (exam format)
-SELF_GRADES = {"y": 1.0, "yes": 1.0, "s": 1.0, "si": 1.0, "sì": 1.0, "p": 0.5, "partly": 0.5,
+HISTORY_KEEP = 2000              # exercises kept in the history (used by sync merges)
+SELF_GRADES = {"y": 1.0, "yes": 1.0, "s": 1.0, "si": 1.0, "sì": 1.0, "giusta": 1.0, "giusto": 1.0,
+               "p": 0.5, "partly": 0.5, "parziale": 0.5, "in parte": 0.5, "sbagliata": 0.0, "sbagliato": 0.0,
                "n": 0.0, "no": 0.0}
 
 
@@ -66,6 +68,31 @@ class TopicStats:
         return self.started and (self.due is None or date.fromisoformat(self.due) <= today)
 
 
+def _apply(st: TopicStats, score: float, weight: float, now: datetime) -> None:
+    """One exercise result → mastery (running mean, then moving average), Leitner box, due date."""
+    st.attempts += 1
+    if score >= 0.999:
+        st.correct += 1
+    alpha = max(0.25, 1.0 / st.attempts)
+    if weight != 1.0:
+        alpha = 1.0 - (1.0 - alpha) ** weight if alpha < 1.0 else 1.0
+    st.mastery = round(st.mastery + alpha * (score - st.mastery), 4)
+    if score >= 0.999:
+        st.box = min(st.box + 1, len(INTERVALS) - 1)
+    elif score < 0.5:
+        st.box = 0
+    st.due = (now.date() + timedelta(days=INTERVALS[st.box])).isoformat()
+    st.last = now.isoformat(timespec="seconds")
+
+
+def _hkey(e: dict) -> tuple:
+    return (e.get("t"), e.get("topic"), e.get("kind"), e.get("score"), e.get("source"), e.get("weight", 1.0))
+
+
+def _jkey(e: dict) -> str:
+    return json.dumps(e, sort_keys=True, ensure_ascii=False)
+
+
 @dataclass
 class Profile:
     topics: dict[str, TopicStats] = field(default_factory=dict)
@@ -75,6 +102,8 @@ class Profile:
     bank: dict[str, dict] = field(default_factory=dict)   # official items: {id: {attempts, best, last}}
     past_exams: list[dict] = field(default_factory=list)  # real past papers, graded by hand
     plan: list[dict] = field(default_factory=list)        # scheduled timed papers [{date, paper, done}]
+    exam_date_t: str = ""      # when exam_date was last set (ISO datetime), for sync merges
+    plan_t: str = ""           # when the plan was last (re)built
     path: Path | None = None
 
     # ------------------------------------------------------------ persistence
@@ -89,23 +118,40 @@ class Profile:
             backup = path.with_suffix(".corrupt.json")
             path.replace(backup)
             return Profile(path=path)
-        p = Profile(path=path)
-        p.topics = {k: TopicStats(**v) for k, v in raw.get("topics", {}).items()}
-        p.exams = raw.get("exams", [])
-        p.history = raw.get("history", [])
-        p.exam_date = raw.get("exam_date", DEFAULT_EXAM_DATE)
-        p.bank = raw.get("bank", {})
-        p.past_exams = raw.get("past_exams", [])
-        p.plan = raw.get("plan", [])
+        p = Profile.from_dict(raw)
+        p.path = path
         return p
+
+    @staticmethod
+    def from_dict(raw: dict) -> "Profile":
+        """Build a profile from its JSON form (a saved profile or a sync export)."""
+        if not isinstance(raw, dict) or not isinstance(raw.get("topics", {}), dict):
+            raise ValueError("non è un profilo del GAL trainer")
+        fields = set(TopicStats.__dataclass_fields__)
+        p = Profile()
+        p.topics = {k: TopicStats(**{f: x for f, x in v.items() if f in fields})
+                    for k, v in raw.get("topics", {}).items()}
+        p.exams = list(raw.get("exams", []))
+        p.history = list(raw.get("history", []))
+        p.exam_date = raw.get("exam_date", DEFAULT_EXAM_DATE)
+        p.bank = dict(raw.get("bank", {}))
+        p.past_exams = list(raw.get("past_exams", []))
+        p.plan = list(raw.get("plan", []))
+        p.exam_date_t = raw.get("exam_date_t", "")
+        p.plan_t = raw.get("plan_t", "")
+        return p
+
+    def to_dict(self) -> dict:
+        return {"version": 1, "topics": {k: asdict(v) for k, v in self.topics.items()},
+                "exams": self.exams, "history": self.history[-HISTORY_KEEP:], "exam_date": self.exam_date,
+                "bank": self.bank, "past_exams": self.past_exams, "plan": self.plan,
+                "exam_date_t": self.exam_date_t, "plan_t": self.plan_t}
 
     def save(self) -> None:
         if self.path is None:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        data = {"version": 1, "topics": {k: asdict(v) for k, v in self.topics.items()},
-                "exams": self.exams, "history": self.history[-500:], "exam_date": self.exam_date,
-                "bank": self.bank, "past_exams": self.past_exams, "plan": self.plan}
+        data = self.to_dict()
         fd, tmp = tempfile.mkstemp(dir=self.path.parent, prefix=".profile", suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1, ensure_ascii=False)
@@ -124,19 +170,7 @@ class Profile:
         now = now or datetime.now()
         score = max(0.0, min(1.0, float(score)))
         st = self.stats(topic_id)
-        st.attempts += 1
-        if score >= 0.999:
-            st.correct += 1
-        alpha = max(0.25, 1.0 / st.attempts)  # running mean at first, then moving average
-        if weight != 1.0:
-            alpha = 1.0 - (1.0 - alpha) ** weight if alpha < 1.0 else 1.0
-        st.mastery = round(st.mastery + alpha * (score - st.mastery), 4)
-        if score >= 0.999:
-            st.box = min(st.box + 1, len(INTERVALS) - 1)
-        elif score < 0.5:
-            st.box = 0
-        st.due = (now.date() + timedelta(days=INTERVALS[st.box])).isoformat()
-        st.last = now.isoformat(timespec="seconds")
+        _apply(st, score, weight, now)
         entry = {"t": st.last, "topic": topic_id, "kind": kind, "score": round(score, 3), "source": source}
         if weight != 1.0:
             entry["weight"] = weight
@@ -172,7 +206,7 @@ class Profile:
         got = sum(e["got"] for e in exercises) if exercises else float(total[0])
         mx = sum(e["max"] for e in exercises) if exercises else float(total[1])
         if mx <= 0 or not 0 <= got <= mx:
-            raise ValueError("points must satisfy 0 <= got <= max, max > 0")
+            raise ValueError("i punti devono soddisfare 0 <= ottenuti <= max, con max > 0")
         rec = {"paper": paper, "taken": taken or now.date().isoformat(), "grader": grader,
                "points": round(got, 2), "max": round(mx, 2), "grade": round(30 * got / mx, 1),
                "exercises": exercises, "recorded": now.isoformat(timespec="seconds")}
@@ -199,6 +233,112 @@ class Profile:
             return None
         w = sum(r[2] for r in res)
         return round(sum(r[1] * r[2] for r in res) / w, 1), len(res)
+
+    def set_exam_date(self, iso: str, now: datetime | None = None) -> None:
+        date.fromisoformat(iso)
+        self.exam_date = iso
+        self.exam_date_t = (now or datetime.now()).isoformat(timespec="seconds")
+
+    # ------------------------------------------------------------ manual sync (terminal ⇄ browser)
+    def merge(self, other: "Profile") -> dict:
+        """Merge another copy of the profile into this one, keeping the best of both and never
+        counting an exercise twice. Returns a short report {what: count}.
+
+        • topics: start from the copy used more recently (later `last`) and replay on it the
+          exercises that only the other copy's history contains;
+        • official items: best score = max, attempts = max, last = latest;
+        • history, mock exams, past papers: union without duplicates;
+        • plan: the more recently built plan, plus every session done on either side;
+        • exam date: the one set most recently."""
+        rep = {"argomenti aggiornati": 0, "esercizi aggiunti": 0, "esercizi ufficiali": 0,
+               "simulazioni": 0, "temi passati": 0, "sessioni del piano": 0}
+        mine_keys = {_hkey(e) for e in self.history}
+        theirs_keys = {_hkey(e) for e in other.history}
+        for tid in sorted(set(self.topics) | set(other.topics)):
+            a, b = self.topics.get(tid), other.topics.get(tid)
+            if b is None:
+                continue
+            if a is None:
+                self.topics[tid] = TopicStats(**asdict(b))
+                rep["argomenti aggiornati"] += 1
+                continue
+            # base = the more recent copy; replay the other copy's exclusive entries on it
+            base_is_mine = (a.last or "") >= (b.last or "")
+            base = TopicStats(**asdict(a if base_is_mine else b))
+            src, known = (other.history, mine_keys) if base_is_mine else (self.history, theirs_keys)
+            extra = sorted((e for e in src if e.get("topic") == tid and _hkey(e) not in known),
+                           key=lambda e: e.get("t") or "")
+            last = base.last
+            for e in extra:
+                try:
+                    when = datetime.fromisoformat(e["t"])
+                except (KeyError, TypeError, ValueError):
+                    when = datetime.now()
+                _apply(base, float(e.get("score", 0.0)), float(e.get("weight", 1.0)), when)
+            if extra and last and (base.last or "") < last:      # replayed older entries: keep the latest time
+                base.last = last
+            base.lesson_seen = a.lesson_seen or b.lesson_seen
+            if asdict(base) != asdict(a):
+                rep["argomenti aggiornati"] += 1
+            self.topics[tid] = base
+        hist = {_hkey(e): e for e in self.history}
+        for e in other.history:
+            if _hkey(e) not in hist:
+                hist[_hkey(e)] = e
+                rep["esercizi aggiunti"] += 1
+        self.history = sorted(hist.values(), key=lambda e: e.get("t") or "")
+        for iid, b in other.bank.items():
+            a = self.bank.get(iid)
+            if a is None:
+                self.bank[iid] = dict(b)
+                rep["esercizi ufficiali"] += 1
+                continue
+            new = {"attempts": max(a.get("attempts", 0), b.get("attempts", 0)),
+                   "best": max(a.get("best", 0.0), b.get("best", 0.0)),
+                   "last": max(a.get("last") or "", b.get("last") or "") or None}
+            if new != {k: a.get(k) for k in new}:
+                rep["esercizi ufficiali"] += 1
+            self.bank[iid] = new
+        for attr, what in (("exams", "simulazioni"), ("past_exams", "temi passati")):
+            mine = getattr(self, attr)
+            seen = {_jkey(e) for e in mine}
+            for e in getattr(other, attr):
+                if _jkey(e) not in seen:
+                    mine.append(e)
+                    seen.add(_jkey(e))
+                    rep[what] += 1
+            mine.sort(key=lambda e: e.get("recorded") or e.get("taken") or e.get("date") or "")
+        rep["sessioni del piano"] = self._merge_plan(other)
+        if other.exam_date_t > self.exam_date_t or (not self.exam_date_t and not other.exam_date_t
+                                                     and self.exam_date == DEFAULT_EXAM_DATE):
+            if other.exam_date != self.exam_date:
+                rep["data dell'esame"] = other.exam_date
+            self.exam_date, self.exam_date_t = other.exam_date, max(self.exam_date_t, other.exam_date_t)
+        return rep
+
+    def _merge_plan(self, other: "Profile") -> int:
+        if not other.plan:
+            return 0
+        if not self.plan or other.plan_t > self.plan_t:
+            base, extra = [dict(s) for s in other.plan], self.plan
+            self.plan_t = other.plan_t
+        else:
+            base, extra = [dict(s) for s in self.plan], other.plan
+        changed = 0 if base == self.plan else len(base)
+        by_paper = {s["paper"]: s for s in base}
+        for s in extra:
+            if not s.get("done"):
+                continue
+            t = by_paper.get(s["paper"])
+            if t is None:
+                base.append(dict(s))
+                changed += 1
+            elif not t.get("done"):
+                t.update(done=True, result=s.get("result", t.get("result")), date=s.get("date", t["date"]))
+                changed += 1
+        base.sort(key=lambda s: s["date"])
+        self.plan = base
+        return changed
 
     def days_to_exam(self, today: date | None = None) -> int | None:
         try:

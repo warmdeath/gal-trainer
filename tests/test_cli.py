@@ -47,8 +47,8 @@ def test_practice_correct_and_wrong(tmp_path):
     app, buf, _ = make_app(["practice det", right, "", "123456", "q", "quit"], tmp_path)
     app.run()
     out = buf.getvalue()
-    assert "✓ correct" in out
-    assert "✗ not correct" in out and "Step-by-step solution" in out
+    assert "✓ giusto" in out
+    assert "✗ non è corretto" in out and "Soluzione passo per passo" in out
     st = app.prof.stats("determinant")
     assert st.attempts == 2 and st.correct == 1
     assert (tmp_path / "p.json").exists()
@@ -60,7 +60,7 @@ def test_unreadable_input_is_not_penalised(tmp_path):
                            tmp_path)
     app.run()
     out = buf.getvalue()
-    assert "I can't read that" in out and "Format:" in out
+    assert "Non riesco a leggerla" in out and "Formato:" in out
     assert app.prof.stats("matrices").attempts == 1 and app.prof.stats("matrices").correct == 1
 
 
@@ -69,10 +69,10 @@ def test_learn_next_topics_stats_help(tmp_path):
                             "examdate 2027-01-20", "bogus", "quit"], tmp_path)
     app.run()
     out = buf.getvalue()
-    assert "Worked example" in out and "Solution" in out
-    assert "Next: learn" in out
-    assert "Progress" in out and app.prof.exam_date == "2027-01-20"
-    assert "Unknown command" in out
+    assert "Esempio svolto" in out and "Soluzione" in out
+    assert "Prossimo: impara" in out
+    assert "Progressi" in out and app.prof.exam_date == "2027-01-20"
+    assert "Comando sconosciuto" in out
     assert app.prof.stats("vectors").lesson_seen
 
 
@@ -80,7 +80,7 @@ def test_exam_flow(tmp_path):
     app, buf, s = make_app(["exam 2 30", ""] + ["skip"] * 12 + [""] + ["quit"], tmp_path)
     app.run()
     out = buf.getvalue()
-    assert "Mock exam result: 0.0/30" in out
+    assert "Risultato della simulazione: 0.0/30" in out
     assert len(app.prof.exams) == 1 and app.prof.exams[0]["n"] == 2
 
 
@@ -91,14 +91,14 @@ def test_exam_with_correct_answers(tmp_path):
     probe = build_exam(random.Random(5), Profile(), 2, 30, past=app._past_exam_exercises(None))
     script.answers += [p.answer.typed() for item in probe.items for p in item.exercise.parts] + ["1", "", "quit"]
     app.run()
-    assert "Mock exam result: 30.0/30" in buf.getvalue()
+    assert "Risultato della simulazione: 30.0/30" in buf.getvalue()
 
 
 def test_ai_chapter_runs(tmp_path):
     app, buf, _ = make_app([""] * 7 + ["n", "quit"], tmp_path)
     app.command("ai")
     out = buf.getvalue()
-    assert "Live training" in out and "Learned predictions" in out
+    assert "Addestramento dal vivo" in out and "Previsioni apprese" in out
 
 
 def test_reset(tmp_path):
@@ -119,7 +119,7 @@ def test_reflow_keeps_formulas_and_bullets():
 def test_quit_at_go_prompt_does_not_start(tmp_path):
     app, buf, _ = make_app(["quit"], tmp_path)
     app.next()
-    assert "Intuition" not in buf.getvalue()
+    assert "Intuizione" not in buf.getvalue()
 
 
 # ------------------------------------------------------------------ official material
@@ -134,7 +134,7 @@ def test_sheets_table(tmp_path):
     app, buf, _ = make_app([], tmp_path)
     app.command("sheets")
     out = buf.getvalue()
-    assert "Foglio di esercizi 2" in out and "Quiz 4" in out and "handwritten" in out
+    assert "Foglio di esercizi 2" in out and "Quiz 4" in out and "a mano" in out
 
 
 def test_work_through_sheet_records_items(tmp_path):
@@ -143,32 +143,32 @@ def test_work_through_sheet_records_items(tmp_path):
     app, buf, _ = make_app(answers, tmp_path)
     app.command("sheet 2")
     out = buf.getvalue()
-    assert "Foglio di esercizi 2" in out and "✓ correct" in out
+    assert "Foglio di esercizi 2" in out and "✓ giusto" in out
     assert app.prof.item_done(first.id)
     assert app.prof.stats(first.topic).attempts == 1
     # next time the solved item is skipped
     app2, buf2, s2 = make_app(["q"], tmp_path)
     app2.prof = app.prof
     app2.command("sheet 2")
-    assert first.ref not in buf2.getvalue().split("Exercise 1")[1][:200]
+    assert first.ref not in buf2.getvalue().split("Esercizio 1")[1][:200]
 
 
 def test_open_item_self_assessment(tmp_path):
     app, buf, _ = make_app(["", "p"], tmp_path)
     app.command("item Q01-C3")
     out = buf.getvalue()
-    assert "Model answer" in out and "Lemma 1.15" in out
+    assert "Risposta modello" in out and "Lemma 1.15" in out
     assert app.prof.bank["Q01-C3"]["best"] == 0.5
 
 
 def test_quiz_drill_and_solved_in_link(tmp_path):
     app, buf, s = make_app(["a"] * 30, tmp_path)
     app.command("quiz")
-    assert "Quiz drill" in buf.getvalue()
+    assert "Allenamento quiz" in buf.getvalue()
     assert sum(v["attempts"] for v in app.prof.bank.values()) >= 1
     app, buf, _ = make_app(["0"] * 10 + ["q"], tmp_path)
     app.command("item F05-E5")
-    assert "Solved in class (handwritten): Esercitazione 5" in buf.getvalue()
+    assert "Risolto in aula (a mano): Esercitazione 5" in buf.getvalue()
 
 
 def test_practice_mixes_official_items(tmp_path):
@@ -184,7 +184,7 @@ def test_material_notice(tmp_path, monkeypatch):
     monkeypatch.setattr(ing, "pending", lambda *a, **k: [tmp_path / "Foglio_esercizi_09.pdf"])
     app, buf, _ = make_app([], tmp_path)
     app.material_notice()
-    assert "New course material" in buf.getvalue() and "ingest" in buf.getvalue()
+    assert "nuovo materiale del corso" in buf.getvalue() and "ingest" in buf.getvalue()
 
 
 def test_stats_shows_official_progress(tmp_path):
@@ -192,7 +192,7 @@ def test_stats_shows_official_progress(tmp_path):
     app.prof.record_item("F01-E1a", 1)
     app.command("stats")
     out = buf.getvalue()
-    assert "Official exercises: 1/" in out and "F01 1/" in out
+    assert "Esercizi ufficiali: 1/" in out and "F01 1/" in out
 
 
 def test_exam_with_past_exam_exercise_credits_items(tmp_path):
@@ -219,9 +219,9 @@ def test_past_add_interactive(tmp_path):
     assert rec["paper"] == "tema 07/02/2024" and rec["grader"] == "agent" and rec["minutes_used"] == 90
     assert rec["grade"] == round(30 * 9 / 16, 1)
     assert app.prof.stats("rank").attempts == 1 and app.prof.stats("eigen").mastery == 0.25
-    assert "To review first: eigen" in out
+    assert "Da ripassare per primi: eigen" in out
     app.command("past")
-    assert "Exam readiness" in buf.getvalue()
+    assert "Preparazione all'esame" in buf.getvalue()
 
 
 def test_past_add_quick_and_rm(tmp_path):
@@ -230,7 +230,7 @@ def test_past_add_quick_and_rm(tmp_path):
     assert app.prof.past_exams[0]["paper"] == "tema giugno 2025"
     assert app.prof.past_exams[0]["grade"] == round(30 * 27 / 33, 1)
     app.command("stats")
-    assert "Real past exams" in buf.getvalue() and "Exam readiness" in buf.getvalue()
+    assert "Esami veri passati" in buf.getvalue() and "Preparazione all'esame" in buf.getvalue()
     app.command("past rm 1")
     assert app.prof.past_exams == []
 
@@ -239,7 +239,7 @@ def test_past_add_rejects_bad_input_then_accepts(tmp_path):
     app, buf, _ = make_app(["tema X", "", "", "", "1", "nosuchtopic", "rank", "9/8", "5/8"], tmp_path)
     app.command("past add")
     out = buf.getvalue()
-    assert "Unknown topic" in out and "got/max" in out
+    assert "Argomenti sconosciuti" in out and "ottenuti/max" in out
     assert app.prof.past_exams[0]["exercises"][0] == {"n": 1, "topics": ["rank"], "got": 5.0, "max": 8.0}
 
 
@@ -249,16 +249,16 @@ def test_grade_series_of_proofs(tmp_path):
     bank = app.prof.bank
     assert bank["F07-E13"]["best"] == 1.0 and bank["F05-E2a"]["best"] == 0.5
     assert any(k.startswith("F01-E2") for k in bank)
-    assert "Recorded:" in buf.getvalue()
+    assert "Registrato:" in buf.getvalue()
     app.command("grade F07-E13 maybe")
-    assert "Not understood" in buf.getvalue()
+    assert "Non capito" in buf.getvalue()
 
 
 def test_grade_without_value_shows_model_answer(tmp_path):
     app, buf, _ = make_app(["boh", "p"], tmp_path)
     app.command("grade F07-E13")
     out = buf.getvalue()
-    assert "Model answer" in out and app.prof.bank["F07-E13"]["best"] == 0.5
+    assert "Risposta modello" in out and app.prof.bank["F07-E13"]["best"] == 0.5
 
 
 def test_proofs_list(tmp_path):

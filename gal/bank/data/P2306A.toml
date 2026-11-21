@@ -201,7 +201,7 @@ page = 2
 task = "kerim"
 setup = "L: R³ → R³ ha matrice A = M_L^{B,C} = (2 2 −2; 2 3 1; 1 0 −4) rispetto alle basi B = {e1 + e2, e2 + e3, e3} e C = {e2, e1 + e2, e2 + e3}."
 text = "a) Calcolare una base di ker(A) e Im(A)."
-data = { A = [[2, 2, -2], [2, 3, 1], [1, 0, -4]], keep = ["basis of ker", "basis of Im"] }
+data = { A = [[2, 2, -2], [2, 3, 1], [1, 0, -4]], keep = ["base di ker", "base di Im"] }
 
 
 [[item]]
@@ -213,7 +213,7 @@ topic = "rep_matrix"
 page = 2
 task = "kerim"
 text = "b) Calcolare una base di ker(L) e Im(L) (canonical coordinates). (The matrix of L w.r.t. the canonical bases is C·A·B⁻¹, shown below.)"
-data = { A = [[0, 2, 1], [-5, 10, -5], [-3, 4, -4]], keep = ["basis of ker", "basis of Im"] }
+data = { A = [[0, 2, 1], [-5, 10, -5], [-3, 4, -4]], keep = ["base di ker", "base di Im"] }
 
 
 [[item]]
@@ -238,7 +238,7 @@ topic = "eigen"
 page = 4
 task = "eigen"
 text = "b) Sia M = A_0. Determinare gli autospazi di M."
-data = { A = [[4, 0, 3, 1], [0, -1, 0, -1], [-2, 0, -1, -2], [0, 0, 0, -1]], name = "M", keep = ["basis of V"] }
+data = { A = [[4, 0, 3, 1], [0, -1, 0, -1], [-2, 0, -1, -2], [0, 0, 0, -1]], name = "M", keep = ["base di V"] }
 
 
 [[item]]

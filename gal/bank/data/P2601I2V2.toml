@@ -274,7 +274,7 @@ topic = "linear_maps"
 page = 3
 task = "kerim"
 text = "ii) Si determinino il nucleo e lo spazio delle colonne della matrice A = (1 2 1 0; 0 1 1 1; 1 1 1 1; 0 1 0 −1)."
-data = { A = [[1, 2, 1, 0], [0, 1, 1, 1], [1, 1, 1, 1], [0, 1, 0, -1]], keep = ["basis of ker", "basis of Im"] }
+data = { A = [[1, 2, 1, 0], [0, 1, 1, 1], [1, 1, 1, 1], [0, 1, 0, -1]], keep = ["base di ker", "base di Im"] }
 
 [[item]]
 id = "P2601I2V2-E3iii"

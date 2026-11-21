@@ -215,7 +215,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "b) Determinare una base e la dimensione del nucleo e dell'immagine di T."
-data = { A = [[1, 0, 0], [1, 1, 1], [0, 1, 0], [0, 1, 2]], keep = ["basis of ker", "basis of Im"], coords_note = "coordinates: {1, x, x²} and {E11, E12, E21, E22}" }
+data = { A = [[1, 0, 0], [1, 1, 1], [0, 1, 0], [0, 1, 2]], keep = ["base di ker", "base di Im"], coords_note = "coordinates: {1, x, x²} and {E11, E12, E21, E22}" }
 
 
 [[item]]
@@ -252,7 +252,7 @@ page = 3
 task = "eigen"
 setup = "Si consideri la forma quadratica in R³ Q(x) = xᵀAx con A = (2 1 1; 1 2 1; 1 1 2)."
 text = "a) Calcolare gli autovalori di A e determinare una base ortonormale di R³ composta da autovettori di A. (Give the eigenvalues and bases of the eigenspaces; then Gram-Schmidt in E_1 and normalise.)"
-data = { A = [[2, 1, 1], [1, 2, 1], [1, 1, 2]], keep = ["spectrum", "basis of V"] }
+data = { A = [[2, 1, 1], [1, 2, 1], [1, 1, 2]], keep = ["spettro", "base di V"] }
 
 
 [[item]]

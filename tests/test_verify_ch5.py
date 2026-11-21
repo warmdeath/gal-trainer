@@ -161,7 +161,7 @@ def test_isometries():
         A = sm(ex.data["A"])
         assert A.T * A == sp.eye(2)
         a = ans(ex)
-        assert ("rotation" in a.options[a.correct]) == (A.det() == 1)
+        assert ("rotazione" in a.options[a.correct]) == (A.det() == 1)
     run("isometries", "rot_refl", rr)
 
     def refl(ex):
@@ -183,9 +183,9 @@ def test_conics():
         A = M[:2, :2]
         D3, D2 = M.det(), A.det()
         if D3 == 0:
-            exp = "degenerate"
+            exp = "degenere"
         elif D2 < 0:
-            exp = "hyperbola"
+            exp = "iperbole"
         elif D2 == 0:
             exp = "parabola"
         else:
@@ -194,7 +194,7 @@ def test_conics():
             q = (X.T * M * X)[0]
             crit = sp.solve([sp.diff(q, x), sp.diff(q, y)], [x, y], dict=True)[0]
             val = q.subs(crit)
-            exp = "real ellipse" if (val * A.trace() < 0) else "imaginary ellipse (no real points)"
+            exp = "ellisse reale" if (val * A.trace() < 0) else "ellisse immaginaria (nessun punto reale)"
         a = ans(ex, 1)
         assert a.options[a.correct] == exp
     run("conics", "classify", cl)

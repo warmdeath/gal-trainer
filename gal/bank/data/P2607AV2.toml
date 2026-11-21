@@ -173,7 +173,7 @@ topic = "eigen"
 page = 3
 task = "eigen"
 text = "ii) Determinare gli autospazi di A."
-data = { A = [[1, 0, 0], [0, 1, -1], [0, -1, 1]], keep = ["basis of V"] }
+data = { A = [[1, 0, 0], [0, 1, -1], [0, -1, 1]], keep = ["base di V"] }
 
 [[item]]
 id = "P2607AV2-E1iii"
@@ -236,7 +236,7 @@ topic = "linear_maps"
 page = 3
 task = "kerim"
 text = "iv) Determinare una base di L_A(U) e stabilire se la restrizione L_A|_U: U → R³ è iniettiva. (Matrix of L_A|_U: columns L_A(e1), L_A(e2); coordinates w.r.t. {e1, e2} on U.)"
-data = { A = [[1, 1], [0, 1], [1, 2]], keep = ["basis of Im", "injective"] }
+data = { A = [[1, 1], [0, 1], [1, 2]], keep = ["base di Im", "iniettiva"] }
 
 [[item]]
 id = "P2607AV2-E3i"

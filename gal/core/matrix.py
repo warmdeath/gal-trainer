@@ -173,7 +173,7 @@ class Matrix:
         if isinstance(other, Matrix):
             if self.n != other.m:
                 raise ValueError(
-                    f"product not defined: {self.m}x{self.n} times {other.m}x{other.n}"
+                    f"prodotto non definito: {self.m}x{self.n} per {other.m}x{other.n}"
                 )
             oc = other.cols()
             return Matrix([[dot(r, c) for c in oc] for r in self.rows])

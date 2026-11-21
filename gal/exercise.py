@@ -61,7 +61,7 @@ class Answer:
 
 # ------------------------------------------------------------------ scalars
 class ScalarAns(Answer):
-    fmt_hint = "a number or fraction, e.g. -3/2"
+    fmt_hint = "un numero o una frazione, es. -3/2"
 
     def __init__(self, value, mistakes=()):
         super().__init__(mistakes)
@@ -82,20 +82,20 @@ class ScalarAns(Answer):
 
 def diagnose_scalar(x: Fraction, c: Fraction) -> str:
     if c != 0 and x == -c:
-        return "Right magnitude, wrong sign: re-check the signs (a (-1)^(i+j) factor, a row swap, a minus in a row operation)."
+        return "Valore assoluto giusto, segno sbagliato (wrong sign): ricontrolla i segni (un fattore (-1)^(i+j), uno scambio di righe, un meno in un'operazione di riga)."
     if c != 0 and x != 0 and x == 1 / c:
-        return "You gave the reciprocal of the correct value."
+        return "Hai dato il reciproco (reciprocal) del valore corretto."
     if c != 0 and x != 0 and (x / c).denominator == 1 and abs(x / c) in (2, 3, 4):
-        return f"Your value is {fs(x / c)} times the correct one: a factor was counted twice or not divided out."
+        return f"Il tuo valore è {fs(x / c)} volte quello corretto: un fattore è stato contato due volte o non è stato diviso."
     if c != 0 and x != 0 and (c / x).denominator == 1 and abs(c / x) in (2, 3, 4):
-        return f"The correct value is {fs(c / x)} times yours: a factor got lost."
+        return f"Il valore corretto è {fs(c / x)} volte il tuo: si è perso un fattore."
     if x == 0:
-        return "It is not zero: some term you dropped does not vanish."
-    return "Arithmetic slip somewhere: compare your computation with the steps below."
+        return "Non è zero: qualche termine che hai trascurato non si annulla."
+    return "Errore di calcolo (arithmetic slip) da qualche parte: confronta il tuo conto con i passaggi qui sotto."
 
 
 class RealAns(Answer):
-    fmt_hint = "exact value, e.g. 12/sqrt(11) or 2*sqrt(3)/3"
+    fmt_hint = "valore esatto, es. 12/sqrt(11) oppure 2*sqrt(3)/3"
 
     def __init__(self, value: Surd, mistakes=()):
         super().__init__(mistakes)
@@ -109,12 +109,12 @@ class RealAns(Answer):
         if why:
             return Check.wrong(why)
         if x.square() == self.value.square():
-            return Check.wrong("Right magnitude, wrong sign.")
+            return Check.wrong("Valore assoluto giusto, segno sbagliato.")
         if x.coef != 0 and x.is_rational() and x.coef == self.value.square():
-            return Check.wrong("You gave the square of the value: remember the square root (norm = sqrt(<v,v>)).")
+            return Check.wrong("Hai dato il quadrato del valore: ricordati la radice quadrata (norma (norm) = sqrt(<v,v>)).")
         if x.coef != 0 and self.value.coef != 0 and x.square() == self.value.square() ** 2:
-            return Check.wrong("You did not take the square root.")
-        return Check.wrong("Not this value; compare with the steps below.")
+            return Check.wrong("Non hai estratto la radice quadrata.")
+        return Check.wrong("Non è questo il valore; confronta con i passaggi qui sotto.")
 
     def show(self):
         return self.value.pretty()
@@ -124,7 +124,7 @@ class RealAns(Answer):
 
 
 class IntAns(ScalarAns):
-    fmt_hint = "an integer"
+    fmt_hint = "un numero intero"
 
     def check(self, text):
         x = parse_int(text)
@@ -132,13 +132,13 @@ class IntAns(ScalarAns):
             return Check.right()
         why = self._known(x)
         if not why:
-            why = "Too small: " if x < self.value else "Too large: "
-            why += "redo the count following the steps below."
+            why = "Troppo piccolo: " if x < self.value else "Troppo grande: "
+            why += "rifai il conto seguendo i passaggi qui sotto."
         return Check.wrong(why)
 
 
 class YesNoAns(Answer):
-    fmt_hint = "yes / no"
+    fmt_hint = "sì / no"
 
     def __init__(self, value: bool, why_wrong: str = ""):
         super().__init__()
@@ -150,7 +150,7 @@ class YesNoAns(Answer):
         return Check.right() if x == self.value else Check.wrong(self.why_wrong)
 
     def show(self):
-        return "yes" if self.value else "no"
+        return "sì" if self.value else "no"
 
     def typed(self):
         return self.show()
@@ -164,7 +164,7 @@ class ChoiceAns(Answer):
         self.options = list(options)
         self.correct = correct
         self.why = why or {}
-        self.fmt_hint = "letter: " + "/".join(chr(97 + i) for i in range(len(options)))
+        self.fmt_hint = "lettera: " + "/".join(chr(97 + i) for i in range(len(options)))
 
     def render(self) -> str:
         return "\n".join(f"  {chr(97 + i)}) {o}" for i, o in enumerate(self.options))
@@ -181,7 +181,7 @@ class ChoiceAns(Answer):
                 if t == o.lower():
                     idx = i
         if idx is None:
-            raise ParseError(f"choose one of {self.fmt_hint}")
+            raise ParseError(f"scegli una tra {self.fmt_hint}")
         if idx == self.correct:
             return Check.right()
         return Check.wrong(self.why.get(idx, ""))
@@ -202,7 +202,7 @@ class MultiChoiceAns(Answer):
         self.options = list(options)
         self.correct = sorted(set(correct))
         self.why = why or {}
-        self.fmt_hint = f"all the correct letters, e.g. 'a c' ({len(self.correct)} correct)"
+        self.fmt_hint = f"tutte le lettere corrette, es. 'a c' ({len(self.correct)} corrette)"
 
     def render(self) -> str:
         return "\n".join(f"  {chr(97 + i)}) {o}" for i, o in enumerate(self.options))
@@ -213,18 +213,18 @@ class MultiChoiceAns(Answer):
         picked = set()
         for x in letters:
             if len(x) != 1 or not ("a" <= x <= chr(96 + len(self.options))):
-                raise ParseError(f"use letters a–{chr(96 + len(self.options))}, e.g. 'a c'")
+                raise ParseError(f"usa le lettere a–{chr(96 + len(self.options))}, es. 'a c'")
             picked.add(ord(x) - 97)
         if not picked:
-            raise ParseError("pick at least one letter")
+            raise ParseError("scegli almeno una lettera")
         good = set(self.correct)
         if picked == good:
             return Check.right()
         msgs = []
         for i in sorted(picked - good):
-            msgs.append(f"{chr(97 + i)}) is false" + (f": {self.why[i]}" if i in self.why else "."))
+            msgs.append(f"{chr(97 + i)}) è falsa" + (f": {self.why[i]}" if i in self.why else "."))
         for i in sorted(good - picked):
-            msgs.append(f"{chr(97 + i)}) is true" + (f": {self.why[i]}" if i in self.why else "."))
+            msgs.append(f"{chr(97 + i)}) è vera" + (f": {self.why[i]}" if i in self.why else "."))
         score = max(0.0, (len(picked & good) - len(picked - good)) / len(good))
         return Check.wrong(" ".join(msgs), score)
 
@@ -238,7 +238,7 @@ class MultiChoiceAns(Answer):
 class OpenAns(Answer):
     """Proofs, examples, 'dimostrare o confutare': the student writes an answer, then compares
     with the model answer and grades themself (y = right, p = partly, n = wrong)."""
-    fmt_hint = "after reading the model answer: y (correct) / p (partly) / n (wrong)"
+    fmt_hint = "dopo aver letto la risposta modello: s (giusta) / p (in parte) / n (sbagliata)"
     self_assessed = True
 
     def __init__(self, model: str):
@@ -247,37 +247,37 @@ class OpenAns(Answer):
 
     def check(self, text):
         w = text.strip().lower()
-        if w in ("y", "yes", "s", "si", "sì", "1", "ok"):
+        if w in ("y", "yes", "s", "si", "sì", "giusta", "1", "ok"):
             return Check.right()
-        if w in ("p", "partly", "partial", "parz", "0.5"):
-            return Check.wrong("Partly right: compare once more with the model answer.", 0.5)
-        if w in ("n", "no", "0"):
-            return Check.wrong("Study the model answer and retry later.")
-        raise ParseError("grade yourself: y / p / n")
+        if w in ("p", "partly", "partial", "parz", "parziale", "in parte", "0.5"):
+            return Check.wrong("In parte giusta: confrontala ancora con la risposta modello.", 0.5)
+        if w in ("n", "no", "sbagliata", "0"):
+            return Check.wrong("Studia la risposta modello e riprova più tardi.")
+        raise ParseError("valutati da solo: s / p / n")
 
     def show(self):
         return self.model
 
     def typed(self):
-        return "y"
+        return "s"
 
 
 # ------------------------------------------------------------------ vectors / matrices
 class VectorAns(Answer):
-    fmt_hint = "a vector, e.g. (1, -2, 3/2)"
+    fmt_hint = "un vettore (vector), es. (1, -2, 3/2)"
 
     def __init__(self, v, up_to_scalar: bool = False, mistakes=()):
         super().__init__(mistakes)
         self.v = vec(v)
         self.up_to_scalar = up_to_scalar
         if up_to_scalar:
-            self.fmt_hint = "a non-zero vector (any non-zero multiple is accepted)"
+            self.fmt_hint = "un vettore non nullo (va bene qualsiasi multiplo non nullo)"
 
     def check(self, text):
         x = parse_vector(text, len(self.v))
         if self.up_to_scalar:
             if all(a == 0 for a in x):
-                return Check.wrong("The zero vector is never an eigenvector / generator.")
+                return Check.wrong("Il vettore nullo non è mai un autovettore (eigenvector) / generatore.")
             if rank(Matrix([x, self.v])) == 1:
                 return Check.right()
         elif x == self.v:
@@ -298,18 +298,18 @@ def diagnose_vector(x, v, up_to_scalar=False) -> str:
     if not up_to_scalar and any(a != 0 for a in v) and rank(Matrix([x, v])) == 1 and any(x):
         k = next(a / b for a, b in zip(x, v) if b != 0)
         if k == -1:
-            return "Every component has the wrong sign."
-        return f"Your vector is {fs(k)} times the correct one."
+            return "Tutte le componenti hanno il segno sbagliato."
+        return f"Il tuo vettore è {fs(k)} volte quello corretto."
     diff = [i for i in range(len(v)) if x[i] != v[i]]
     if len(diff) == 1 and not up_to_scalar:
         i = diff[0]
-        return f"Only component {i + 1} is wrong (you wrote {fs(x[i])}, it is {fs(v[i])})."
-    return "Compare with the solution step by step."
+        return f"Solo la componente {i + 1} è sbagliata (hai scritto {fs(x[i])}, invece è {fs(v[i])})."
+    return "Confronta con la soluzione passo per passo."
 
 
 class RealVectorAns(Answer):
     """Vector with entries q·sqrt(n) (unit vectors, orthonormal bases)."""
-    fmt_hint = "a vector with exact entries, e.g. (1/sqrt(14), 2/sqrt(14), 3/sqrt(14))"
+    fmt_hint = "un vettore con componenti esatte, es. (1/sqrt(14), 2/sqrt(14), 3/sqrt(14))"
 
     def __init__(self, v: Sequence, mistakes=()):
         super().__init__(mistakes)
@@ -318,13 +318,13 @@ class RealVectorAns(Answer):
     def check(self, text):
         x = [parse_real(e) for e in _entries(text)]
         if len(x) != len(self.v):
-            raise ParseError(f"expected {len(self.v)} components")
+            raise ParseError(f"attese {len(self.v)} componenti")
         if x == self.v:
             return Check.right()
         sq = sum((a.square() for a in x), Fraction(0))
         if sq != 1:
-            return Check.wrong(f"Your vector has squared norm {fs(sq)}, not 1: divide by its norm.")
-        return Check.wrong("Unit vector, but not the right one (direction or sign).")
+            return Check.wrong(f"Il tuo vettore ha norma al quadrato {fs(sq)}, non 1: dividilo per la sua norma.")
+        return Check.wrong("Versore (unit vector), ma non quello giusto (direzione o verso).")
 
     def show(self):
         return "(" + ", ".join(a.pretty() for a in self.v) + ")"
@@ -334,7 +334,7 @@ class RealVectorAns(Answer):
 
 
 class MatrixAns(Answer):
-    fmt_hint = "rows separated by ';', e.g. 1 2; 3 4"
+    fmt_hint = "righe separate da ';', es. 1 2; 3 4"
 
     def __init__(self, M: Matrix, mistakes=()):
         super().__init__(mistakes)
@@ -350,7 +350,7 @@ class MatrixAns(Answer):
         return Check.wrong(diagnose_matrix(X, self.M))
 
     def show(self):
-        return "\n" + fm(self.M) + f"\n(type: {fm_inline(self.M)})"
+        return "\n" + fm(self.M) + f"\n(scrivi: {fm_inline(self.M)})"
 
     def typed(self):
         return fm_inline(self.M)
@@ -358,35 +358,35 @@ class MatrixAns(Answer):
 
 def diagnose_matrix(X: Matrix, M: Matrix) -> str:
     if X.shape == M.T.shape and X == M.T and M != M.T:
-        return "You wrote the transpose of the correct matrix (rows and columns swapped)."
+        return "Hai scritto la trasposta (transpose) della matrice corretta (righe e colonne scambiate)."
     if X == -M:
-        return "Every entry has the wrong sign."
+        return "Tutti gli elementi hanno il segno sbagliato."
     diffs = [(i, j) for i in range(M.m) for j in range(M.n) if X[i, j] != M[i, j]]
     if len(diffs) == 1:
         i, j = diffs[0]
-        return (f"Only entry ({i + 1},{j + 1}) is wrong: you wrote {fs(X[i, j])}, it is {fs(M[i, j])} "
-                f"(row {i + 1} of the first factor times column {j + 1} of the second, if it is a product).")
+        return (f"Solo l'elemento ({i + 1},{j + 1}) è sbagliato: hai scritto {fs(X[i, j])}, invece è {fs(M[i, j])} "
+                f"(riga {i + 1} del primo fattore per la colonna {j + 1} del secondo, se è un prodotto).")
     rows = {i for i, _ in diffs}
     if len(rows) == 1:
-        return f"Only row {next(iter(rows)) + 1} is wrong."
+        return f"Solo la riga {next(iter(rows)) + 1} è sbagliata."
     cols = {j for _, j in diffs}
     if len(cols) == 1:
-        return f"Only column {next(iter(cols)) + 1} is wrong."
+        return f"Solo la colonna {next(iter(cols)) + 1} è sbagliata."
     flat_x = [x for r in X.rows for x in r]
     flat_m = [x for r in M.rows for x in r]
     if not M.is_zero() and any(flat_x) and rank(Matrix([flat_x, flat_m])) == 1:
         a = next(X[i, j] / M[i, j] for i in range(M.m) for j in range(M.n) if M[i, j] != 0)
-        return f"Your matrix is {fs(a)} times the correct one: a scalar factor is off."
-    return f"{len(diffs)} entries differ; compare with the solution."
+        return f"La tua matrice è {fs(a)} volte quella corretta: c'è un fattore scalare sbagliato."
+    return f"{len(diffs)} elementi diversi; confronta con la soluzione."
 
 
 UNDEFINED_WORDS = {"undefined", "not defined", "non definito", "non definita", "nd", "n.d.",
-                   "impossibile", "impossible", "none", "-"}
+                   "impossibile", "impossible", "none", "nessuna", "-"}
 
 
 class MaybeMatrixAns(MatrixAns):
     """A matrix, or 'not defined' (e.g. a product of incompatible matrices)."""
-    fmt_hint = "rows separated by ';' — or 'not defined'"
+    fmt_hint = "righe separate da ';' — oppure 'non definita'"
 
     def __init__(self, M: Matrix | None, mistakes=(), why_undefined: str = ""):
         super().__init__(M if M is not None else Matrix([[0]]), mistakes)
@@ -395,22 +395,22 @@ class MaybeMatrixAns(MatrixAns):
 
     def check(self, text):
         if text.strip().lower() in UNDEFINED_WORDS:
-            return Check.right() if not self.defined else Check.wrong("It IS defined: the sizes are compatible.")
+            return Check.right() if not self.defined else Check.wrong("È definita: le dimensioni sono compatibili.")
         if not self.defined:
             parse_matrix(text)  # still reject garbage politely
-            return Check.wrong(self.why_undefined or "It is not defined (incompatible sizes).")
+            return Check.wrong(self.why_undefined or "Non è definita (not defined): dimensioni incompatibili.")
         return super().check(text)
 
     def show(self):
-        return super().show() if self.defined else "not defined"
+        return super().show() if self.defined else "non definita"
 
     def typed(self):
-        return super().typed() if self.defined else "not defined"
+        return super().typed() if self.defined else "non definita"
 
 
 class SpanAns(Answer):
     """A basis of a given subspace W of K^n (any basis is accepted)."""
-    fmt_hint = "basis vectors separated by ';', e.g. (1,0,1); (0,1,1)   ('none' for {0})"
+    fmt_hint = "vettori della base separati da ';', es. (1,0,1); (0,1,1)   ('nessuno' per {0})"
 
     def __init__(self, basis: Sequence[Sequence], n: int, what: str = "W"):
         super().__init__()
@@ -424,32 +424,32 @@ class SpanAns(Answer):
         if d == 0:
             if not xs or all(all(a == 0 for a in x) for x in xs):
                 return Check.right()
-            return Check.wrong(f"{self.what} = {{0}}: its basis is empty (answer 'none').")
+            return Check.wrong(f"{self.what} = {{0}}: la sua base è vuota (rispondi 'nessuno').")
         if not xs:
-            return Check.wrong(f"{self.what} is not {{0}}: it has dimension {d}.")
+            return Check.wrong(f"{self.what} non è {{0}}: ha dimensione {d}.")
         outside = [x for x in xs if not in_span(x, self.basis)]
         if outside:
-            return Check.wrong(f"{fv(outside[0])} does not belong to {self.what}.")
+            return Check.wrong(f"{fv(outside[0])} non appartiene a {self.what}.")
         r = span_rank(xs)
         if r < len(xs):
-            return Check.wrong("Your vectors are linearly dependent, so they are not a basis.",
+            return Check.wrong("I tuoi vettori sono linearmente dipendenti (linearly dependent), quindi non sono una base.",
                                0.5 if r == d else 0.0)
         if r < d:
-            return Check.wrong(f"Your vectors are in {self.what} and independent, but {self.what} has dimension {d}: "
-                               f"you need {d} vectors.", 0.5)
+            return Check.wrong(f"I tuoi vettori stanno in {self.what} e sono indipendenti, ma {self.what} ha dimensione {d}: "
+                               f"ne servono {d}.", 0.5)
         return Check.right()
 
     def show(self):
-        return fvs(self.basis) if self.basis else "none (the space is {0})"
+        return fvs(self.basis) if self.basis else "nessuno (lo spazio è {0})"
 
     def typed(self):
-        return fvs(self.basis) if self.basis else "none"
+        return fvs(self.basis) if self.basis else "nessuno"
 
 
 class ScaledVectorsAns(Answer):
     """An ordered list of vectors, each accepted up to a non-zero multiple
     (e.g. the Gram-Schmidt orthogonal basis c1, ..., cp)."""
-    fmt_hint = "vectors separated by ';' (each may be rescaled)"
+    fmt_hint = "vettori separati da ';' (ognuno a meno di un multiplo)"
 
     def __init__(self, vectors: Sequence[Sequence]):
         super().__init__()
@@ -458,11 +458,11 @@ class ScaledVectorsAns(Answer):
     def check(self, text):
         xs = parse_vectors(text, len(self.vs[0]))
         if len(xs) != len(self.vs):
-            raise ParseError(f"expected {len(self.vs)} vectors")
+            raise ParseError(f"attese {len(self.vs)} vettori")
         for k, (x, v) in enumerate(zip(xs, self.vs)):
             if all(a == 0 for a in x) or rank(Matrix([x, v])) != 1:
-                return Check.wrong(f"Vector number {k + 1} is wrong (the earlier ones are fine)." if k else
-                                   "The first vector is wrong.", k / len(self.vs))
+                return Check.wrong(f"Il vettore numero {k + 1} è sbagliato (i precedenti vanno bene)." if k else
+                                   "Il primo vettore è sbagliato.", k / len(self.vs))
         return Check.right()
 
     def show(self):
@@ -475,7 +475,7 @@ class ScaledVectorsAns(Answer):
 class AffineAns(Answer):
     """An affine subspace P + Span(dirs) of K^n given in parametric form;
     None = empty set. Used for Sol(A|b)."""
-    fmt_hint = "'none', or a vector, or (p) + t(v) + s(w) ..."
+    fmt_hint = "'nessuna', oppure un vettore, oppure (p) + t(v) + s(w) ..."
 
     def __init__(self, point, dirs, n: int, what="Sol(A|b)"):
         super().__init__()
@@ -488,27 +488,27 @@ class AffineAns(Answer):
         x = parse_param(text, self.n)
         if self.point is None:
             return Check.right() if x is None else Check.wrong(
-                "There are no solutions: rg(A) < rg(A|b) (a row 0 = c with c ≠ 0 appears).")
+                "Non ci sono soluzioni: rg(A) < rg(A|b) (compare una riga 0 = c con c ≠ 0).")
         if x is None:
-            return Check.wrong("The system IS solvable: rg(A) = rg(A|b).")
+            return Check.wrong("Il sistema È risolubile (solvable): rg(A) = rg(A|b).")
         p, ds = x
         if not in_span(vsub(p, self.point), self.dirs):
-            return Check.wrong(f"The point {fv(p)} does not belong to {self.what} "
-                               f"(the particular solution v_P is wrong).", 0.25 if same_span(ds, self.dirs) and len(ds) == len(self.dirs) else 0)
+            return Check.wrong(f"Il punto {fv(p)} non appartiene a {self.what} "
+                               f"(la soluzione particolare v_P è sbagliata).", 0.25 if same_span(ds, self.dirs) and len(ds) == len(self.dirs) else 0)
         d = len(self.dirs)
         if len(ds) != d:
-            return Check.wrong(f"The solution set depends on {d} parameter(s) (n - rg(A)), you used {len(ds)}.", 0.5)
+            return Check.wrong(f"L'insieme delle soluzioni dipende da {d} parametri (n - rg(A)), tu ne hai usati {len(ds)}.", 0.5)
         if d and (span_rank(ds) < d or not same_span(ds, self.dirs)):
-            return Check.wrong("Particular solution OK, but the directions do not span Sol(A|0).", 0.5)
+            return Check.wrong("Soluzione particolare giusta, ma le direzioni non generano (span) Sol(A|0).", 0.5)
         return Check.right()
 
     def show(self):
         if self.point is None:
-            return "none (no solutions)"
+            return "nessuna (nessuna soluzione)"
         return fparam(self.point, self.dirs)
 
     def typed(self):
-        return "none" if self.point is None else fparam(self.point, self.dirs)
+        return "nessuna" if self.point is None else fparam(self.point, self.dirs)
 
 
 class EquationsAns(Answer):
@@ -520,7 +520,7 @@ class EquationsAns(Answer):
         self.dirs = [vec(d) for d in dirs]
         self.names = list(names)
         self.shown = list(shown)  # model answer: list of (coeffs, rhs)
-        self.fmt_hint = f"equations separated by ';', in the variables {', '.join(names)}"
+        self.fmt_hint = f"equazioni separate da ';', nelle variabili {', '.join(names)}"
 
     def check(self, text):
         eqs = parse_equations(text, self.names)
@@ -528,14 +528,14 @@ class EquationsAns(Answer):
         need = n - len(self.dirs)
         for a, b in eqs:
             if all(x == 0 for x in a):
-                return Check.wrong("An equation without variables is not allowed.")
+                return Check.wrong("Non è ammessa un'equazione senza variabili.")
             if dot(a, self.point) != b:
-                return Check.wrong(f"The point {fv(self.point)} of the subspace does not satisfy one of your equations.")
+                return Check.wrong(f"Il punto {fv(self.point)} del sottospazio non soddisfa una delle tue equazioni.")
             if any(dot(a, d) != 0 for d in self.dirs):
-                return Check.wrong("One of your equations is not satisfied by all points (a direction vector violates it).")
+                return Check.wrong("Una delle tue equazioni non è soddisfatta da tutti i punti (un vettore direzione la viola).")
         r = rank(Matrix([a for a, _ in eqs]))
         if r < need:
-            return Check.wrong(f"Correct but not enough: you need {need} independent equations (n - dim).", 0.5)
+            return Check.wrong(f"Giuste ma non bastano: servono {need} equazioni indipendenti (n - dim).", 0.5)
         return Check.right()
 
     def show(self):
@@ -547,14 +547,14 @@ class EquationsAns(Answer):
 
 
 class PolyAns(Answer):
-    fmt_hint = "a polynomial in t, e.g. t^3 - 4t^2 + 5t - 2"
+    fmt_hint = "un polinomio in t, es. t^3 - 4t^2 + 5t - 2"
 
     def __init__(self, p: Poly, mistakes=(), var: str = "t"):
         super().__init__(mistakes)
         self.p = p
         self.var = var
         if var != "t":
-            self.fmt_hint = f"a polynomial in {var} (you may also write it with l, k, x or t)"
+            self.fmt_hint = f"un polinomio in {var} (puoi usare anche l, k, x o t)"
 
     def _parse(self, text):
         for v in (self.var, "t", "l", "k", "x", "a", "λ"):
@@ -572,10 +572,10 @@ class PolyAns(Answer):
         if why:
             return Check.wrong(why)
         if q == -self.p:
-            return Check.wrong("Opposite sign: the notes use p_A(t) = det(tI - A), which is monic.")
+            return Check.wrong("Segno opposto: le dispense usano p_A(t) = det(tI - A), che è monico (monic).")
         if q.degree != self.p.degree:
-            return Check.wrong(f"p_A must have degree n = {self.p.degree}.")
-        return Check.wrong("Not the right polynomial: check the Laplace expansion of det(tI - A).")
+            return Check.wrong(f"p_A deve avere grado n = {self.p.degree}.")
+        return Check.wrong("Non è il polinomio giusto: ricontrolla lo sviluppo di Laplace di det(tI - A).")
 
     def show(self):
         return self.p.show(self.var)
@@ -586,7 +586,7 @@ class PolyAns(Answer):
 
 class ScalarSetAns(Answer):
     """A set of scalars, e.g. the spectrum S(f). 'none' for the empty set."""
-    fmt_hint = "values separated by ',' (each once), or 'none'"
+    fmt_hint = "valori separati da ',' (ognuno una volta), oppure 'nessuno'"
 
     def __init__(self, values: Sequence, what="S(f)"):
         super().__init__()
@@ -595,7 +595,7 @@ class ScalarSetAns(Answer):
 
     def check(self, text):
         t = text.strip().strip("{}")
-        if t.lower() in ("none", "empty", "nessuno", "∅", ""):
+        if t.lower() in ("none", "empty", "nessuno", "nessuna", "vuoto", "∅", ""):
             xs = []
         else:
             xs = [parse_scalar(p) for p in split_top(t, ",;")]
@@ -605,11 +605,11 @@ class ScalarSetAns(Answer):
         miss = [v for v in self.values if v not in s]
         extra = [v for v in s if v not in self.values]
         if extra:
-            return Check.wrong(f"{fs(extra[0])} is not in {self.what}.")
-        return Check.wrong(f"You missed {fs(miss[0])}.", 0.5 if s else 0)
+            return Check.wrong(f"{fs(extra[0])} non sta in {self.what}.")
+        return Check.wrong(f"Ti manca {fs(miss[0])}.", 0.5 if s else 0)
 
     def show(self):
-        return ", ".join(fs(v) for v in self.values) if self.values else "none"
+        return ", ".join(fs(v) for v in self.values) if self.values else "nessuno"
 
     def typed(self):
         return self.show()
@@ -617,7 +617,7 @@ class ScalarSetAns(Answer):
 
 class DiagonalizerAns(Answer):
     """An invertible P with P^-1 A P diagonal (any such P is accepted)."""
-    fmt_hint = "the matrix P (eigenvectors as COLUMNS), rows separated by ';'"
+    fmt_hint = "la matrice P (autovettori come COLONNE), righe separate da ';'"
 
     def __init__(self, A: Matrix, P_model: Matrix):
         super().__init__()
@@ -628,20 +628,20 @@ class DiagonalizerAns(Answer):
         from .core.gauss import det, inverse
         P = parse_matrix(text, self.A.shape)
         if det(P) == 0:
-            return Check.wrong("P must be invertible: its columns must be a basis of eigenvectors.")
+            return Check.wrong("P deve essere invertibile: le sue colonne devono essere una base di autovettori.")
         D = inverse(P) * self.A * P
         n = self.A.n
         if all(D[i, j] == 0 for i in range(n) for j in range(n) if i != j):
-            return Check.right(f"Indeed P⁻¹AP = diag({', '.join(fs(D[i, i]) for i in range(n))}).")
+            return Check.right(f"Infatti P⁻¹AP = diag({', '.join(fs(D[i, i]) for i in range(n))}).")
         AP = self.A * P
         bad = [j for j in range(n) if rank(Matrix([AP.col(j), P.col(j)])) > 1]
         rows_ok = all(rank(Matrix([AP.T.col(j), P.T.col(j)])) == 1 for j in range(n))
         if rows_ok and bad:
-            return Check.wrong("It looks like you put the eigenvectors in the ROWS: they go in the columns of P.")
-        return Check.wrong(f"Column {bad[0] + 1} of P is not an eigenvector of A." if bad else "")
+            return Check.wrong("Sembra che tu abbia messo gli autovettori nelle RIGHE: vanno nelle colonne di P.")
+        return Check.wrong(f"La colonna {bad[0] + 1} di P non è un autovettore di A." if bad else "")
 
     def show(self):
-        return "\n" + fm(self.P) + f"\n(type: {fm_inline(self.P)}; any invertible P whose columns are eigenvectors works)"
+        return "\n" + fm(self.P) + f"\n(scrivi: {fm_inline(self.P)}; va bene qualsiasi P invertibile con autovettori come colonne)"
 
     def typed(self):
         return fm_inline(self.P)
@@ -671,7 +671,7 @@ class Exercise:
 def mk(topic: str, kind: str, prompt: str, parts, solution, **data) -> Exercise:
     """Shortcut: parts may be a single Answer or a list of (label, Answer)."""
     if isinstance(parts, Answer):
-        parts = [Part("Answer", parts)]
+        parts = [Part("Risposta", parts)]
     else:
         parts = [Part(lbl, a) for lbl, a in parts]
     return Exercise(topic, kind, prompt, parts, list(solution), data)

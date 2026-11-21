@@ -18,7 +18,7 @@ Mat = list[list[float]]
 def matmul(A: Mat, B: Mat) -> Mat:
     """Rows by columns: (AB)_ij = Σ_l a_il b_lj. Needs #cols(A) = #rows(B)."""
     if len(A[0]) != len(B):
-        raise ValueError(f"product not defined: {len(A)}x{len(A[0])} times {len(B)}x{len(B[0])}")
+        raise ValueError(f"prodotto non definito: {len(A)}x{len(A[0])} per {len(B)}x{len(B[0])}")
     Bt = transpose(B)
     return [[sum(a * b for a, b in zip(row, col)) for col in Bt] for row in A]
 

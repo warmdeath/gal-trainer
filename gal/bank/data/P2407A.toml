@@ -239,7 +239,7 @@ topic = "bases"
 page = 2
 task = "coords"
 text = "d) Trovare le coordinate del polinomio p(t) = t³ + 2t² + 1 nella base {1, t² − 3t, t³ − 7t, t}."
-data = { basis = [[1, 0, 0, 0], [0, -3, 1, 0], [0, -7, 0, 1], [0, 1, 0, 0]], v = [1, 0, 2, 1], labels = ["1", "t² − 3t", "t³ − 7t", "t"], vlabel = "t³ + 2t² + 1", keep = ["coordinates"] }
+data = { basis = [[1, 0, 0, 0], [0, -3, 1, 0], [0, -7, 0, 1], [0, 1, 0, 0]], v = [1, 0, 2, 1], labels = ["1", "t² − 3t", "t³ − 7t", "t"], vlabel = "t³ + 2t² + 1", keep = ["coordinate"] }
 
 
 [[item]]

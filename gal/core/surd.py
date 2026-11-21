@@ -40,11 +40,11 @@ class Surd:
         """√x for a rational x >= 0."""
         if isinstance(x, Surd):
             if x.rad != 1:
-                raise ValueError("nested square roots are not supported")
+                raise ValueError("le radici annidate non sono supportate")
             x = x.coef
         x = frac(x)
         if x < 0:
-            raise ValueError("square root of a negative number")
+            raise ValueError("radice quadrata di un numero negativo")
         # sqrt(p/q) = sqrt(p*q)/q
         return Surd(Fraction(1, x.denominator), x.numerator * x.denominator)
 
@@ -77,7 +77,7 @@ class Surd:
     def __truediv__(self, other):
         o = Surd.lift(other)
         if o.coef == 0:
-            raise ZeroDivisionError("division by zero")
+            raise ZeroDivisionError("divisione per zero")
         # 1/(c√r) = √r/(c·r)
         return Surd(self.coef / (o.coef * o.rad), self.rad * o.rad)
 
@@ -91,7 +91,7 @@ class Surd:
         if o.coef == 0:
             return self
         if self.rad != o.rad:
-            raise ValueError("cannot add different square roots: simplify to the form a·sqrt(b)")
+            raise ValueError("non si possono sommare radici diverse: semplifica nella forma a·sqrt(b)")
         return Surd(self.coef + o.coef, self.rad)
 
     __radd__ = __add__

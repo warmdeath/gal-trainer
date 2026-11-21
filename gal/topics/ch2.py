@@ -27,25 +27,25 @@ def _cols(vs) -> str:
 
 # ================================================================== spaces & subspaces
 SPACES_LESSON = [
-    ("Intuition", """\
-A vector space is any set where you can add elements and multiply them by scalars with
-the usual rules: arrows, n-tuples, matrices, polynomials, functions... A subspace is a
-"flat" subset through the origin that is closed under these operations — in R³: {0},
-lines through 0, planes through 0, R³ itself."""),
-    ("Definitions", """\
-• Spazio vettoriale over K (Definizione 2.1): a set V with sum and product by scalars
-  satisfying SV1–SV8 (associativity, commutativity, neutral element 0, opposite, (cd)v = c(dv),
-  1·v = v, two distributive laws). Elements: vettori. Examples: K^n, M_K(m,n), K[t],
-  C⁰(R), Sol(A|0). Consequences: 0 is unique, 0·v = 0, λ·0 = 0, λv = 0 ⇒ λ = 0 or v = 0.
-• Sottospazio vettoriale W ⊂ V (written W ◁ V, Definizione 2.2):
+    ("Intuizione", """\
+Uno spazio vettoriale è un qualsiasi insieme in cui si possono sommare gli elementi e
+moltiplicarli per scalari con le regole solite: frecce, n-uple, matrici, polinomi, funzioni...
+Un sottospazio è un sottoinsieme "piatto" che passa per l'origine ed è chiuso rispetto a queste
+operazioni — in R³: {0}, le rette per 0, i piani per 0, R³ stesso."""),
+    ("Definizioni", """\
+• Spazio vettoriale (vector space) su K (Definizione 2.1): un insieme V con somma e prodotto per
+  scalari che soddisfano SV1–SV8 (associatività, commutatività, elemento neutro 0, opposto,
+  (cd)v = c(dv), 1·v = v, due proprietà distributive). Elementi: vettori. Esempi: K^n, M_K(m,n),
+  K[t], C⁰(R), Sol(A|0). Conseguenze: 0 è unico, 0·v = 0, λ·0 = 0, λv = 0 ⇒ λ = 0 oppure v = 0.
+• Sottospazio vettoriale (subspace) W ⊂ V (si scrive W ◁ V, Definizione 2.2):
     S1) 0 ∈ W;   S2) w1 + w2 ∈ W (chiuso rispetto alla somma);   S3) λw ∈ W.
-• Examples: {0}, V, K[t]≤d ◁ K[t], C¹(R) ◁ C⁰(R), Sol(A|0) ◁ K^n.
-  NOT subspaces: Sol(A|b) with b ≠ 0 (0 ∉, it is an affine subspace), {x ≥ 0, y ≥ 0},
-  {xy ≥ 0} (not closed under sum)."""),
-    ("Quick test", """\
-1) Is 0 in W? If not → not a subspace.  2) Are the conditions linear and homogeneous
-(every term has degree exactly 1, no constants)? Then yes. Products of coordinates,
-squares, inequalities, det(A) = 0 usually break S2 or S3: find a counterexample."""),
+• Esempi: {0}, V, K[t]≤d ◁ K[t], C¹(R) ◁ C⁰(R), Sol(A|0) ◁ K^n.
+  NON sono sottospazi: Sol(A|b) con b ≠ 0 (0 ∉, è un sottospazio affine), {x ≥ 0, y ≥ 0},
+  {xy ≥ 0} (non chiuso rispetto alla somma)."""),
+    ("Test rapido", """\
+1) 0 sta in W? Se no → non è un sottospazio.  2) Le condizioni sono lineari e omogenee
+(ogni termine ha grado esattamente 1, niente costanti)? Allora sì. Prodotti di coordinate,
+quadrati, disuguaglianze, det(A) = 0 di solito violano S2 o S3: trova un controesempio."""),
 ]
 
 
@@ -55,36 +55,36 @@ def _subspace_case(rng):
     lin = flin([a, b, c], XYZ)
     cases = [
         (f"W = {{(x,y,z)^T ∈ R³ | {lin} = 0}}", True,
-         "Yes: it is Sol(A|0) of a homogeneous linear system, always a subspace."),
+         "Sì: è Sol(A|0) di un sistema lineare omogeneo, sempre un sottospazio."),
         (f"W = {{(x,y,z)^T ∈ R³ | {lin} = {d}}}", False,
-         f"No: 0 ∉ W since {a}·0 + {b}·0 + {c}·0 = 0 ≠ {d} (S1 fails). It is an affine subspace."),
+         f"No: 0 ∉ W perché {a}·0 + {b}·0 + {c}·0 = 0 ≠ {d} (S1 non vale). È un sottospazio affine."),
         ("W = {(x,y,z)^T ∈ R³ | xy = 0}", False,
-         "No: (1,0,0) and (0,1,0) are in W but their sum (1,1,0) is not (S2 fails)."),
+         "No: (1,0,0) e (0,1,0) stanno in W ma la loro somma (1,1,0) no (S2 non vale)."),
         ("W = {(x,y,z)^T ∈ R³ | x ≥ 0}", False,
-         "No: (1,0,0) ∈ W but (-1)·(1,0,0) ∉ W (S3 fails)."),
+         "No: (1,0,0) ∈ W ma (-1)·(1,0,0) ∉ W (S3 non vale)."),
         (f"W = {{(x,y,z)^T ∈ R³ | x = {fs(a)}y², z = 0}}" if a else "", False,
-         "No: the condition is not linear; e.g. (a,1,0) ∈ W but 2·(a,1,0) = (2a,2,0) ∉ W."),
+         "No: la condizione non è lineare; es. (a,1,0) ∈ W ma 2·(a,1,0) = (2a,2,0) ∉ W."),
         (f"W = Span({fv(ivec(rng, 3))}, {fv(ivec(rng, 3))})", True,
-         "Yes: a span is always a subspace (Proposizione 2.4)."),
+         "Sì: uno Span è sempre un sottospazio (Proposizione 2.4)."),
         ("W = {p(t) ∈ R[t]≤2 | p(1) = 0}", True,
-         "Yes: p(1) = 0 and q(1) = 0 ⇒ (p+q)(1) = 0 and (λp)(1) = 0; the zero polynomial is in W."),
+         "Sì: p(1) = 0 e q(1) = 0 ⇒ (p+q)(1) = 0 e (λp)(1) = 0; il polinomio nullo sta in W."),
         ("W = {p(t) ∈ R[t]≤2 | p(0) = 1}", False,
-         "No: the zero polynomial has p(0) = 0 ≠ 1."),
-        ("W = {A ∈ M_R(2) | A = A^T} (symmetric matrices)", True,
-         "Yes: O is symmetric, (A+B)^T = A^T + B^T = A + B, (λA)^T = λA."),
+         "No: il polinomio nullo ha p(0) = 0 ≠ 1."),
+        ("W = {A ∈ M_R(2) | A = A^T} (matrici simmetriche)", True,
+         "Sì: O è simmetrica, (A+B)^T = A^T + B^T = A + B, (λA)^T = λA."),
         ("W = {A ∈ M_R(2) | det(A) = 0}", False,
-         "No: diag(1,0) and diag(0,1) have det 0, their sum I₂ has det 1 (S2 fails)."),
+         "No: diag(1,0) e diag(0,1) hanno det 0, la loro somma I₂ ha det 1 (S2 non vale)."),
         ("W = {A ∈ M_R(2) | tr(A) = 0}", True,
-         "Yes: the trace is linear, so W = ker(tr) is a subspace."),
+         "Sì: la traccia è lineare, quindi W = ker(tr) è un sottospazio."),
         (f"W = {{(x,y)^T ∈ R² | {flin([a, b], ['x', 'y'])} = 0}} ∪ {{(x,y)^T | x = y}}", False,
-         "No: the union of two different lines is not closed under sum (Osservazione p.41)."),
+         "No: l'unione di due rette diverse non è chiusa rispetto alla somma (Osservazione p.41)."),
     ]
     return rng.choice([c for c in cases if c[0]])
 
 
 def ex_subspace(rng, data=None):
     text, ok, why = data or _subspace_case(rng)
-    prompt = f"{text}\nIs W a vector subspace (sottospazio vettoriale)?"
+    prompt = f"{text}\nW è un sottospazio vettoriale (vector subspace)?"
     return mk("vector_spaces", "subspace", prompt, YesNoAns(ok, why), [why], text=text, ok=ok)
 
 
@@ -92,30 +92,30 @@ VECTOR_SPACES = Topic(
     "vector_spaces", "§2.1–2.2", "Vector spaces and subspaces", "Spazi vettoriali e sottospazi vettoriali",
     "2 Spazi vettoriali", ["matrices"], SPACES_LESSON,
     [lambda: ex_subspace(None, ("W = {(x,y,z)^T ∈ R³ | x + 2y - z = 1}", False,
-                                "No: 0 ∉ W, since 0 + 0 - 0 ≠ 1. It is an affine subspace (§2.7)."))],
-    [Gen("subspace", "is W a subspace?", ex_subspace)],
+                                "No: 0 ∉ W, perché 0 + 0 - 0 ≠ 1. È un sottospazio affine (§2.7)."))],
+    [Gen("subspace", "W è un sottospazio?", ex_subspace)],
 )
 
 # ================================================================== span & independence
 SPAN_LESSON = [
-    ("Intuition", """\
-Span = everything you can reach with the given vectors. Linearly independent = none of them
-is redundant: no vector can be reached using the others."""),
-    ("Definitions", """\
-• Combinazione lineare of v1..vn: λ1v1 + ... + λnvn.  Span(v1,...,vn) = set of all of them;
-  it is a subspace (Prop. 2.4).
-• {v1..vn} generates V (insieme di generatori) if Span(v1..vn) = V.
-• Linearly independent (linearmente indipendenti): λ1v1 + ... + λnvn = 0 ⇒ λ1 = ... = λn = 0.
-  Otherwise linearly dependent (linearmente dipendenti).
-• Lemma di scarto/aggiunta (2.7): dependent ⇔ one vector is a combination of the others;
-  if v1..vn are independent, v1..vn,v_{n+1} are dependent ⇔ v_{n+1} ∈ Span(v1..vn).
-• Lemma di Steinitz (2.8): #independent vectors ≤ #generators."""),
-    ("Everything is a linear system", """\
-In K^m put the vectors as COLUMNS of A = (c1|...|cp): then λ1c1 + ... + λpcp = A·λ.
-• b ∈ Span(c1..cp) ⇔ Ax = b is solvable ⇔ rg(A) = rg(A|b).
-• c1..cp independent ⇔ Aλ = 0 has only λ = 0 ⇔ rg(A) = p.
-• c1..cp generate K^m ⇔ rg(A) = m.  (So you need at least m generators, at most m independent.)
-For polynomials or matrices, use their coordinates w.r.t. the canonical basis."""),
+    ("Intuizione", """\
+Span = tutto ciò che puoi raggiungere con i vettori dati. Linearmente indipendenti = nessuno è
+superfluo: nessun vettore si può ottenere usando gli altri."""),
+    ("Definizioni", """\
+• Combinazione lineare (linear combination) di v1..vn: λ1v1 + ... + λnvn.  Span(v1,...,vn) =
+  l'insieme di tutte le combinazioni; è un sottospazio (Prop. 2.4).
+• {v1..vn} genera V (insieme di generatori, spanning set) se Span(v1..vn) = V.
+• Linearmente indipendenti (linearly independent): λ1v1 + ... + λnvn = 0 ⇒ λ1 = ... = λn = 0.
+  Altrimenti linearmente dipendenti (linearly dependent).
+• Lemma di scarto/aggiunta (2.7): dipendenti ⇔ un vettore è combinazione degli altri;
+  se v1..vn sono indipendenti, v1..vn,v_{n+1} sono dipendenti ⇔ v_{n+1} ∈ Span(v1..vn).
+• Lemma di Steinitz (2.8): #vettori indipendenti ≤ #generatori."""),
+    ("Tutto è un sistema lineare", """\
+In K^m metti i vettori come COLONNE di A = (c1|...|cp): allora λ1c1 + ... + λpcp = A·λ.
+• b ∈ Span(c1..cp) ⇔ Ax = b è risolubile ⇔ rg(A) = rg(A|b).
+• c1..cp indipendenti ⇔ Aλ = 0 ha solo λ = 0 ⇔ rg(A) = p.
+• c1..cp generano K^m ⇔ rg(A) = m.  (Quindi servono almeno m generatori, al più m indipendenti.)
+Per polinomi o matrici usa le loro coordinate rispetto alla base canonica."""),
 ]
 
 
@@ -138,10 +138,10 @@ def ex_combination(rng, data=None):
     A = Matrix.from_cols(vs)
     sol = solve(A, b, [f"λ{i + 1}" for i in range(len(vs))])
     lam = sol.particular
-    prompt = (f"Write b = {fv(b)} as a linear combination λ1v1 + ... of\n   "
+    prompt = (f"Scrivi b = {fv(b)} come combinazione lineare λ1v1 + ... di\n   "
               + ",  ".join(f"v{i + 1} = {fv(v)}" for i, v in enumerate(vs))
-              + "\nAnswer with the vector of coefficients (λ1, ..., λk).")
-    steps = ["Put v1, ..., vk as columns of A and solve A·λ = b:"] + sol.steps
+              + "\nRispondi con il vettore dei coefficienti (λ1, ..., λk).")
+    steps = ["Metti v1, ..., vk come colonne di A e risolvi A·λ = b:"] + sol.steps
     return mk("span_independence", "combination", prompt, VectorAns(lam), steps, vs=vs, b=b)
 
 
@@ -155,8 +155,8 @@ def ex_in_span(rng, data=None):
     inside = in_span(b, vs)
     A = Matrix.from_cols(vs)
     sol = solve(A, b, ["λ1", "λ2"])
-    prompt = f"Is b = {fv(b)} in Span({fv(vs[0])}, {fv(vs[1])})?"
-    steps = ["b ∈ Span(c1, c2) ⇔ the system (c1|c2)·λ = b is solvable:"] + sol.steps
+    prompt = f"b = {fv(b)} appartiene a Span({fv(vs[0])}, {fv(vs[1])})?"
+    steps = ["b ∈ Span(c1, c2) ⇔ il sistema (c1|c2)·λ = b è risolubile:"] + sol.steps
     return mk("span_independence", "in_span", prompt, YesNoAns(inside, steps[-1]), steps, vs=vs, b=b)
 
 
@@ -174,10 +174,10 @@ def ex_independent(rng, data=None):
     A = Matrix.from_cols(vs)
     red = row_reduce(A)
     r = red.rank
-    prompt = "Are these vectors linearly independent?\n   " + ",  ".join(f"v{i + 1} = {fv(v)}" for i, v in enumerate(vs))
-    steps = ["They are independent ⇔ rg(v1|...|vk) = k. Reduce the matrix with the vectors as columns:",
+    prompt = "Questi vettori sono linearmente indipendenti?\n   " + ",  ".join(f"v{i + 1} = {fv(v)}" for i, v in enumerate(vs))
+    steps = ["Sono indipendenti ⇔ rg(v1|...|vk) = k. Riduci la matrice che ha i vettori come colonne:",
              indent(_cols(vs))] + red.steps + [
-        f"rg = {r} {'=' if r == k else '<'} k = {k} ⇒ " + ("independent." if r == k else "dependent.")]
+        f"rg = {r} {'=' if r == k else '<'} k = {k} ⇒ " + ("indipendenti." if r == k else "dipendenti.")]
     return mk("span_independence", "independent", prompt, YesNoAns(r == k, steps[-1]), steps, vs=vs)
 
 
@@ -191,10 +191,10 @@ def ex_dependence(rng, data=None):
     A = Matrix.from_cols(vs)
     K = kernel_basis(A)
     sol = solve(A, [0] * n, ["λ1", "λ2", "λ3"])
-    prompt = ("The vectors\n   " + ",  ".join(f"v{i + 1} = {fv(v)}" for i, v in enumerate(vs)) +
-              "\nare linearly dependent. Find (λ1, λ2, λ3) ≠ 0 with λ1v1 + λ2v2 + λ3v3 = 0.")
-    steps = ["Solve the homogeneous system (v1|v2|v3)·λ = 0:"] + sol.steps + [
-        f"For example λ = {fv(K[0])}: " + " + ".join(f"({fs(l)})v{i + 1}" for i, l in enumerate(K[0])) + " = 0."]
+    prompt = ("I vettori\n   " + ",  ".join(f"v{i + 1} = {fv(v)}" for i, v in enumerate(vs)) +
+              "\nsono linearmente dipendenti. Trova (λ1, λ2, λ3) ≠ 0 con λ1v1 + λ2v2 + λ3v3 = 0.")
+    steps = ["Risolvi il sistema omogeneo (v1|v2|v3)·λ = 0:"] + sol.steps + [
+        f"Per esempio λ = {fv(K[0])}: " + " + ".join(f"({fs(l)})v{i + 1}" for i, l in enumerate(K[0])) + " = 0."]
     return mk("span_independence", "dependence", prompt, VectorAns(K[0], up_to_scalar=True), steps, vs=vs)
 
 
@@ -208,10 +208,10 @@ def ex_generators(rng, data=None):
         vs = [list(c) for c in rank_r(rng, 3, k, 2).cols()]
     rng.shuffle(vs)
     r = span_rank(vs)
-    prompt = "Do these vectors generate R³?\n   " + ",  ".join(fv(v) for v in vs)
+    prompt = "Questi vettori generano R³?\n   " + ",  ".join(fv(v) for v in vs)
     red = row_reduce(Matrix.from_cols(vs))
-    steps = ["They generate R³ ⇔ (v1|...|vk)x = b is solvable for every b ⇔ rg = 3."] + red.steps + [
-        f"rg = {r} ⇒ " + ("they generate R³." if r == 3 else "they do NOT generate R³.")]
+    steps = ["Generano R³ ⇔ (v1|...|vk)x = b è risolubile per ogni b ⇔ rg = 3."] + red.steps + [
+        f"rg = {r} ⇒ " + ("generano R³." if r == 3 else "NON generano R³.")]
     return mk("span_independence", "generators", prompt, YesNoAns(r == 3, steps[-1]), steps, vs=vs)
 
 
@@ -226,11 +226,11 @@ def ex_poly_indep(rng, data=None):
     coords = [list(p.c) + [Fraction(0)] * (3 - len(p.c)) for p in ps]
     A = Matrix.from_cols(coords)
     d = det(A)
-    prompt = ("In R[t]≤2, are the polynomials\n   " + ",  ".join(f"p{i + 1} = {p}" for i, p in enumerate(ps)) +
-              "\nlinearly independent (equivalently: a basis of R[t]≤2, since dim = 3)?")
-    steps = ["Take coordinates w.r.t. the canonical basis {1, t, t²} and put them as columns:",
-             indent(fm(A)), f"Independent ⇔ det ≠ 0. det = {fs(d)} ⇒ " +
-             ("independent (a basis, Corollario 2.18)." if d else "dependent.")]
+    prompt = ("In R[t]≤2, i polinomi\n   " + ",  ".join(f"p{i + 1} = {p}" for i, p in enumerate(ps)) +
+              "\nsono linearmente indipendenti (equivalentemente: una base di R[t]≤2, perché dim = 3)?")
+    steps = ["Prendi le coordinate rispetto alla base canonica {1, t, t²} e mettile come colonne:",
+             indent(fm(A)), f"Indipendenti ⇔ det ≠ 0. det = {fs(d)} ⇒ " +
+             ("indipendenti (una base, Corollario 2.18)." if d else "dipendenti.")]
     return mk("span_independence", "poly_indep", prompt, YesNoAns(d != 0, steps[-1]), steps, coords=coords)
 
 
@@ -240,37 +240,37 @@ SPAN_INDEP = Topic(
     ["vector_spaces", "rank"], SPAN_LESSON,
     [lambda: ex_combination(None, ([[2, 0, 2], [1, -1, 0]], [1, 1, 2])),
      lambda: ex_poly_indep(None, [Poly([1, 1]), Poly([0, 1, 1]), Poly([1, 0, 1])])],
-    [Gen("combination", "write b as a combination", ex_combination),
-     Gen("in_span", "is b in the span?", ex_in_span),
-     Gen("independent", "are they independent?", ex_independent, weight=2),
-     Gen("dependence", "find a dependence relation", ex_dependence),
-     Gen("generators", "do they generate R³?", ex_generators),
-     Gen("poly_indep", "polynomials: independent?", ex_poly_indep)],
+    [Gen("combination", "scrivi b come combinazione", ex_combination),
+     Gen("in_span", "b sta nello Span?", ex_in_span),
+     Gen("independent", "sono indipendenti?", ex_independent, weight=2),
+     Gen("dependence", "trova una relazione di dipendenza", ex_dependence),
+     Gen("generators", "generano R³?", ex_generators),
+     Gen("poly_indep", "polinomi: indipendenti?", ex_poly_indep)],
 )
 
 # ================================================================== bases & dimension
 BASES_LESSON = [
-    ("Intuition", """\
-A basis is a "coordinate system": enough vectors to reach everything (generators), and no
-redundancy (independent), so every vector has ONE list of coordinates. All bases of V have
-the same number of vectors: the dimension."""),
-    ("Definitions and theorems", """\
-• Base (Def. 2.10): an ORDERED set of independent generators. Canonical basis (base canonica)
-  e1..en of K^n; E_{ij} of M_K(m,n); {1, t, ..., t^d} of K[t]≤d.
-• Coordinates (coordinate, Def. 2.12): v = λ1b1 + ... + λnbn, (v)_B = (λ1..λn)^T, unique
-  (Prop. 2.11) and linear: (k1v1 + k2v2)_B = k1(v1)_B + k2(v2)_B.
-• Teorema della base: every finitely generated V has a basis. Teorema della dimensione:
-  all bases have the same cardinality = dim V. dim{0} = 0, dim K^n = n,
+    ("Intuizione", """\
+Una base è un "sistema di coordinate": abbastanza vettori per raggiungere tutto (generatori), e
+nessun vettore superfluo (indipendenti), così ogni vettore ha UNA sola lista di coordinate. Tutte
+le basi di V hanno lo stesso numero di vettori: la dimensione (dimension)."""),
+    ("Definizioni e teoremi", """\
+• Base (basis, Def. 2.10): un insieme ORDINATO di generatori indipendenti. Base canonica
+  (standard basis) e1..en di K^n; E_{ij} di M_K(m,n); {1, t, ..., t^d} di K[t]≤d.
+• Coordinate (coordinates, Def. 2.12): v = λ1b1 + ... + λnbn, (v)_B = (λ1..λn)^T, uniche
+  (Prop. 2.11) e lineari: (k1v1 + k2v2)_B = k1(v1)_B + k2(v2)_B.
+• Teorema della base: ogni V finitamente generato ha una base. Teorema della dimensione:
+  tutte le basi hanno la stessa cardinalità = dim V. dim{0} = 0, dim K^n = n,
   dim M_K(m,n) = mn, dim K[t]≤d = d + 1, dim Sol(A|0) = n - rg(A).
-• W ◁ V ⇒ dim W ≤ dim V, with equality ⇔ W = V.
-• Every independent set can be completed to a basis; from every set of generators one can
-  extract a basis. In dim n, n vectors are generators ⇔ they are independent (Cor. 2.18):
-  {v1..vn} basis of K^n ⇔ det(v1|...|vn) ≠ 0."""),
-    ("Row space, column space, kernel (§2.4.1)", """\
-Rig(A) = Span(rows), Col(A) = Span(columns), ker A = Sol(A|0).
+• W ◁ V ⇒ dim W ≤ dim V, con uguaglianza ⇔ W = V.
+• Ogni insieme indipendente si può completare a una base; da ogni insieme di generatori si può
+  estrarre una base. In dim n, n vettori sono generatori ⇔ sono indipendenti (Cor. 2.18):
+  {v1..vn} base di K^n ⇔ det(v1|...|vn) ≠ 0."""),
+    ("Spazio delle righe, delle colonne, nucleo (§2.4.1)", """\
+Rig(A) = Span(righe), Col(A) = Span(colonne), ker A = Sol(A|0) (nucleo, kernel).
 Teorema 2.20: rg(A) = dim Rig(A) = dim Col(A) = rg(A^T).
-Prop. 2.21: the columns of A in the pivot positions of an echelon form U form a basis of
-Col(A). Attenzione: Col(A) ≠ Col(U) in general — take the columns of A, not of U!"""),
+Prop. 2.21: le colonne di A nelle posizioni dei pivot di una forma a scala U formano una base di
+Col(A). Attenzione: in generale Col(A) ≠ Col(U) — prendi le colonne di A, non di U!"""),
 ]
 
 
@@ -285,14 +285,14 @@ def ex_dim_span(rng, data=None):
     A = Matrix.from_cols(vs)
     red = row_reduce(A)
     basis = column_space_basis(A)
-    prompt = "Let W = Span(" + ", ".join(fv(v) for v in vs) + ").\nFind dim W and a basis of W."
+    prompt = "Sia W = Span(" + ", ".join(fv(v) for v in vs) + ").\nTrova dim W e una base di W."
     piv = [j for _, j in red.pivots]
-    steps = ["Put the generators as columns and reduce (Prop. 2.21):", indent(_cols(vs))] + red.steps + [
-        f"Pivots in columns {', '.join(str(j + 1) for j in piv)} ⇒ dim W = {red.rank};",
-        "a basis: the ORIGINAL vectors in those positions: " + fvs(basis)]
+    steps = ["Metti i generatori come colonne e riduci (Prop. 2.21):", indent(_cols(vs))] + red.steps + [
+        f"Pivot nelle colonne {', '.join(str(j + 1) for j in piv)} ⇒ dim W = {red.rank};",
+        "una base: i vettori ORIGINALI in quelle posizioni: " + fvs(basis)]
     return mk("bases", "dim_span", prompt,
-              [("dim W", IntAns(red.rank, mistakes=[(len(vs), "That's the number of generators; remove the dependent ones.")])),
-               ("a basis of W", SpanAns(basis, len(vs[0])))], steps, vs=vs)
+              [("dim W", IntAns(red.rank, mistakes=[(len(vs), "Questo è il numero di generatori; togli quelli dipendenti.")])),
+               ("una base di W", SpanAns(basis, len(vs[0])))], steps, vs=vs)
 
 
 def ex_coordinates(rng, data=None):
@@ -305,15 +305,15 @@ def ex_coordinates(rng, data=None):
         v = [sum(l * b[i] for l, b in zip(lam, B)) for i in range(n)]
     A = Matrix.from_cols(B)
     sol = solve(A, v, [f"λ{i + 1}" for i in range(len(B))])
-    prompt = ("B = {" + ", ".join(fv(b) for b in B) + f"}} is a basis of R^{len(B)}.\n"
-              f"Find the coordinates (v)_B of v = {fv(v)}.")
-    steps = ["(v)_B = (λ1..λn) with λ1b1 + ... + λnbn = v: solve (b1|...|bn)·λ = v."] + sol.steps
+    prompt = ("B = {" + ", ".join(fv(b) for b in B) + f"}} è una base di R^{len(B)}.\n"
+              f"Trova le coordinate (v)_B di v = {fv(v)}.")
+    steps = ["(v)_B = (λ1..λn) con λ1b1 + ... + λnbn = v: risolvi (b1|...|bn)·λ = v."] + sol.steps
     return mk("bases", "coordinates", prompt, VectorAns(sol.particular,
-              mistakes=[(v, "Those are the canonical coordinates of v, not the ones w.r.t. B.")]), steps, B=B, v=v)
+              mistakes=[(v, "Queste sono le coordinate canoniche di v, non quelle rispetto a B.")]), steps, B=B, v=v)
 
 
 class CompleteBasisAns(Answer):
-    fmt_hint = "one vector"
+    fmt_hint = "un vettore"
 
     def __init__(self, vs, model):
         super().__init__()
@@ -323,10 +323,10 @@ class CompleteBasisAns(Answer):
         x = parse_vector(text, len(self.vs[0]))
         if span_rank(self.vs + [x]) == len(self.vs) + 1:
             return Check.right()
-        return Check.wrong(f"{fv(x)} ∈ Span of the given vectors (det = 0): it adds nothing new.")
+        return Check.wrong(f"{fv(x)} ∈ Span dei vettori dati (det = 0): non aggiunge niente di nuovo.")
 
     def show(self):
-        return fv(self.model) + "  (any vector outside the span works)"
+        return fv(self.model) + "  (va bene qualsiasi vettore fuori dallo Span)"
 
     def typed(self):
         return fv(self.model)
@@ -335,14 +335,14 @@ class CompleteBasisAns(Answer):
 def ex_complete(rng, data=None):
     vs = data or _indep(rng, 3, 2)
     e = next(ei for ei in ([1, 0, 0], [0, 1, 0], [0, 0, 1]) if span_rank(vs + [ei]) == 3)
-    prompt = (f"v1 = {fv(vs[0])}, v2 = {fv(vs[1])} are linearly independent in R³.\n"
-              "Complete them to a basis of R³: give a vector v3.")
-    steps = ["We need v3 ∉ Span(v1, v2), i.e. det(v1|v2|v3) ≠ 0 (Lemma 2.7, Prop. 2.17).",
-             "Try the canonical vectors e1, e2, e3: at least one works."]
+    prompt = (f"v1 = {fv(vs[0])}, v2 = {fv(vs[1])} sono linearmente indipendenti in R³.\n"
+              "Completali a una base di R³: dai un vettore v3.")
+    steps = ["Serve v3 ∉ Span(v1, v2), cioè det(v1|v2|v3) ≠ 0 (Lemma 2.7, Prop. 2.17).",
+             "Prova i vettori canonici e1, e2, e3: almeno uno funziona."]
     for ei in ([1, 0, 0], [0, 1, 0], [0, 0, 1]):
         d = det(Matrix.from_cols(vs + [ei]))
         steps.append(f"  det(v1|v2|{fv(ei)}) = {fs(d)}")
-    steps.append(f"E.g. v3 = {fv(e)}.")
+    steps.append(f"Es. v3 = {fv(e)}.")
     return mk("bases", "complete", prompt, CompleteBasisAns(vs, e), steps, vs=vs)
 
 
@@ -351,37 +351,37 @@ def ex_col_space(rng, data=None):
     red = row_reduce(A)
     basis = column_space_basis(A)
     piv = [j for _, j in red.pivots]
-    prompt = named("A", A) + "\n\nFind a basis of the column space Col(A) and dim Rig(A)."
-    steps = red.steps + [f"Pivot columns: {', '.join(str(j + 1) for j in piv)} → basis of Col(A): the columns of A "
-                         f"in those positions: {fvs(basis)}",
+    prompt = named("A", A) + "\n\nTrova una base dello spazio delle colonne Col(A) (column space) e dim Rig(A)."
+    steps = red.steps + [f"Colonne dei pivot: {', '.join(str(j + 1) for j in piv)} → base di Col(A): le colonne di A "
+                         f"in quelle posizioni: {fvs(basis)}",
                          f"dim Rig(A) = dim Col(A) = rg(A) = {red.rank} (Teorema 2.20)."]
     return mk("bases", "col_space", prompt,
-              [("basis of Col(A)", SpanAns(basis, A.m, "Col(A)")), ("dim Rig(A)", IntAns(red.rank))], steps, A=A)
+              [("base di Col(A)", SpanAns(basis, A.m, "Col(A)")), ("dim Rig(A)", IntAns(red.rank))], steps, A=A)
 
 
 BASES = Topic(
     "bases", "§2.4", "Bases, dimension, coordinates", "Basi e dimensione", "2 Spazi vettoriali",
     ["span_independence"], BASES_LESSON,
     [lambda: ex_dim_span(None, [[1, 1, 0, 0], [1, 0, 1, 0], [2, 1, 1, 0]])],
-    [Gen("dim_span", "dimension and basis of a span", ex_dim_span, exam=True, weight=2),
-     Gen("coordinates", "coordinates w.r.t. a basis", ex_coordinates, weight=2),
-     Gen("complete", "complete to a basis", ex_complete),
-     Gen("col_space", "Col(A) and rank", ex_col_space)],
+    [Gen("dim_span", "dimensione e base di uno Span", ex_dim_span, exam=True, weight=2),
+     Gen("coordinates", "coordinate rispetto a una base", ex_coordinates, weight=2),
+     Gen("complete", "completa a una base", ex_complete),
+     Gen("col_space", "Col(A) e rango", ex_col_space)],
 )
 
 # ================================================================== cartesian / parametric
 CARTPAR_LESSON = [
-    ("Intuition", """\
-Two ways to describe a subspace W ◁ K^n: implicitly by the equations its vectors satisfy
-(Cartesian), or explicitly by vectors that generate it (parametric). If dim W = r you need
-r parameters, or n - r independent equations."""),
-    ("Cartesian → parametric", """\
-Solve the homogeneous system: W = Sol(A|0) = Span(w1..w_{n-r}) — one vector per free variable."""),
-    ("Parametric → Cartesian", """\
-W = Span(w1..wr) = Col(M) with M = (w1|...|wr). Then x = (x1..xn) ∈ W ⇔ rg(M) = rg(M|x).
-Reduce (M|x) with row operations (the last column becomes linear expressions in x1..xn):
-the entries of the last column in the zero rows of M must vanish → Cartesian equations.
-(Alternative: eliminate the parameters as in Chapter 0.)"""),
+    ("Intuizione", """\
+Due modi di descrivere un sottospazio W ◁ K^n: implicitamente con le equazioni che i suoi vettori
+soddisfano (cartesiane), oppure esplicitamente con vettori che lo generano (parametriche). Se
+dim W = r servono r parametri, oppure n - r equazioni indipendenti."""),
+    ("Da cartesiane a parametriche", """\
+Risolvi il sistema omogeneo: W = Sol(A|0) = Span(w1..w_{n-r}) — un vettore per ogni variabile libera."""),
+    ("Da parametriche a cartesiane", """\
+W = Span(w1..wr) = Col(M) con M = (w1|...|wr). Allora x = (x1..xn) ∈ W ⇔ rg(M) = rg(M|x).
+Riduci (M|x) con operazioni di riga (l'ultima colonna diventa un'espressione lineare in x1..xn):
+gli elementi dell'ultima colonna nelle righe nulle di M devono annullarsi → equazioni cartesiane.
+(Alternativa: elimina i parametri come nel Capitolo 0.)"""),
 ]
 
 
@@ -395,7 +395,7 @@ def ex_param_to_cart(rng, data=None):
     names = var_names(n)
     eqs, steps = cartesian_from_param([0] * n, ws, names)
     prompt = (f"W = Span({', '.join(fv(w) for w in ws)}) ◁ R^{n}.\n"
-              f"Find Cartesian equations of W (variables {', '.join(names)}; separate equations with ';').")
+              f"Trova equazioni cartesiane di W (variabili {', '.join(names)}; separa le equazioni con ';').")
     return mk("cart_param", "param_to_cart", prompt, EquationsAns([0] * n, ws, names, eqs), steps, ws=ws)
 
 
@@ -410,41 +410,42 @@ def ex_cart_to_basis(rng, data=None):
     K = kernel_basis(A)
     sol = solve(A, [0] * A.m, names)
     if A.m == 1:
-        prompt = f"W = {{x ∈ R^{A.n} : {flin(A.row(0), names)} = 0}}.  Find dim W and a basis of W."
+        prompt = f"W = {{x ∈ R^{A.n} : {flin(A.row(0), names)} = 0}}.  Trova dim W e una base di W."
     else:
-        prompt = (f"W = Sol(A|0) ◁ R^{A.n}, i.e. the solutions of\n" + indent(fsys(A, [0] * A.m, names), 3) +
-                  "\nFind dim W and a basis of W.")
-    steps = sol.steps + [f"dim W = n - rg(A) = {A.n} - {A.n - len(K)} = {len(K)}; basis: {fvs(K)}"]
+        prompt = (f"W = Sol(A|0) ◁ R^{A.n}, cioè le soluzioni di\n" + indent(fsys(A, [0] * A.m, names), 3) +
+                  "\nTrova dim W e una base di W.")
+    steps = sol.steps + [f"dim W = n - rg(A) = {A.n} - {A.n - len(K)} = {len(K)}; base: {fvs(K)}"]
     return mk("cart_param", "cart_to_basis", prompt,
-              [("dim W", IntAns(len(K), mistakes=[(A.m, "dim W = n - rg(A), not the number of equations.")])),
-               ("a basis of W", SpanAns(K, A.n))], steps, A=A)
+              [("dim W", IntAns(len(K), mistakes=[(A.m, "dim W = n - rg(A), non il numero di equazioni.")])),
+               ("una base di W", SpanAns(K, A.n))], steps, A=A)
 
 
 CART_PARAM = Topic(
     "cart_param", "§2.5", "Cartesian and parametric equations of subspaces",
     "Equazioni cartesiane e parametriche", "2 Spazi vettoriali", ["bases"], CARTPAR_LESSON,
     [lambda: ex_param_to_cart(None, [[2, -2, 1, 0], [1, 0, -1, 1]])],
-    [Gen("param_to_cart", "parametric → Cartesian", ex_param_to_cart, exam=True),
-     Gen("cart_to_basis", "Cartesian → basis", ex_cart_to_basis, exam=True)],
+    [Gen("param_to_cart", "da parametriche a cartesiane", ex_param_to_cart, exam=True),
+     Gen("cart_to_basis", "da cartesiane a una base", ex_cart_to_basis, exam=True)],
 )
 
 # ================================================================== sum & intersection
 SUM_LESSON = [
-    ("Intuition", """\
-Two subspaces always meet at least in 0. U ∩ W is what they share; U + W is the smallest
-subspace containing both. Grassmann's formula is the "inclusion-exclusion" of dimensions."""),
-    ("Definitions", """\
-• U ∩ W is a subspace (Lemma 2.22); U ∪ W in general is NOT.
-• Somma U + W = {u + w : u ∈ U, w ∈ W} (Def. 2.23), generated by a basis of U together with
-  a basis of W. Direct sum (somma diretta) U ⊕ W if U ∩ W = {0}: every vector of U + W is
-  u + w in a unique way.
+    ("Intuizione", """\
+Due sottospazi si incontrano sempre almeno in 0. U ∩ W è ciò che hanno in comune; U + W è il più
+piccolo sottospazio che li contiene entrambi. La formula di Grassmann è l'"inclusione-esclusione"
+delle dimensioni."""),
+    ("Definizioni", """\
+• U ∩ W è un sottospazio (Lemma 2.22); U ∪ W in generale NON lo è.
+• Somma (sum) U + W = {u + w : u ∈ U, w ∈ W} (Def. 2.23), generata da una base di U insieme a
+  una base di W. Somma diretta (direct sum) U ⊕ W se U ∩ W = {0}: ogni vettore di U + W si scrive
+  come u + w in modo unico.
 • Formula di Grassmann (2.26): dim U + dim W = dim(U ∩ W) + dim(U + W).
-  Corollario: the sum is direct ⇔ dim(U+W) = dim U + dim W ⇔ B_U ∪ B_W is a basis of U + W."""),
-    ("Method", """\
-dim(U+W) = rank of the matrix with the generators of U and of W as columns.
-U ∩ W: if W = Span(w1..ws) and U = Sol(A|0), a vector a1w1 + ... + asws is in U iff its
-components satisfy the equations of U → a homogeneous system in a1..as.
-Then check with Grassmann."""),
+  Corollario: la somma è diretta ⇔ dim(U+W) = dim U + dim W ⇔ B_U ∪ B_W è una base di U + W."""),
+    ("Metodo", """\
+dim(U+W) = rango della matrice che ha come colonne i generatori di U e di W.
+U ∩ W: se W = Span(w1..ws) e U = Sol(A|0), un vettore a1w1 + ... + asws sta in U se e solo se le
+sue componenti soddisfano le equazioni di U → un sistema omogeneo in a1..as.
+Poi verifica con Grassmann."""),
 ]
 
 
@@ -501,23 +502,23 @@ def ex_grassmann(rng, data=None):
     inter = intersection_basis(A_U, ws)
     dint = len(inter)
     assert dU + dW == dint + dsum
-    prompt = ("In R⁴ let\n   U = {x ∈ R⁴ : " + ";  ".join(f"{flin(A_U.row(i), XYZW)} = 0" for i in range(A_U.m)) + "}\n"
+    prompt = ("In R⁴ siano\n   U = {x ∈ R⁴ : " + ";  ".join(f"{flin(A_U.row(i), XYZW)} = 0" for i in range(A_U.m)) + "}\n"
               f"   W = Span({', '.join(fv(w) for w in ws)}).\n"
-              "Find dim U, dim W, dim(U + W), dim(U ∩ W), and say whether the sum is direct.")
+              "Trova dim U, dim W, dim(U + W), dim(U ∩ W), e di' se la somma è diretta.")
     solU = solve(A_U, [0] * A_U.m, XYZW)
-    steps = ["U = Sol(A|0):"] + solU.steps + [f"dim U = {dU}, basis {fvs(us)}",
-             f"dim W = rank of its generators = {dW}",
-             "U + W is generated by the basis of U together with the generators of W:",
-             indent(_cols(us + ws)), f"its rank is {dsum} ⇒ dim(U+W) = {dsum}.",
+    steps = ["U = Sol(A|0):"] + solU.steps + [f"dim U = {dU}, base {fvs(us)}",
+             f"dim W = rango dei suoi generatori = {dW}",
+             "U + W è generato dalla base di U insieme ai generatori di W:",
+             indent(_cols(us + ws)), f"il rango è {dsum} ⇒ dim(U+W) = {dsum}.",
              f"Grassmann: dim(U∩W) = dim U + dim W - dim(U+W) = {dU} + {dW} - {dsum} = {dint}."]
     if dint:
-        steps.append(f"Directly: a1w1 + ... ∈ U ⇔ (A·W)a = 0; U ∩ W = Span({fvs(inter)}).")
-    steps.append("The sum is direct." if dint == 0 else "The sum is NOT direct (U ∩ W ≠ {0}).")
+        steps.append(f"Direttamente: a1w1 + ... ∈ U ⇔ (A·W)a = 0; U ∩ W = Span({fvs(inter)}).")
+    steps.append("La somma è diretta." if dint == 0 else "La somma NON è diretta (U ∩ W ≠ {0}).")
     return mk("sum_intersection", "grassmann", prompt,
               [("dim U", IntAns(dU)), ("dim W", IntAns(dW)),
-               ("dim(U + W)", IntAns(dsum, mistakes=[(dU + dW, "dim U + dim W only if the sum is direct: compute the rank of all generators together.")])),
+               ("dim(U + W)", IntAns(dsum, mistakes=[(dU + dW, "dim U + dim W solo se la somma è diretta: calcola il rango di tutti i generatori insieme.")])),
                ("dim(U ∩ W)", IntAns(dint)),
-               ("is the sum direct?", YesNoAns(dint == 0, "Direct ⇔ U ∩ W = {0}."))],
+               ("la somma è diretta?", YesNoAns(dint == 0, "Diretta ⇔ U ∩ W = {0}."))],
               steps, A_U=A_U, ws=ws)
 
 
@@ -527,14 +528,14 @@ def ex_intersection(rng, data=None):
         inter = intersection_basis(A_U, ws)
         if inter or rng.random() < 0.2:
             break
-    prompt = ("In R⁴ let U = {x : " + ";  ".join(f"{flin(A_U.row(i), XYZW)} = 0" for i in range(A_U.m)) + "}\n"
-              f"and W = Span({', '.join(fv(w) for w in ws)}). Find a basis of U ∩ W ('none' if U ∩ W = {{0}}).")
+    prompt = ("In R⁴ siano U = {x : " + ";  ".join(f"{flin(A_U.row(i), XYZW)} = 0" for i in range(A_U.m)) + "}\n"
+              f"e W = Span({', '.join(fv(w) for w in ws)}). Trova una base di U ∩ W ('nessuno' se U ∩ W = {{0}}).")
     W = Matrix.from_cols(ws)
     AW = A_U * W
     sol = solve(AW, [0] * AW.m, [f"a{i + 1}" for i in range(len(ws))])
-    steps = ["A vector of W is a1w1 + ... + asws = W·a. It is in U iff A·(W·a) = 0:",
+    steps = ["Un vettore di W è a1w1 + ... + asws = W·a. Sta in U se e solo se A·(W·a) = 0:",
              hcat("A·W = ", fm(AW))] + sol.steps + [
-        ("U ∩ W = Span(" + fvs(inter) + ")") if inter else "Only a = 0: U ∩ W = {0}."]
+        ("U ∩ W = Span(" + fvs(inter) + ")") if inter else "Solo a = 0: U ∩ W = {0}."]
     return mk("sum_intersection", "intersection", prompt, SpanAns(inter, 4, "U ∩ W"), steps, A_U=A_U, ws=ws)
 
 
@@ -543,30 +544,30 @@ SUM_INTERSECTION = Topic(
     "Intersezione e somma di sottospazi, formula di Grassmann", "2 Spazi vettoriali",
     ["cart_param"], SUM_LESSON,
     [lambda: ex_grassmann(None, (Matrix([[1, 1, -1, 0], [1, -1, 0, 1]]), [[1, 1, 0, 0], [1, 0, 1, 0], [2, 1, 1, 0]]))],
-    [Gen("grassmann", "dimensions and Grassmann", ex_grassmann, exam=True, weight=2),
-     Gen("intersection", "basis of U ∩ W", ex_intersection, exam=True)],
+    [Gen("grassmann", "dimensioni e Grassmann", ex_grassmann, exam=True, weight=2),
+     Gen("intersection", "base di U ∩ W", ex_intersection, exam=True)],
 )
 
 # ================================================================== affine subspaces
 AFFINE_LESSON = [
-    ("Intuition", """\
-Solutions of Ax = b with b ≠ 0 are a subspace "shifted away from the origin": a line or a
-plane not through 0. Its direction (the subspace you shift) is the giacitura."""),
-    ("Definitions (§2.7)", """\
-• Sottospazio affine S = v + S0 with S0 ◁ V; S0 is the giacitura (direction), dim S := dim S0.
-  Elements are called points. Sol(A|b) = v_P + ker(A) is affine with giacitura ker(A).
+    ("Intuizione", """\
+Le soluzioni di Ax = b con b ≠ 0 sono un sottospazio "spostato via dall'origine": una retta o un
+piano che non passa per 0. La sua direzione (il sottospazio che trasli) è la giacitura (direction)."""),
+    ("Definizioni (§2.7)", """\
+• Sottospazio affine (affine subspace) S = v + S0 con S0 ◁ V; S0 è la giacitura, dim S := dim S0.
+  Gli elementi si chiamano punti. Sol(A|b) = v_P + ker(A) è affine con giacitura ker(A).
   dim 1: retta;  dim 2: piano;  dim n - 1: iperpiano.  P, Q ∈ S ⇒ P - Q ∈ S0.
-• Line through P, Q: P + (Q - P)t.   Plane through non-collinear P, Q, R: P + (Q-P)t1 + (R-P)t2.
-• Positions (Def. 2.30): S1, S2 are paralleli if S1,0 ⊆ S2,0 or S2,0 ⊆ S1,0; incidenti if they
-  meet and neither contains the other; sghembi if they do not meet and S1,0 ∩ S2,0 = {0}."""),
-    ("Relative positions in R³ (parametric data: l_i = P_i + v_i R, π = P2 + w1 R + w2 R)", """\
-Line–line:   rg(v1|v2) = 1 & rg(v1|v2|P2-P1) = 1 → coincidenti;  1 & 2 → parallele;
-             rg(v1|v2) = 2 & rg(v1|v2|P2-P1) = 2 → incidenti;    2 & 3 → sghembe.
-Line–plane:  rg(v1|w1|w2) = 3 → incidenti (one point);  = 2 → parallel: l ⊂ π if
-             P2 - P1 ∈ Span(w1,w2), otherwise parallela e disgiunta.
-Plane–plane: rg(v1|v2|w1|w2) = 3 → incidenti (a line); = 2 → coincidenti or paralleli.
-With Cartesian equations stack them: (A|b) and compare rg(A), rg(A|b) (Rouché-Capelli).
-Fascio di piani through a line {α1x+β1y+γ1z=δ1, α2x+β2y+γ2z=δ2}:
+• Retta per P, Q: P + (Q - P)t.   Piano per P, Q, R non allineati: P + (Q-P)t1 + (R-P)t2.
+• Posizioni (Def. 2.30): S1, S2 sono paralleli se S1,0 ⊆ S2,0 oppure S2,0 ⊆ S1,0; incidenti se si
+  incontrano e nessuno contiene l'altro; sghembi se non si incontrano e S1,0 ∩ S2,0 = {0}."""),
+    ("Posizioni reciproche in R³ (dati parametrici: l_i = P_i + v_i R, π = P2 + w1 R + w2 R)", """\
+Retta–retta:  rg(v1|v2) = 1 e rg(v1|v2|P2-P1) = 1 → coincidenti;  1 e 2 → parallele;
+              rg(v1|v2) = 2 e rg(v1|v2|P2-P1) = 2 → incidenti;    2 e 3 → sghembe (skew).
+Retta–piano:  rg(v1|w1|w2) = 3 → incidenti (un punto);  = 2 → parallele: l ⊂ π se
+              P2 - P1 ∈ Span(w1,w2), altrimenti parallela e disgiunta.
+Piano–piano:  rg(v1|v2|w1|w2) = 3 → incidenti (in una retta); = 2 → coincidenti o paralleli.
+Con equazioni cartesiane mettile insieme: (A|b) e confronta rg(A), rg(A|b) (Rouché-Capelli).
+Fascio di piani (pencil of planes) per una retta {α1x+β1y+γ1z=δ1, α2x+β2y+γ2z=δ2}:
    λ(α1x+β1y+γ1z-δ1) + μ(α2x+β2y+γ2z-δ2) = 0."""),
 ]
 
@@ -578,7 +579,7 @@ def _line_text(P, v, name, cart: bool):
     return f"{name} = {fparam(P, [v])}"
 
 
-LL_OPTS = ["coincident (coincidenti)", "parallel (parallele, distinct)", "incident (incidenti)", "skew (sghembe)"]
+LL_OPTS = ["coincidenti (coincident)", "parallele e distinte (parallel)", "incidenti (incident)", "sghembe (skew)"]
 LL_KEYS = ["coincidenti", "parallele", "incidenti", "sghembe"]
 
 
@@ -610,26 +611,26 @@ def ex_line_line(rng, data=None):
         P1, v1, P2, v2 = _line_pair(rng, case)
     cart = rng.random() < 0.5 if rng else False
     ans = ChoiceAns(LL_OPTS, LL_KEYS.index(case))
-    prompt = ("Relative position (posizione reciproca) of the lines\n   " + _line_text(P1, v1, "l1", cart) +
+    prompt = ("Posizione reciproca (relative position) delle rette\n   " + _line_text(P1, v1, "l1", cart) +
               "\n   " + _line_text(P2, v2, "l2", False) + "\n" + ans.render())
     d = vsub(P2, P1)
     r12, r3 = span_rank([v1, v2]), span_rank([v1, v2, d])
     steps = []
     if cart:
-        steps.append(f"Parametric form of l1: {fparam(P1, [v1])}.")
-    steps += [f"Directions v1 = {fv(v1)}, v2 = {fv(v2)}; P2 - P1 = {fv(d)}.",
+        steps.append(f"Forma parametrica di l1: {fparam(P1, [v1])}.")
+    steps += [f"Direzioni v1 = {fv(v1)}, v2 = {fv(v2)}; P2 - P1 = {fv(d)}.",
               f"rg(v1|v2) = {r12}, rg(v1|v2|P2-P1) = {r3} ⇒ {case}."]
-    parts = [("position", ans)]
+    parts = [("posizione", ans)]
     if case == "incidenti":
         A = Matrix.from_cols([v1, vscale(-1, v2)])
         s = solve(A, d, ["t", "s"])
         X = vadd(P1, vscale(s.particular[0], v1))
-        steps.append(f"Intersection: P1 + t v1 = P2 + s v2 ⇒ t = {fs(s.particular[0])}, s = {fs(s.particular[1])}: point {fv(X)}.")
-        parts.append(("intersection point", VectorAns(X)))
+        steps.append(f"Intersezione: P1 + t v1 = P2 + s v2 ⇒ t = {fs(s.particular[0])}, s = {fs(s.particular[1])}: punto {fv(X)}.")
+        parts.append(("punto di intersezione", VectorAns(X)))
     return mk("affine", "line_line", prompt, parts, steps, P1=P1, v1=v1, P2=P2, v2=v2)
 
 
-LP_OPTS = ["l is contained in π (l ⊂ π)", "parallel, no common points", "incident in one point"]
+LP_OPTS = ["l è contenuta in π (l ⊂ π)", "parallele, senza punti in comune", "incidenti in un punto"]
 LP_KEYS = ["contenuta", "parallele", "incidenti"]
 
 
@@ -654,26 +655,26 @@ def ex_line_plane(rng, data=None):
     eqs, _ = cartesian_from_param(P2, [w1, w2], XYZ)
     (nrm, d0), = eqs
     ans = ChoiceAns(LP_OPTS, LP_KEYS.index(case))
-    prompt = (f"Line l = {fparam(P1, [v1])} and plane π: {flin(nrm, XYZ)} = {fs(d0)}.\n"
-              "What is their relative position?\n" + ans.render())
+    prompt = (f"Retta l = {fparam(P1, [v1])} e piano π: {flin(nrm, XYZ)} = {fs(d0)}.\n"
+              "Qual è la loro posizione reciproca?\n" + ans.render())
     # substitute the line into the plane: n·(P1 + t v1) = d0
     a = sum(x * y for x, y in zip(nrm, v1))
     c = sum(x * y for x, y in zip(nrm, P1))
-    steps = [f"Substitute the line into the equation of π: {fs(c)} + ({fs(a)})t = {fs(d0)}."]
-    parts = [("position", ans)]
+    steps = [f"Sostituisci la retta nell'equazione di π: {fs(c)} + ({fs(a)})t = {fs(d0)}."]
+    parts = [("posizione", ans)]
     if a != 0:
         t = (d0 - c) / a
         X = vadd(P1, vscale(t, v1))
-        steps.append(f"Unique solution t = {fs(t)} ⇒ incident in {fv(X)}.")
-        parts.append(("intersection point", VectorAns(X)))
+        steps.append(f"Soluzione unica t = {fs(t)} ⇒ incidenti in {fv(X)}.")
+        parts.append(("punto di intersezione", VectorAns(X)))
     elif c == d0:
-        steps.append("0 = 0 for every t: the whole line lies in π.")
+        steps.append("0 = 0 per ogni t: tutta la retta sta in π.")
     else:
-        steps.append(f"{fs(c)} = {fs(d0)} is impossible: no common points, l is parallel to π.")
+        steps.append(f"{fs(c)} = {fs(d0)} è impossibile: nessun punto in comune, l è parallela a π.")
     return mk("affine", "line_plane", prompt, parts, steps, P1=P1, v1=v1, nrm=nrm, d0=d0)
 
 
-PP_OPTS = ["coincident", "parallel (distinct)", "incident along a line"]
+PP_OPTS = ["coincidenti", "paralleli (distinti)", "incidenti lungo una retta"]
 
 
 def ex_plane_plane(rng, data=None):
@@ -696,11 +697,11 @@ def ex_plane_plane(rng, data=None):
     key = "coincidenti" if (rA, rAb) == (1, 1) else "paralleli" if rA == 1 else "incidenti"
     ans = ChoiceAns(PP_OPTS, ["coincidenti", "paralleli", "incidenti"].index(key))
     prompt = (f"π1: {flin(n1, XYZ)} = {d1},   π2: {flin(n2, XYZ)} = {fs(d2)}.\n"
-              "Relative position?\n" + ans.render())
-    steps = [f"Stack the equations: rg(A) = {rA}, rg(A|b) = {rAb}.",
-             {"coincidenti": "rg(A) = rg(A|b) = 1: same plane.",
-              "paralleli": "rg(A) = 1 < rg(A|b) = 2: same giacitura, no common points.",
-              "incidenti": "rg(A) = rg(A|b) = 2: they meet in a line."}[key]]
+              "Posizione reciproca?\n" + ans.render())
+    steps = [f"Metti insieme le equazioni: rg(A) = {rA}, rg(A|b) = {rAb}.",
+             {"coincidenti": "rg(A) = rg(A|b) = 1: è lo stesso piano.",
+              "paralleli": "rg(A) = 1 < rg(A|b) = 2: stessa giacitura, nessun punto in comune.",
+              "incidenti": "rg(A) = rg(A|b) = 2: si incontrano in una retta."}[key]]
     return mk("affine", "plane_plane", prompt, ans, steps, n1=n1, d1=d1, n2=n2, d2=d2)
 
 
@@ -720,10 +721,10 @@ def ex_pencil(rng, data=None):
     from ..core.matrix import clear_denominators
     full = clear_denominators(coef + [rhs])
     prompt = (f"l: {flin(a1, XYZ)} = {fs(d1)},  {flin(a2, XYZ)} = {fs(d2)}.\n"
-              f"Find the plane containing l and the point P = {fv(P)}.")
-    steps = ["Every plane through l is λ(eq1) + μ(eq2) = 0 (fascio di piani, Def. 2.32):",
+              f"Trova il piano che contiene l e il punto P = {fv(P)}.")
+    steps = ["Ogni piano per l è λ(eq1) + μ(eq2) = 0 (fascio di piani, Def. 2.32):",
              f"   λ({flin(a1, XYZ)} - ({fs(d1)})) + μ({flin(a2, XYZ)} - ({fs(d2)})) = 0",
-             f"Impose P: λ·({fs(sum(x * y for x, y in zip(a1, P)) - d1)}) + μ·({fs(-mu)}) = 0  ⇒ e.g. λ = {fs(lam)}, μ = {fs(mu)}",
+             f"Imponi il passaggio per P: λ·({fs(sum(x * y for x, y in zip(a1, P)) - d1)}) + μ·({fs(-mu)}) = 0  ⇒ es. λ = {fs(lam)}, μ = {fs(mu)}",
              f"π: {flin(full[:-1], XYZ)} = {fs(full[-1])}"]
     return mk("affine", "pencil", prompt,
               EquationsAns(P, [v, vsub(P, Q)], XYZ, [(full[:-1], full[-1])]), steps, a1=a1, d1=d1, a2=a2, d2=d2, P=P)
@@ -734,10 +735,10 @@ AFFINE = Topic(
     "Sottospazi affini e posizioni reciproche", "2 Spazi vettoriali",
     ["cart_param", "lines_planes"], AFFINE_LESSON,
     [lambda: ex_line_line(None, ([0, 1, 2], [1, 1, 1], [0, -1, -2], [1, 2, 3]))],
-    [Gen("line_line", "line–line", ex_line_line, exam=True, weight=2),
-     Gen("line_plane", "line–plane", ex_line_plane, exam=True),
-     Gen("plane_plane", "plane–plane", ex_plane_plane),
-     Gen("pencil", "plane through a line and a point (fascio)", ex_pencil, exam=True)],
+    [Gen("line_line", "retta–retta", ex_line_line, exam=True, weight=2),
+     Gen("line_plane", "retta–piano", ex_line_plane, exam=True),
+     Gen("plane_plane", "piano–piano", ex_plane_plane),
+     Gen("pencil", "piano per una retta e un punto (fascio)", ex_pencil, exam=True)],
 )
 
 TOPICS = [VECTOR_SPACES, SPAN_INDEP, BASES, CART_PARAM, SUM_INTERSECTION, AFFINE]

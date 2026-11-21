@@ -16,7 +16,7 @@ def key(iid):
 
 
 def mcq_key(iid):
-    a = key(iid)["answer"]
+    a = key(iid)["risposta"]
     return chr(97 + a.correct) if hasattr(a, "correct") else None
 
 

@@ -215,7 +215,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "b) Determinare Im(L) e ker(L)."
-data = { A = [[1, 1, 0, 0], [0, 0, 1, 1]], keep = ["basis of ker", "basis of Im"] }
+data = { A = [[1, 1, 0, 0], [0, 0, 1, 1]], keep = ["base di ker", "base di Im"] }
 
 
 [[item]]
@@ -227,7 +227,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "c) Determinare L(H). (H = Span(E11, E12 + E21, E22); the matrix below has columns L(E11), L(E12 + E21), L(E22).)"
-data = { A = [[1, 1, 0], [0, 1, 1]], keep = ["basis of Im"] }
+data = { A = [[1, 1, 0], [0, 1, 1]], keep = ["base di Im"] }
 
 
 [[item]]
@@ -264,7 +264,7 @@ topic = "eigen"
 page = 3
 task = "eigen"
 text = "b) Determinare autovalori e autovettori di A."
-data = { A = [[0, 1, 2], [0, 1, 2], [0, 0, 4]], keep = ["spectrum", "basis of V"] }
+data = { A = [[0, 1, 2], [0, 1, 2], [0, 0, 4]], keep = ["spettro", "base di V"] }
 
 
 [[item]]

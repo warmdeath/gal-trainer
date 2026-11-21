@@ -213,7 +213,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "b) Determinare, al variare di k, una base per il nucleo e una per l'immagine. (For k ≠ 0: ker = {0}, Im = R³. Give them for k = 0.)"
-data = { A = [[1, 0, 3], [0, 0, 0], [3, 0, -1]], keep = ["basis of ker", "basis of Im"] }
+data = { A = [[1, 0, 3], [0, 0, 0], [3, 0, -1]], keep = ["base di ker", "base di Im"] }
 
 
 [[item]]

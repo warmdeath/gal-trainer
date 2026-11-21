@@ -213,7 +213,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "a) Determinare, al variare di k, una base di Ker(L_k) e Im(L_k): for k ≠ 0 L_k is an isomorphism (ker = {0}, Im = R²); give them for k = 0. (Coordinates w.r.t. {1, x}.)"
-data = { A = [[1, 2], [0, 0]], keep = ["basis of ker", "basis of Im"] }
+data = { A = [[1, 2], [0, 0]], keep = ["base di ker", "base di Im"] }
 
 
 [[item]]
@@ -253,7 +253,7 @@ topic = "diagonalization"
 page = 3
 task = "eigen"
 text = "b) Dimostrare che T è diagonalizzabile."
-data = { A = [[0, 0, 1], [0, -1, 0], [1, 0, 0]], keep = ["diagonalisable"] }
+data = { A = [[0, 0, 1], [0, -1, 0], [1, 0, 0]], keep = ["diagonalizzabile"] }
 
 
 [[item]]
@@ -265,7 +265,7 @@ topic = "eigen"
 page = 3
 task = "eigen"
 text = "c) Determinare le basi degli autospazi di T. (B-coordinates.)"
-data = { A = [[0, 0, 1], [0, -1, 0], [1, 0, 0]], keep = ["basis of V"] }
+data = { A = [[0, 0, 1], [0, -1, 0], [1, 0, 0]], keep = ["base di V"] }
 
 
 [[item]]

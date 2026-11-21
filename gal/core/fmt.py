@@ -22,7 +22,7 @@ def fv(v: Sequence) -> str:
 
 
 def fvs(vs: Sequence[Sequence]) -> str:
-    return "; ".join(fv(v) for v in vs) if vs else "{} (empty basis)"
+    return "; ".join(fv(v) for v in vs) if vs else "{} (base vuota)"
 
 
 def fm_inline(M: Matrix) -> str:
