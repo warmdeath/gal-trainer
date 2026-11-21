@@ -111,31 +111,169 @@
       li.className = k < n ? "done" : k === n ? "on" : "";
     });
   }
+  // Pyodide asks for its binary files with fetch(): answer from memory when we hold them
+  function serveFromMemory(files) {
+    const realFetch = window.fetch.bind(window);
+    const types = { wasm: "application/wasm", json: "application/json", zip: "application/zip" };
+    window.fetch = (input, init) => {
+      const u = String(input && input.url ? input.url : input).split("?")[0];
+      for (const [name, bytes] of Object.entries(files)) {
+        if (u.endsWith("/" + name)) {
+          return Promise.resolve(new Response(bytes, { status: 200, headers: { "Content-Type": types[name.split(".").pop()] || "application/octet-stream" } }));
+        }
+      }
+      return realFetch(input, init);
+    };
+  }
+  const b64bytes = (s) => { const raw = atob(s || ""); const out = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out; };
+
+  // ---- the claude.ai page: Pyodide's binary part comes from the student's own device
+  const idb = {
+    open() {
+      return new Promise((ok, no) => {
+        const r = indexedDB.open("gal-runtime", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("files");
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => no(r.error);
+      });
+    },
+    async get(key) {
+      try {
+        const db = await idb.open();
+        return await new Promise((ok) => { const q = db.transaction("files").objectStore("files").get(key); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); });
+      } catch { return null; }
+    },
+    async put(key, val) {
+      try {
+        const db = await idb.open();
+        await new Promise((ok, no) => { const tx = db.transaction("files", "readwrite"); tx.objectStore("files").put(val, key); tx.oncomplete = ok; tx.onerror = () => no(tx.error); });
+        return true;
+      } catch { return false; }
+    },
+  };
+  const hex = (u8) => Array.from(u8, (x) => x.toString(16).padStart(2, "0")).join("");
+  const sha256 = async (u8) => hex(new Uint8Array(await crypto.subtle.digest("SHA-256", u8)));
+  const mb = (n) => (n / 1048576).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + " MB";
+  function untar(tar) {                 // {path: bytes} of the regular files of a tar archive
+    const dec = new TextDecoder();
+    const str = (a, b) => dec.decode(tar.subarray(a, b)).split("\0")[0];
+    const out = {};
+    for (let off = 0; off + 512 <= tar.length;) {
+      const name = str(off, off + 100);
+      if (!name) break;
+      const size = parseInt(str(off + 124, off + 136).trim() || "0", 8) || 0;
+      const prefix = str(off + 257, off + 262) === "ustar" ? str(off + 345, off + 500) : "";
+      const kind = tar[off + 156];
+      const start = off + 512;
+      if (kind === 0x30 || kind === 0) out[(prefix ? prefix + "/" : "") + name] = tar.slice(start, start + size);
+      off = start + Math.ceil(size / 512) * 512;
+    }
+    return out;
+  }
+  async function gunzip(u8) {
+    const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  // whatever the student hands us: the .tgz as downloaded, the .tar some browsers leave after
+  // removing the gzip layer, or the files themselves (the "package" folder unpacked by the system)
+  async function piecesOf(file) {
+    const u8 = new Uint8Array(await file.arrayBuffer());
+    let tar = null;
+    if (u8[0] === 0x1f && u8[1] === 0x8b) { try { tar = await gunzip(u8); } catch { tar = null; } }
+    else if (u8.length > 262 && new TextDecoder().decode(u8.subarray(257, 262)) === "ustar") tar = u8;
+    return tar ? Object.values(untar(tar)) : [u8];
+  }
+  async function deviceRuntime(RT) {
+    const key = "pyodide-" + RT.version, want = RT.files || {};
+    const names = Object.keys(want);
+    const kept = await idb.get(key);
+    if (kept && kept.integrity === RT.integrity && names.every((n) => kept[n])) {
+      return Object.fromEntries(names.map((n) => [n, new Uint8Array(kept[n])]));
+    }
+    const total = names.reduce((t, n) => t + want[n].size, 0);
+    return await new Promise((resolve) => {
+      const found = {};
+      const status = h("p", { class: "fb", hidden: true, role: "status" });
+      const list = h("ul", { class: "files" });
+      const file = h("input", { type: "file", multiple: true, hidden: true, "aria-label": "file del motore Python" });
+      const paint = () => {
+        list.replaceChildren(...names.map((n) => h("li", { class: found[n] ? "ok" : "" },
+          h("span", { class: "mono", text: n }), h("span", { class: "small muted", text: found[n] ? " ✓ verificato" : " " + mb(want[n].size) }))));
+      };
+      const take = async (files) => {
+        files = Array.from(files || []);
+        if (!files.length) return;
+        status.hidden = false; status.className = "fb"; status.textContent = "Controllo…";
+        let rejected = 0;
+        try {
+          for (const f of files) {
+            for (const piece of await piecesOf(f)) {
+              const name = names.find((n) => !found[n] && want[n].size === piece.length);
+              if (!name) continue;
+              if (await sha256(piece) === want[name].sha256) found[name] = piece; else rejected++;
+            }
+          }
+        } catch (e) { rejected++; console.error(e); }
+        paint();
+        const missing = names.filter((n) => !found[n]);
+        if (missing.length) {
+          status.className = "fb bad";
+          const got = Object.keys(found).length;
+          status.textContent = !got && rejected ? `Non coincide con il pacchetto ufficiale (impronta SHA-256 diversa): serve pyodide-${RT.version}.tgz scaricato dal link qui sopra, o i file estratti da lì.`
+            : !got ? `Non ho trovato il motore in quello che hai scelto: serve pyodide-${RT.version}.tgz (o i file estratti da lì).`
+            : (rejected ? "Ho scartato i file che non coincidono con quelli ufficiali. " : "") + "Manca ancora: " + missing.join(", ") + ".";
+          return;
+        }
+        const keptOk = await idb.put(key, { integrity: RT.integrity, ...Object.fromEntries(names.map((n) => [n, found[n].buffer])) });
+        status.className = "fb ok";
+        status.textContent = keptOk ? "Fatto: resta in questo browser, dalla prossima volta parte da solo." :
+          "Fatto. Questo browser però non lo conserva (navigazione privata?): la prossima volta ti chiederò di nuovo il file.";
+        resolve(found);
+      };
+      file.addEventListener("change", () => take(file.files));
+      paint();
+      const card = h("section", { class: "card", id: "runtime" },
+        h("p", { class: "eyebrow", text: "Solo la prima volta, su questo dispositivo" }),
+        h("h2", { text: "Manca il motore Python" }),
+        h("p", { text: "Gli esercizi si correggono con Python che gira qui nel browser (Pyodide, WebAssembly). Questa pagina non può scaricarne da sola la parte binaria: scaricala tu dal registro ufficiale e dammela qui. Niente account, niente installazione, e il file non lascia il tuo dispositivo." }),
+        h("ol", { class: "stack" },
+          h("li", null, h("a", { class: "btn ghost", href: RT.tarball, target: "_blank", rel: "noopener", text: `1 · Scarica pyodide-${RT.version}.tgz` }),
+            h("span", { class: "small muted", text: " dal registro npm (5,6 MB)" })),
+          h("li", null, h("button", { class: "btn", type: "button", text: "2 · Seleziona il file scaricato", onclick: () => file.click() }), file)),
+        h("p", { class: "small muted", text: `Se il sistema l'ha già estratto in una cartella «package», seleziona da lì questi tre file (anche insieme, ${mb(total)} in tutto). Puoi anche trascinarli qui sopra.` }),
+        list,
+        h("p", { class: "small muted", text: "Ogni file è confrontato con l'impronta (SHA-256) di quello ufficiale: se non coincide lo rifiuto. Poi resta salvato in questo browser (IndexedDB)." }),
+        status);
+      card.addEventListener("dragover", (e) => e.preventDefault());
+      card.addEventListener("drop", (e) => { e.preventDefault(); take(e.dataTransfer && e.dataTransfer.files); });
+      $("#boot").append(card);
+    });
+  }
+
   async function boot() {
     try {
       bootStep(1);
-      await loadScript(PYO + "stdlib.js");
-      const raw = atob(window.__GAL_STDLIB_B64 || "");
-      const stdlib = new Uint8Array(raw.length);
-      for (let i = 0; i < raw.length; i++) stdlib[i] = raw.charCodeAt(i);
-      window.__GAL_STDLIB_B64 = null;
-      // Pyodide asks for python_stdlib.zip: answer from memory (artifact hosting serves no .zip)
-      const realFetch = window.fetch.bind(window);
-      window.fetch = (input, init) => {
-        const u = String(input && input.url ? input.url : input);
-        if (u.endsWith("/python_stdlib.zip")) return Promise.resolve(new Response(stdlib, { status: 200 }));
-        return realFetch(input, init);
-      };
-      bootStep(2);
-      await loadScript(PYO + "pyodide.js");
-      const base = new URL(PYO, document.baseURI).href;
-      const py = await window.loadPyodide({ indexURL: base, stdLibURL: base + "python_stdlib.zip" });
-      bootStep(3);
       await loadScript("gal-bundle.js");
+      const RT = window.GAL_RUNTIME || { mode: "bundled" };
+      let base;
+      bootStep(2);
+      if (RT.mode === "device") {
+        serveFromMemory(await deviceRuntime(RT));
+        const rc = $("#runtime");
+        if (rc) setTimeout(() => rc.remove(), 1500);
+        base = RT.cdn;
+      } else {
+        await loadScript(PYO + "stdlib.js");
+        serveFromMemory({ "python_stdlib.zip": b64bytes(window.__GAL_STDLIB_B64) });
+        window.__GAL_STDLIB_B64 = null;
+        base = new URL(PYO, document.baseURI).href;
+      }
+      await loadScript(base + "pyodide.js");
+      const py = await window.loadPyodide({ indexURL: base, stdLibURL: base + "python_stdlib.zip", lockFileURL: base + "pyodide-lock.json" });
+      bootStep(3);
       const root = "/home/pyodide/app/";
       for (const [path, text] of Object.entries(window.GAL_FILES || {})) {
-        const dir = root + path.split("/").slice(0, -1).join("/");
-        py.FS.mkdirTree(dir);
+        py.FS.mkdirTree(root + path.split("/").slice(0, -1).join("/"));
         py.FS.writeFile(root + path, text);
       }
       window.GAL_FILES = null;
@@ -146,6 +284,7 @@
       ov = JSON.parse(mod.init(store.get(LS_PROFILE) || ""));
       if (ov.warning) toast(ov.warning, true);
       bootStep(5);
+      $("#tabs").hidden = false;
       window.addEventListener("hashchange", route);
       route();
       connectSinks();
@@ -158,7 +297,9 @@
   }
 
   // ------------------------------------------------------------ storage: this browser, cloud, terminal
-  const sinks = { db: null, server: false, local: true, unsub: null };
+  const sinks = { db: null, server: false, local: true, unsub: null, warned: false };
+  // db errors after which this page load stops using the cloud; any other code is transient
+  const DB_FATAL = new Set(["invalid_argument", "transform_error", "revoked", "not_granted", "capability_disabled", "capability_removed"]);
   const device = store.get(LS_DEVICE) || (() => { const d = Math.random().toString(36).slice(2, 10); store.set(LS_DEVICE, d); return d; })();
   let saveTimer = null, saving = false, again = false, pendingSince = 0;
   function scheduleSave() {            // after a pause, but never later than 3 s from the first change
@@ -184,9 +325,20 @@
       const full = api("profile_json").json;
       sinks.local = store.set(LS_PROFILE, full);
       if (sinks.db) {
-        const body = full.length > 190000 ? api("profile_json", { history: 700 }).json : full;
-        try { await sinks.db.set({ json: body, saved: new Date().toISOString(), device, app: "gal-trainer" }); }
-        catch (e) { if (e && (e.code === "invalid_argument" || e.code === "revoked" || e.code === "not_granted")) { sinks.db = null; } }
+        // a cloud document holds at most 256 KiB once serialized: shorten the history if needed
+        let doc = null;
+        for (const keep of [null, 700, 300, 100]) {
+          const json = keep == null ? full : api("profile_json", { history: keep }).json;
+          doc = { json, saved: new Date().toISOString(), device, app: "gal-trainer" };
+          if (new TextEncoder().encode(JSON.stringify(doc)).length < 250000) break;
+        }
+        try { await sinks.db.set(doc); }
+        catch (e) {
+          const code = e && e.code;
+          if (code === "quota_exceeded") {
+            if (!sinks.warned) { sinks.warned = true; toast("Lo spazio nel cloud di questa pagina è pieno: i progressi restano in questo browser. Esporta il profilo per sicurezza.", true); }
+          } else if (DB_FATAL.has(code)) { sinks.db = null; }
+        }
       }
       if (sinks.server) {
         try {
@@ -234,11 +386,18 @@
         if (db && id) {
           const ref = db.doc(`data/users/${id}/profile`);
           sinks.db = ref;
-          sinks.unsub = ref.onSnapshot((snap) => {
-            if (!snap.exists || snap.metadata.hasPendingWrites) return;
-            const d = snap.data() || {};
-            if (d.device !== device) mergeIn(d.json, "un altro dispositivo");
-          }, () => { sinks.db = null; storeLabel(); });
+          let retried = false;
+          const listen = () => {
+            sinks.unsub = ref.onSnapshot((snap) => {
+              if (!snap.exists || snap.metadata.hasPendingWrites) return;
+              const d = snap.data() || {};
+              if (d.device !== device) mergeIn(d.json, "un altro dispositivo");
+            }, (e) => {
+              if (e && e.code === "unavailable" && !retried) { retried = true; setTimeout(listen, 2000 + Math.random() * 3000); return; }
+              sinks.db = null; storeLabel();
+            });
+          };
+          listen();
           scheduleSave();
         }
       } catch { sinks.db = null; }

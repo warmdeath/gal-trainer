@@ -1,6 +1,6 @@
 ---
 name: course-trainer
-description: "Build a complete terminal study trainer (Python, rich + prompt_toolkit) for a university course from its own materials — lecture notes (typed or handwritten), exercise sheets, past exams with or without solutions, and the exam-rules sheet — with lessons, unlimited auto-checked exercises, mistake diagnosis, the official exercises and every past paper transcribed and auto-graded, timed exam simulations, spaced repetition and a study plan up to the exam date. Use this skill whenever someone wants to turn course material into a practice/revision tool, exam simulator or study app, wants to 'catch up' on a course before an exam with exercises that get checked, or asks to do for another course what was done for a previous trainer (e.g. 'make the same thing for Analisi 1 / Fisica / Probabilità'), even if they don't say 'trainer'. Includes a dedicated playbook for Analisi Matematica 1 (symbolic answers: limits, derivatives, integrals, series, ODEs)."
+description: "Build a complete terminal study trainer (Python, rich + prompt_toolkit) for a university course from its own materials — lecture notes (typed or handwritten), exercise sheets, past exams with or without solutions, and the exam-rules sheet — with lessons, unlimited auto-checked exercises, mistake diagnosis, the official exercises and every past paper transcribed and auto-graded, timed exam simulations, spaced repetition and a study plan up to the exam date, plus an optional browser version (the same Python run by Pyodide, phone-friendly) with profile sync. Use this skill whenever someone wants to turn course material into a practice/revision tool, exam simulator or study app, wants to 'catch up' on a course before an exam with exercises that get checked, or asks to do for another course what was done for a previous trainer (e.g. 'make the same thing for Analisi 1 / Fisica / Probabilità'), even if they don't say 'trainer'. Includes a dedicated playbook for Analisi Matematica 1 (symbolic answers: limits, derivatives, integrals, series, ODEs)."
 ---
 
 # Course trainer
@@ -50,8 +50,12 @@ file named in each phase when you get there — not before.
 
 ### Phase 0 — Kick-off (ask, then set up)
 1. Ask: exam date and session; which materials exist (notes, sheets, solutions, past
-   exams, rules sheet); language of the UI (default: English UI, course-language terms);
-   whether old papers by other lecturers should be included; Windows/WSL needs.
+   exams, rules sheet); language of the UI (recommended default: the course's language
+   throughout, with the English term in parentheses where it helps, e.g. "rango (rank)";
+   the GAL student switched to this after starting with an English UI, and translating
+   late meant a pass over every message, lesson, bank string and test); whether old papers
+   by other lecturers should be included; Windows/WSL needs; whether they also want to
+   practise on a phone or tablet (Phase 7).
 2. Create the repo skeleton (see `references/architecture.md` → *Layout*), `pyproject.toml`
    (rich, prompt_toolkit; dev: pytest, sympy; optional: pypdf), and three docs:
    `SPEC.md` (the user's request verbatim), `CLAUDE.md` (goal, architecture, conventions,
@@ -103,6 +107,14 @@ topic in course order (after shaky prerequisites) → unsolved official material
 exam. All I/O through `App.ask` / `App.out` so tests can script the whole UI.
 README with Windows/WSL setup and every command; REVIEW.md with decisions, limits, next
 ideas.
+
+### Phase 7 — Browser version and sync (if the student wants a phone or tablet)
+The same package runs in the browser with Pyodide behind one JSON API module; the page
+only draws widgets. Progress moves by **merge, never overwrite** (export/import file, a
+local server for the same computer, the claude.ai cloud store between devices). Hosting it
+as a claude.ai page has hard constraints (no outside fetches, no publishing Pyodide's
+binaries: the device supplies the runtime once, checked by hash). Read
+`references/browser-and-sync.md` before starting: it lists every trap met in GAL.
 
 ## Course playbooks
 

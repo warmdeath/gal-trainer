@@ -1,282 +1,357 @@
 # gal-trainer
 
-A terminal trainer for **Geometria e Algebra Lineare** (Politecnico di Milano, course 082747),
-built on the official course notes `Note_GAL26.pdf` (Davide Frapporti, 2026-27). It's meant for
-a student who missed lectures and needs to catch up before the January exam.
+Un allenatore (trainer) per **Geometria e Algebra Lineare** (Politecnico di Milano, corso 082747),
+da terminale e da browser, costruito sulle note ufficiali del corso `Note_GAL26.pdf` (Davide
+Frapporti, 2026-27). È pensato per chi ha perso delle lezioni e deve recuperare prima dell'esame
+di gennaio. Tutto è in italiano, con il termine inglese tra parentesi dove aiuta: *rango (rank)*,
+*autospazio (eigenspace)*.
 
-- **26 topics in the order of the notes**, from §0.1 vettori geometrici to §5.6 isometrie, plus
-  an extra *conics* topic and a bonus chapter on AI. Every topic has a short lesson: the
-  intuition first, then the definitions with the Italian terms (*rango*, *nucleo*,
-  *autospazio*, ...). Worked examples are taken from the notes.
-- **Unlimited random exercises with nice numbers** (87 generators). You type the answer and
-  get feedback right away. On a mistake the trainer names the likely error ("you computed BA
-  instead of AB", "you used Fourier coefficients with a non-orthogonal basis", "that's
-  det(A − tI), the notes use det(tI − A)", ...) and shows the full step-by-step solution in
-  the notation of the notes.
-- **Exact arithmetic**: fractions, plus exact square roots such as `12*sqrt(11)/11`. No floats.
-- **The course's official practice material, built in**: all 8 *Fogli di esercizi* and 4
-  *Quiz* (385 items, 341 auto-checked, the rest self-assessed against a model answer). The
-  handwritten *Esercitazioni* are linked page by page to the exercises they solve.
-- **37 real past exam papers (2021–2026), sat under exam conditions**: all of this year's
-  lecturer's papers (with the official solutions) and the previous lecturer's, transcribed
-  question by question (690 items, 589 auto-checked). A timed `paper` runs exactly like the
-  written exam (1 h 45, 10 questions + exercises, graded /32), and a **study plan** schedules
-  them from now to your exam date.
-- **Ready for new material**: drop newly downloaded PDFs next to the notes and run
-  `gal ingest`. They are recognised, split into exercises and usable right away.
-- **Verified against sympy**: every generator, solver and official answer key is checked in
-  the test suite (about 2900 tests).
-- **Progress profile**: mastery per topic, spaced repetition of weak topics, and a `next`
-  command that picks what to do. Timed **mock exams** mix the topics and are graded out of 30.
-- **Bonus — why this matters for AI**: a tiny neural network built from scratch with the
-  matrix operations of the course, explained step by step and trained live on XOR.
+- **26 argomenti nell'ordine delle note**, da §0.1 vettori geometrici a §5.6 isometrie, più un
+  argomento extra sulle *coniche* e un capitolo bonus sull'IA. Ogni argomento ha una breve
+  lezione: prima l'intuizione, poi le definizioni con i termini del corso (*rango*, *nucleo*,
+  *autospazio*, ...). Gli esempi svolti vengono dalle note.
+- **Esercizi casuali illimitati, con numeri "puliti"** (87 generatori). Scrivi la risposta e hai
+  subito il riscontro. Se sbagli, il trainer nomina l'errore probabile ("hai calcolato BA invece
+  di AB", "hai usato i coefficienti di Fourier con una base non ortogonale", "questo è
+  det(A − tI), le note usano det(tI − A)", ...) e mostra la soluzione completa passo passo,
+  nella notazione delle note.
+- **Aritmetica esatta**: frazioni e radici esatte come `12*sqrt(11)/11`. Niente approssimazioni.
+- **Il materiale ufficiale del corso, già dentro**: tutti gli 8 *Fogli di esercizi* e i 4 *Quiz*
+  (385 esercizi, 341 corretti in automatico, gli altri autovalutati con una risposta modello).
+  Le *Esercitazioni* scritte a mano sono collegate pagina per pagina agli esercizi che risolvono.
+- **37 temi d'esame veri (2021–2026), da svolgere in condizioni d'esame**: tutti quelli del
+  docente di quest'anno (con le soluzioni ufficiali) e quelli del docente precedente, trascritti
+  domanda per domanda (690 voci, 589 corrette in automatico). Un `tema` a tempo si svolge come
+  lo scritto vero (1 h 45, 10 domande + esercizi, voto /32), e un **piano di studio** li
+  distribuisce da oggi alla data del tuo esame.
+- **Pronto per il materiale nuovo**: metti i PDF appena scaricati accanto alle note e lancia
+  `gal ingest`. Vengono riconosciuti, divisi in esercizi e sono subito utilizzabili.
+- **Verificato con sympy**: ogni generatore, risolutore e chiave di risposta ufficiale è
+  controllato nei test (circa 2900).
+- **Profilo dei progressi**: padronanza (mastery) per argomento, ripasso a intervalli (spaced
+  repetition) degli argomenti deboli e un comando `prossimo` che sceglie cosa fare. Le
+  **simulazioni d'esame** a tempo mescolano gli argomenti e danno un voto in trentesimi.
+- **Anche nel browser e sul telefono**: la stessa app gira in una pagina web (Python dentro il
+  browser), con i progressi in comune con il terminale. Vedi [Versione browser](#versione-browser).
+- **Bonus — perché serve all'IA**: una piccola rete neurale costruita da zero con le operazioni
+  sulle matrici del corso, spiegata passo passo e addestrata dal vivo su XOR.
 
-## Quick start (Linux / macOS)
+## Avvio rapido (Linux / macOS)
 
 ```bash
-git clone <this repo> gal-trainer && cd gal-trainer
+git clone <questo repo> gal-trainer && cd gal-trainer
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e .            # installs rich and prompt_toolkit, creates the `gal` command
-gal                         # or: python -m gal
+pip install -e .            # installa rich e prompt_toolkit e crea il comando `gal`
+gal                         # oppure: python -m gal
 ```
 
-Python 3.10 or newer is required.
+Serve Python 3.10 o più recente.
 
-## Windows setup
+## Installazione su Windows
 
-### Option A — WSL (recommended)
+### Opzione A — WSL (consigliata)
 
-WSL gives you a real Linux terminal: Unicode matrices render well and the prompt has history
-and arrow keys.
+WSL ti dà un vero terminale Linux: le matrici in Unicode si vedono bene e il prompt ha la
+cronologia e le frecce.
 
-1. Open **PowerShell as Administrator** and run:
+1. Apri **PowerShell come amministratore** ed esegui:
    ```powershell
    wsl --install
    ```
-   Reboot when asked. Ubuntu is installed by default. Open "Ubuntu" from the Start menu and
-   choose a Linux username and password.
-2. In the Ubuntu terminal:
+   Riavvia quando te lo chiede. Ubuntu viene installato di default. Apri "Ubuntu" dal menu
+   Start e scegli nome utente e password Linux.
+2. Nel terminale Ubuntu:
    ```bash
    sudo apt update && sudo apt install -y python3 python3-venv python3-pip git
-   git clone <this repo> ~/gal-trainer && cd ~/gal-trainer
+   git clone <questo repo> ~/gal-trainer && cd ~/gal-trainer
    python3 -m venv .venv && source .venv/bin/activate
    pip install -e .
    gal
    ```
-3. Use **Windows Terminal** (preinstalled on Windows 11, free in the Microsoft Store on
-   Windows 10). Its default font (Cascadia Mono) shows the brackets ⎡ ⎤ and symbols such as
-   ⟨ ⟩ √ ∈ correctly.
-4. Next time, open Ubuntu and run:
+3. Usa **Windows Terminal** (preinstallato su Windows 11, gratis nel Microsoft Store su
+   Windows 10). Il suo font predefinito (Cascadia Mono) mostra bene le parentesi ⎡ ⎤ e simboli
+   come ⟨ ⟩ √ ∈.
+4. Le volte successive apri Ubuntu ed esegui:
    ```bash
    cd ~/gal-trainer && source .venv/bin/activate && gal
    ```
 
-Tip: you can reach the WSL files from Windows Explorer at `\\wsl$\Ubuntu\home\<you>`.
+Suggerimento: da Esplora file di Windows trovi i file di WSL in `\\wsl$\Ubuntu\home\<tuo-utente>`.
 
-### Option B — native Windows
+### Opzione B — Windows nativo
 
-1. Install Python 3.10+ from python.org and tick **"Add python.exe to PATH"**.
+1. Installa Python 3.10+ da python.org e spunta **"Add python.exe to PATH"**.
 2. In **Windows Terminal** (PowerShell):
    ```powershell
-   cd $HOME; git clone <this repo> gal-trainer; cd gal-trainer
+   cd $HOME; git clone <questo repo> gal-trainer; cd gal-trainer
    py -m venv .venv
-   .venv\Scripts\Activate.ps1      # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   .venv\Scripts\Activate.ps1      # se è bloccato: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
    pip install -e .
    gal
    ```
-   If some symbols show up as boxes, choose the "Cascadia Mono" font in the terminal settings.
-   The old `cmd.exe` console works but looks worse.
+   Se alcuni simboli appaiono come quadratini, scegli il font "Cascadia Mono" nelle impostazioni
+   del terminale. La vecchia console `cmd.exe` funziona, ma si vede peggio.
 
-## How to use it
+## Come si usa
+
+Ogni comando ha un nome italiano; il nome inglese tra parentesi funziona ugualmente.
 
 ```
-gal> next                 # the trainer decides: today's planned paper, a lesson, practice, a review
-gal> topics               # all topics, your mastery, when each review is due
-gal> learn rank           # lesson + worked examples from the notes, then practice
-gal> practice det         # unlimited exercises ('q' to stop); also: p det, or just: det
-gal> review               # the topics whose spaced-repetition review is due today
-gal> exam                 # 6 exercises, 60 minutes, graded /30; 'exam 3 25' = 3 exercises, 25 min
-gal> stats                # progress, weakest topics, official exercises solved, exam history
-gal> sheets               # the official Fogli / Quiz / Esercitazioni and your progress
-gal> sheet 3              # work through Foglio di esercizi 3 in order (skips what you got right)
-gal> quiz                 # 10 random quiz questions (theory drill); 'quiz 2' = Quiz 2 in order
-gal> official eigen       # the official exercises of one topic; 'item F02-E4a' = one exercise
-gal> plan                 # your study plan: which past paper on which day, until the exam
-gal> paper                # sit the paper that is due, in exam conditions (timer, /32)
-gal> papers               # all 37 past papers; 'paper P2602AV1' sits a specific one
-gal> examinfo             # the rules of the written and oral exam
-gal> proofs 7             # the proofs / open questions of Foglio 7, with your grades
-gal> grade F07-E13 F07-E14 y F05-E2a p   # grade proofs you did on paper (y / p / n, 0.7, 3/4)
-gal> past add             # record a real past exam you did on paper and graded
-gal> past                 # your past exams and your "exam readiness" /30
-gal> examdate 2027-01-18  # set your exam date
-gal> ai                   # bonus chapter: a tiny neural network
+gal> prossimo              # (next) decide il trainer: il tema previsto oggi, una lezione, esercizi, un ripasso
+gal> argomenti             # (topics) tutti gli argomenti, la tua padronanza, quando tocca il ripasso
+gal> impara rank           # (learn) lezione + esempi svolti dalle note, poi esercizi
+gal> esercizi det          # (practice) esercizi illimitati ('q' per smettere); anche: p det, o solo: det
+gal> ripasso               # (review) gli argomenti il cui ripasso scade oggi
+gal> esame                 # (exam) 6 esercizi, 60 minuti, voto /30; 'esame 3 25' = 3 esercizi, 25 min
+gal> statistiche           # (stats) progressi, argomenti deboli, esercizi ufficiali risolti, esami
+gal> fogli                 # (sheets) Fogli / Quiz / Esercitazioni ufficiali e i tuoi progressi
+gal> foglio 3              # (sheet) il Foglio di esercizi 3 in ordine (salta quelli già giusti)
+gal> quiz                  # 10 domande di quiz a caso (teoria); 'quiz 2' = il Quiz 2 in ordine
+gal> ufficiali eigen       # (official) gli esercizi ufficiali di un argomento; 'item F02-E4a' = uno solo
+gal> piano                 # (plan) il tuo piano di studio: quale tema in quale giorno, fino all'esame
+gal> tema                  # (paper) svolgi il tema previsto, in condizioni d'esame (timer, /32)
+gal> temi                  # (papers) tutti i 37 temi; 'tema P2602AV1' ne svolge uno preciso
+gal> regole                # (examinfo) le regole dello scritto e dell'orale
+gal> dimostrazioni 7       # (proofs) dimostrazioni e domande aperte del Foglio 7, con i tuoi voti
+gal> voto F07-E13 F07-E14 s F05-E2a p   # (grade) voti delle dimostrazioni fatte su carta (s / p / n, 0.7, 3/4)
+gal> passati aggiungi      # (past add) registra un esame vero fatto su carta e corretto
+gal> passati               # (past) i tuoi esami passati e la tua "preparazione all'esame" /30
+gal> dataesame 2027-01-18  # (examdate) imposta la data del tuo esame
+gal> sync esporta          # salva il profilo in un file .json (per il browser o un altro computer)
+gal> ia                    # (ai) capitolo bonus: una piccola rete neurale
 ```
 
-You can also run a single command straight from the shell: `gal next`, `gal practice gram`,
-`gal --seed 7 exam 2 20`.
+Puoi anche lanciare un singolo comando direttamente dalla shell: `gal prossimo`,
+`gal esercizi gram`, `gal --seed 7 esame 2 20`.
 
-### Typing answers
+### Come scrivere le risposte
 
-| answer type        | example                                              |
-|--------------------|------------------------------------------------------|
-| number             | `-3/2`, `0.5`, `2*(1-3)`                              |
-| exact real         | `12/sqrt(11)`, `2sqrt(3)/3`, `√2`                     |
-| vector             | `(1, -2, 3/2)` or `1 -2 3/2`                          |
-| matrix             | `1 2; 3 4` (rows separated by `;`)                    |
-| basis / vectors    | `(1,0,1); (0,1,1)`, or `none` for {0}                 |
-| solution set       | `none`, `(1,2,0)`, `(1,0,0) + t(1,1,0) + s(0,0,1)`    |
-| equations          | `x - 2z - 3w = 0; y + 2z + 2w = 0` (any equivalent system) |
-| polynomial         | `t^3 - 4t^2 + 5t - 2` or `(t-1)^2(t-2)`               |
-| yes / no, choice   | `y`, `no`, `sì`; `a`, `b`, ...                        |
+| tipo di risposta        | esempio                                              |
+|-------------------------|------------------------------------------------------|
+| numero                  | `-3/2`, `0.5`, `2*(1-3)`                              |
+| reale esatto            | `12/sqrt(11)`, `2sqrt(3)/3`, `√2`                     |
+| vettore                 | `(1, -2, 3/2)` oppure `1 -2 3/2`                      |
+| matrice                 | `1 2; 3 4` (righe separate da `;`)                    |
+| base / più vettori      | `(1,0,1); (0,1,1)`, oppure `nessuno` per {0}          |
+| insieme delle soluzioni | `nessuna`, `(1,2,0)`, `(1,0,0) + t(1,1,0) + s(0,0,1)` |
+| equazioni               | `x - 2z - 3w = 0; y + 2z + 2w = 0` (qualsiasi sistema equivalente) |
+| polinomio               | `t^3 - 4t^2 + 5t - 2` oppure `(t-1)^2(t-2)`           |
+| sì / no, scelta         | `sì`, `s`, `no`, `n`; `a`, `b`, ...                    |
 
-Type `?` for the expected format, `skip` to see the solution, `q` to stop.
-Input that can't be parsed is never counted as a mistake.
+Scrivi `?` per il formato atteso, `salta` per vedere la soluzione, `q` per smettere. Una
+risposta che non si riesce a leggere non conta mai come errore.
 
-Any correct form is accepted: a different basis of the same subspace, another point or
-direction of a line, an equivalent system of Cartesian equations, any matrix P with
-P⁻¹AP diagonal, or rescaled Gram-Schmidt vectors.
+Ogni forma corretta è accettata: un'altra base dello stesso sottospazio, un altro punto o
+un'altra direzione di una retta, un sistema equivalente di equazioni cartesiane, qualsiasi
+matrice P con P⁻¹AP diagonale, oppure vettori di Gram-Schmidt riscalati.
 
-### Progress, spaced repetition and `next`
+### Progressi, ripasso a intervalli e `prossimo`
 
-Your progress is saved in `~/.gal_trainer/profile.json`. Set `GAL_TRAINER_HOME` or use
-`--profile` to keep it somewhere else.
+I progressi sono salvati in `~/.gal_trainer/profile.json`. Imposta `GAL_TRAINER_HOME` o usa
+`--profile` per tenerli altrove.
 
-- **Mastery** per topic: for the first exercises it's the mean of your scores, after that a
-  moving average. A topic counts as *mastered* with mastery ≥ 75%, at least 3 exercises, and
-  a last answer that wasn't a failure.
-- **Spaced repetition** (Leitner boxes): a fully correct answer moves the topic up a box, so
-  the next review comes later (0, 1, 2, 4, 7, 14 days). A wrong answer sends it back to box 0,
-  due again today.
-- **`next`** picks, in this order:
-  0. the past paper your study plan has due (see below);
-  1. weak topics that are due;
-  2. mastered topics whose review is overdue;
-  3. the next topic of the course, after any shaky prerequisite;
-  4. once everything is mastered: the official sheets/quizzes you haven't solved yet,
-     then a mock exam.
+- **Padronanza (mastery)** per argomento: per i primi esercizi è la media dei tuoi punteggi,
+  poi una media mobile. Un argomento è *padroneggiato* con padronanza ≥ 75%, almeno 3 esercizi
+  e un'ultima risposta che non sia un fallimento.
+- **Ripasso a intervalli (spaced repetition, scatole di Leitner)**: una risposta del tutto
+  corretta sposta l'argomento nella scatola successiva, quindi il ripasso arriva più tardi
+  (0, 1, 2, 4, 7, 14 giorni). Una risposta sbagliata lo riporta alla scatola 0, da ripassare
+  di nuovo oggi.
+- **`prossimo`** sceglie, in quest'ordine:
+  0. il tema d'esame che il tuo piano prevede per oggi (vedi sotto);
+  1. gli argomenti deboli da ripassare;
+  2. gli argomenti padroneggiati il cui ripasso è scaduto;
+  3. il prossimo argomento del corso, dopo eventuali prerequisiti incerti;
+  4. quando tutto è padroneggiato: i fogli e i quiz ufficiali non ancora risolti, poi una
+     simulazione d'esame.
 
-`practice` also mixes in, about 3 times in 10, an official exercise of that topic you
-haven't solved yet. Mock exams sometimes include a real past-exam exercise from the sheets
-(*"Dal tema d'esame ..."*), with all its parts chained as on the real paper.
+`esercizi` inserisce anche, circa 3 volte su 10, un esercizio ufficiale di quell'argomento che
+non hai ancora risolto. Le simulazioni d'esame a volte includono un vero esercizio d'esame preso
+dai fogli (*"Dal tema d'esame ..."*), con tutte le sue parti concatenate come sul tema vero.
 
-### Proofs and real past exams (graded by you)
+### Dimostrazioni ed esami veri (corretti da te)
 
-Proofs can't be checked automatically, so you grade them:
-- in the moment, while working through a sheet (`y` / `p` / `n` after the model answer), or
-- afterwards, in one go. Write them on paper, then enter the grades, either one per exercise
-  or the same grade for a whole series:
+Le dimostrazioni non si possono correggere in automatico, quindi le correggi tu:
+- sul momento, mentre svolgi un foglio (`s` / `p` / `n` dopo la risposta modello), oppure
+- dopo, tutte insieme. Scrivile su carta, poi inserisci i voti, uno per esercizio o lo stesso
+  voto per una serie:
 
   ```
-  grade F07-E13 F07-E14 y F05-E2a p Q01-C1 3/4
+  voto F07-E13 F07-E14 s F05-E2a p Q01-C1 3/4
   ```
 
-  An id without a letter (`F01-E2`) means all its sub-items. An id without a grade
-  (`grade F07-E13`) first shows the exercise and the model answer, then asks for the grade.
-  Grades can be `y` (1), `p` (½), `n` (0), `0.7`, `70%` or points like `3/4`.
+  Un id senza lettera (`F01-E2`) indica tutte le sue parti. Un id senza voto (`voto F07-E13`)
+  prima mostra l'esercizio e la risposta modello, poi chiede il voto. I voti possono essere
+  `s` (1), `p` (½), `n` (0), `0.7`, `70%` o punti come `3/4`.
 
-**Real past exams** (*temi d'esame*) show the real exam format, so they weigh **2×** an
-ordinary result. Do the paper on paper, grade it yourself (or have another agent grade it),
-then run `past add`. It asks for:
-- the paper's label, for example `tema 07/02/2024`;
-- the date you did it, who graded it, and the minutes you used;
-- for each exercise, its topics (`systems, rank`) and your points (`5/8`).
+I **temi d'esame veri** mostrano il formato reale dell'esame, quindi pesano **2×** rispetto a un
+risultato normale. Svolgi il tema su carta, correggilo tu (o fallo correggere da un altro
+agente), poi lancia `passati aggiungi`. Ti chiede:
+- il nome del tema, per esempio `tema 07/02/2024`;
+- la data in cui l'hai svolto, chi l'ha corretto e i minuti usati;
+- per ogni esercizio, i suoi argomenti (`systems, rank`) e i tuoi punti (`5/8`).
 
-Each exercise then updates the mastery of its topics with weight 2. A weak exercise sends
-its topics back to review today, so `next` picks them up. If you only have the total, use
-`past add tema giugno 2025 27/33`: it counts in the stats but leaves topic mastery
-unchanged. `stats` and `past` show an **exam readiness** grade: the weighted mean of your
-last 5 mock and past exams, with past papers counting 2×. `past rm 3` deletes record 3.
+Ogni esercizio aggiorna poi la padronanza dei suoi argomenti con peso 2. Un esercizio andato
+male rimanda i suoi argomenti al ripasso di oggi, così `prossimo` li riprende. Se hai solo il
+totale, usa `passati aggiungi tema giugno 2025 27/33`: conta nelle statistiche ma non cambia la
+padronanza degli argomenti. `statistiche` e `passati` mostrano un voto di **preparazione
+all'esame**: la media pesata delle tue ultime 5 simulazioni ed esami veri, con i temi veri che
+contano 2×. `passati rm 3` cancella il record 3.
 
-## Past exam papers and the study plan
+## Temi d'esame e piano di studio
 
-The exam (from *Informazioni sull'esame*, `Informazioni_esame_GAL.pdf`): a **written exam**
-of 1 h 45 min with 10 multiple-choice questions (1 point each) and open exercises (22 points),
-32 points in total; **16 points** admit you to the **oral** (definitions, examples,
-counterexamples, theorems and proofs on the whole course). The optional *prova in itinere*
-(60 min, 5 questions + 1 exercise, 16 points, chapters 1–3) counts at the first winter
-appello as max(PC, ⅔(PI + PC)). Type `examinfo` for the summary.
+L'esame (da *Informazioni sull'esame*, `Informazioni_esame_GAL.pdf`): uno **scritto** di
+1 h 45 min con 10 domande a risposta multipla (1 punto l'una) ed esercizi aperti (22 punti),
+32 punti in tutto; con **16 punti** sei ammesso all'**orale** (definizioni, esempi,
+controesempi, teoremi e dimostrazioni su tutto il programma). La *prova in itinere* facoltativa
+(60 min, 5 domande + 1 esercizio, 16 punti, capitoli 1–3) conta al primo appello invernale come
+max(PC, ⅔(PI + PC)). Scrivi `regole` per il riassunto.
 
-`papers` lists the 37 transcribed papers from `Esami_anni_precedenti-<date>/` and
-`Esami_A.A._202627-<date>/`:
-- **this year's lecturer** (2025-26 and the itinere of 30/10/2026, 13 papers): keys
-  checked against the official *Soluzioni*;
-- **the previous lecturer** (2021–2025, 24 sittings, Parte A + Parte B merged into one
-  paper): no official solutions, so every key was worked out and the computable ones are
-  re-verified with sympy in `tests/test_paper_keys.py`.
+`temi` elenca i 37 temi trascritti da `Esami_anni_precedenti-<data>/` e
+`Esami_A.A._202627-<data>/`:
+- **docente di quest'anno** (2025-26 e l'itinere del 30/10/2026, 13 temi): chiavi controllate
+  con le *Soluzioni* ufficiali;
+- **docente precedente** (2021–2025, 24 appelli, Parte A + Parte B unite in un solo tema):
+  senza soluzioni ufficiali, quindi ogni chiave è stata ricavata a mano e quelle calcolabili
+  sono ricontrollate con sympy in `tests/test_paper_keys.py`.
 
-`paper <id>` sits one under exam conditions. The timer runs in the toolbar and there is no
-feedback until you hand in. Write proofs and explanations on paper and press Enter. At the
-end you grade them against the model answer (as strictly as the examiner: clarity counts).
-The result shows Parte I and Parte II, the total /32 (itinere papers /16), and whether it
-would admit you to the oral. It is recorded as a real paper (weight 2× in topic mastery)
-and counts in your exam readiness. `paper P2602AV1 untimed` removes the clock.
+`tema <id>` ne svolge uno in condizioni d'esame. Il timer scorre nella barra in basso e non ci
+sono riscontri finché non consegni. Scrivi dimostrazioni e spiegazioni su carta e premi Invio.
+Alla fine le correggi con la risposta modello (severo come l'esaminatore: conta anche la
+chiarezza). Il risultato mostra Parte I e Parte II, il totale /32 (itinere /16) e se saresti
+ammesso all'orale. Viene registrato come tema vero (peso 2× sulla padronanza) e conta nella
+preparazione all'esame. `tema P2602AV1 libero` toglie il tempo.
 
-**The study plan** (`plan`) spreads the papers over the days left until your exam date
-(`examdate`):
-- **twice a week** (Wednesday and Saturday), then **every other day in the last two weeks**,
-  with the last paper two days before the exam;
-- **60-minute itinere papers first** (chapters 1–3, while you catch up on the rest);
-- then the previous lecturer's most recent appelli;
-- then this lecturer's own appelli, the most recent one last as the dress rehearsal.
+**Il piano di studio** (`piano`) distribuisce i temi sui giorni che mancano alla data del tuo
+esame (`dataesame`):
+- **due volte a settimana** (mercoledì e sabato), poi **a giorni alterni nelle ultime due
+  settimane**, con l'ultimo tema due giorni prima dell'esame;
+- **prima i temi di itinere da 60 minuti** (capitoli 1–3, mentre recuperi il resto);
+- poi gli appelli più recenti del docente precedente;
+- infine gli appelli del docente di quest'anno, il più recente per ultimo come prova generale.
 
-`next` and the start-up screen tell you when a paper is due. A missed day stays due until
-you sit it, and `plan rebuild` re-spreads the remaining papers from today (e.g. after you
-change the exam date). Your own October 2026 itinere is in the plan as practice: re-taking
-it shows how far you have come.
+`prossimo` e la schermata iniziale ti dicono quando tocca un tema. Un giorno saltato resta in
+sospeso finché non svolgi il tema, e `piano ricalcola` ridistribuisce i temi rimasti a partire
+da oggi (per esempio dopo aver cambiato la data dell'esame). Il tuo itinere di ottobre 2026 è
+nel piano come esercitazione: rifarlo mostra quanta strada hai fatto.
 
-## Official course material
+## Versione browser
 
-The PDFs downloaded from the course website live next to `Note_GAL26.pdf`:
+La stessa app gira anche in una pagina web: il pacchetto Python del trainer viene eseguito
+dentro il browser da [Pyodide](https://pyodide.org) (Python compilato in WebAssembly), quindi
+esercizi, correzione esatta, diagnosi degli errori, temi a tempo e piano di studio sono gli
+stessi del terminale. L'interfaccia è pensata per il telefono: matrici e vettori si scrivono in
+caselline con un tastierino (−, /, √, parentesi), le scelte multiple sono pulsanti, e nei temi
+d'esame il timer resta fisso in alto.
 
-| folder                     | what                                   | in the trainer |
-|----------------------------|----------------------------------------|----------------|
-| `Esercizi-<date>/`         | *Fogli di esercizi* 1–8                | `sheet 1` … `sheet 8` (F01–F08) |
-| `Quiz-<date>/`             | *Quiz* 1–4 (multiple choice + *compiti*) | `quiz`, `quiz 1` … (Q01–Q04) |
-| `Esercitazioni-<date>/`    | handwritten class solutions            | linked from each exercise (ES01–ES07) |
-| `Esami_anni_precedenti-<date>/`, `Esami_A.A._<year>-<date>/` | past exam papers (+ *Soluzioni*) | `papers`, `paper <id>`, `plan` (P…) |
+### Sullo stesso computer: `gal web`
 
-Every exercise was transcribed by hand into `gal/bank/data/*.toml`. Computational ones
-(systems, ranks, bases, Grassmann, matrices of maps, eigenvalues, "al variare di λ"
-discussions, ...) are checked exactly, like the generated exercises, with the same mistake
-diagnosis. Proofs and "give an example" questions are **self-assessed**: you write your
-answer (on paper or in the terminal), the trainer shows the model answer, and you grade
-yourself `y` (right), `p` (partly) or `n`. When an exercise was solved in class, the
-solution shows where: *"Solved in class (handwritten): Esercitazione 2, p. 4 →
-Esercitazioni-20261117/2026-10-07 Esercitazione 2.pdf"*.
+```bash
+gal web
+```
 
-### Adding new material (new sheets, quizzes, past exams)
+costruisce il sito (la prima volta scarica Pyodide dal registro npm, circa 6 MB, e ne controlla
+l'impronta), lo serve su `http://127.0.0.1:8765/` e apre il browser. Qui i progressi si
+uniscono **da soli** al profilo del terminale: ogni risposta data nel browser finisce in
+`~/.gal_trainer/profile.json`, e quello che fai nel terminale compare nel browser quando torni
+sulla pagina. Il server risponde solo a questo computer. Opzioni: `--port 9000`, `--no-open`,
+`--profile percorso.json`, `--pyodide-tarball pyodide-0.29.5.tgz` (se l'hai già scaricato).
 
-1. Download the folder from the course website and unzip it next to `Note_GAL26.pdf`, for
-   example `Esercizi-20261201/`. Folders named `Esercizi*`, `Esercitazioni*`, `Quiz*`,
-   `Esami*`, `Temi*` or `material/` are scanned. Re-downloading a whole folder is fine:
-   files you already have are recognised by their content (SHA-256) and ignored.
-2. Run
+### Sul telefono o sul tablet: la pagina claude.ai
+
+La pagina "GAL Trainer" pubblicata su claude.ai (la trovi nella tua galleria degli artifact; è
+privata finché non la condividi) funziona su qualsiasi dispositivo in cui hai fatto l'accesso.
+I progressi si salvano nel tuo spazio privato della pagina e si sincronizzano da soli tra i
+tuoi dispositivi; in alto a destra vedi dove sono salvati ("salvato qui · cloud ✓").
+
+**La prima volta su ogni dispositivo** la pagina ti chiede il motore Python. Il visualizzatore
+di claude.ai lascia caricare alla pagina solo gli script di pochi siti, non file binari come il
+WebAssembly, quindi questa parte la fornisci tu, una volta sola:
+1. tocca **«Scarica pyodide-0.29.5.tgz»**: è il pacchetto ufficiale, dal registro npm (5,6 MB);
+2. tocca **«Seleziona il file scaricato»** e scegli il file. Se il sistema l'ha già estratto in
+   una cartella `package` (a volte succede con Safari sul Mac), seleziona da lì
+   `pyodide.asm.wasm`, `python_stdlib.zip` e `pyodide-lock.json`; va bene anche il `.tar`.
+
+Ogni file è confrontato con l'impronta SHA-256 di quello ufficiale, scritta nella pagina: un
+file diverso viene rifiutato. Poi resta salvato nel browser (IndexedDB) e dalle volte
+successive la pagina parte da sola. Il file non viene caricato da nessuna parte. In
+navigazione privata il browser non lo conserva, quindi te lo richiede a ogni apertura.
+
+Per rifare la pagina dopo aver modificato il codice, `gal web --artifact --out cartella/`
+produce i file da pubblicare: `page.html`, `app.js` e `gal-bundle.js` (nessun file di Pyodide).
+
+### Spostare i progressi a mano: il file di profilo
+
+Tra il terminale e la pagina claude.ai (o tra due computer) il profilo viaggia come file `.json`:
+- nel browser: **Profilo → Esporta profilo (.json)** e **Profilo → Importa profilo…** (oppure
+  incolla il testo del file);
+- nel terminale: `sync esporta [file.json]` e `sync importa file.json`.
+
+L'importazione è un'**unione (merge)**, non una sovrascrittura: gli esercizi fatti solo
+dall'altra parte vengono aggiunti, ognuno contato una volta anche se importi due volte lo
+stesso file; i temi svolti e gli esami registrati si sommano senza doppioni; per la data
+d'esame e il piano vince la modifica più recente. Puoi quindi esportare e importare in tutte e
+due le direzioni senza perdere niente.
+
+### Pubblicarla altrove (facoltativo)
+
+`gal web --build-only --out sito/` costruisce un sito statico completo (Pyodide incluso, circa
+14 MB) che funziona su qualsiasi hosting di file statici, per esempio GitHub Pages. Lì i
+progressi restano nel browser di ogni dispositivo; per spostarli usa esporta/importa.
+
+## Materiale ufficiale del corso
+
+I PDF scaricati dal sito del corso stanno accanto a `Note_GAL26.pdf`:
+
+| cartella                   | cosa                                   | nel trainer |
+|----------------------------|----------------------------------------|-------------|
+| `Esercizi-<data>/`         | *Fogli di esercizi* 1–8                | `foglio 1` … `foglio 8` (F01–F08) |
+| `Quiz-<data>/`             | *Quiz* 1–4 (risposta multipla + *compiti*) | `quiz`, `quiz 1` … (Q01–Q04) |
+| `Esercitazioni-<data>/`    | soluzioni scritte a mano in aula       | collegate a ogni esercizio (ES01–ES07) |
+| `Esami_anni_precedenti-<data>/`, `Esami_A.A._<anno>-<data>/` | temi d'esame (+ *Soluzioni*) | `temi`, `tema <id>`, `piano` (P…) |
+
+Ogni esercizio è stato trascritto a mano in `gal/bank/data/*.toml`. Quelli di calcolo (sistemi,
+ranghi, basi, Grassmann, matrici di applicazioni lineari, autovalori, discussioni "al variare
+di λ", ...) sono corretti in modo esatto come gli esercizi generati, con la stessa diagnosi
+degli errori. Dimostrazioni e domande "fai un esempio" sono **autovalutate**: scrivi la
+risposta (su carta o nel trainer), il trainer mostra la risposta modello e ti dai un voto,
+`s` (giusta), `p` (in parte) o `n`. Quando un esercizio è stato risolto in aula, la soluzione
+indica dove: *"Risolto in aula (a mano): Esercitazione 2, p. 4 → Esercitazioni-20261117/2026-10-07
+Esercitazione 2.pdf"*.
+
+### Aggiungere materiale nuovo (fogli, quiz, temi d'esame)
+
+1. Scarica la cartella dal sito del corso e decomprimila accanto a `Note_GAL26.pdf`, per
+   esempio `Esercizi-20261201/`. Vengono esaminate le cartelle che si chiamano `Esercizi*`,
+   `Esercitazioni*`, `Quiz*`, `Esami*`, `Temi*` o `material/`. Riscaricare una cartella intera
+   va bene: i file che hai già sono riconosciuti dal contenuto (SHA-256) e ignorati.
+2. Esegui
 
    ```bash
    gal ingest
    ```
 
-   The trainer also tells you at startup when it sees PDFs it doesn't know yet.
-   For each new PDF it extracts the text, splits it at *Esercizio N* / *Domanda N* /
-   *Compito N*, guesses the topic of each item, and writes a new source file
-   `gal/bank/data/F09.toml` (sheets `F..`, quizzes `Q..`, esercitazioni `ES..`, others `X..`).
-   The new exercises are usable immediately, as self-assessed items (`sheet 9`).
-3. To make them auto-checked, give each item a `task` and its `data`: see "Adding course
-   material" in `CLAUDE.md` (or ask Claude Code to "transcribe F09"). Run `pytest`
-   afterwards: every answer is verified with sympy.
+   Il trainer ti avvisa anche all'avvio quando vede PDF che non conosce ancora. Per ogni PDF
+   nuovo estrae il testo, lo divide a *Esercizio N* / *Domanda N* / *Compito N*, indovina
+   l'argomento di ogni voce e scrive un nuovo file sorgente `gal/bank/data/F09.toml` (fogli
+   `F..`, quiz `Q..`, esercitazioni `ES..`, altro `X..`). I nuovi esercizi sono subito
+   utilizzabili, come voci autovalutate (`foglio 9`).
+3. Per farli correggere in automatico, dai a ogni voce un `task` e i suoi `data`: vedi "Adding
+   course material" in `CLAUDE.md` (oppure chiedi a Claude Code di "trascrivere F09"). Poi
+   lancia `pytest`: ogni risposta viene verificata con sympy.
 
-Text extraction needs either `pdftotext` (Ubuntu/WSL: `sudo apt install poppler-utils`) or
-the `pypdf` package (`pip install -e '.[ingest]'`). If a PDF you had already ingested is
-replaced by a revised version with the same name, `gal ingest` reports it as *changed*:
-check the differences, then accept it with `gal ingest --rehash`.
+L'estrazione del testo richiede `pdftotext` (Ubuntu/WSL: `sudo apt install poppler-utils`)
+oppure il pacchetto `pypdf` (`pip install -e '.[ingest]'`). Se un PDF già importato viene
+sostituito da una versione rivista con lo stesso nome, `gal ingest` lo segnala come *cambiato*:
+controlla le differenze, poi accettalo con `gal ingest --rehash`.
 
-## Development
+## Sviluppo
 
 ```bash
 pip install -e '.[dev]'    # pytest + sympy
-pytest                     # ~2900 tests, under a minute
+pytest                     # ~2900 test, meno di un minuto
+GAL_E2E=1 GAL_PYODIDE_TARBALL=pyodide-0.29.5.tgz pytest tests/test_web_e2e.py   # il browser, in Chromium (lento)
 ```
 
-See `CLAUDE.md` for the architecture and `REVIEW.md` for design decisions, simplifications and
-ideas for the future.
+Vedi `CLAUDE.md` per l'architettura e `REVIEW.md` per le scelte di progetto, le
+semplificazioni e le idee per il futuro.

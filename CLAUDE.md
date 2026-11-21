@@ -1,8 +1,9 @@
 # CLAUDE.md — gal-trainer
 
 ## Goal
-Terminal trainer (Python, rich + prompt_toolkit) for Politecnico di Milano
-"Geometria e Algebra Lineare", for a student catching up before the January exam.
+Trainer for Politecnico di Milano "Geometria e Algebra Lineare", for a student catching up
+before the January exam: a terminal app (Python, rich + prompt_toolkit) and the same package
+run in the browser by Pyodide (`gal web`; a claude.ai page for the phone).
 `Note_GAL26.pdf` is the source of truth: topic order, notation and Italian terminology follow it
 (M_K(m,n), rg(A), Sol(A|b), MEG, Span, ker, Im, M^B_C(f) [superscript = domain basis],
 p_A(t) = det(tI − A), ma/mg, ⟨·,·⟩, W⊥, π_W, ...). SPEC.md holds the original request,
@@ -12,6 +13,12 @@ transcribed in the practice bank `gal/bank/data/*.toml`, and new PDFs come in vi
 Past exam papers (`Esami_anni_precedenti-*/`, `Esami_A.A._*/`, 37 papers P*) are bank sources
 with `kind = "exam"`, sat with `paper <id>` and scheduled by `plan`; the exam rules come from
 `Informazioni_esame_GAL.pdf` (gal/papers.py).
+
+**Language.** Everything the student reads is Italian, with the English term in parentheses
+where it helps: "rango (rank)", "variabili libere (free variables)". This covers commands (the
+English names stay as aliases), help, feedback and diagnoses, step-by-step solutions, lessons
+and the web page. The official questions stay worded as in the PDFs. Code, comments, tests and
+this file stay in English.
 
 **Correctness first.** Exact arithmetic everywhere (`fractions.Fraction`, `Surd` = q·√n).
 Floats only in `gal/ai/nn.py` (numerical training demo). Every generator is verified with sympy.
@@ -50,10 +57,25 @@ gal/
   profile.py       JSON profile: mastery, Leitner boxes, exam history, per-item bank progress, plan,
                    past_exams (real papers graded by hand, weight PAST_WEIGHT=2 via
                    record(weight=w): alpha_w = 1-(1-alpha)^w), readiness(), parse_grade
+                   merge(other) for sync: replays the other copy's history entries that this one
+                   lacks (unique entry ids; never entries older than this copy's history start),
+                   unions exams/past exams/bank progress, newest exam date and plan win
   planner.py       `next` recommendation
   exam.py          mock-exam blueprint, timer, /30 grading
-  cli.py           App (all I/O via App.ask/App.out → scriptable), commands, main()
+  cli.py           App (all I/O via App.ask/App.out → scriptable), commands with Italian names and
+                   English aliases, `sync esporta/importa`, main() (routes `gal web` first)
+  webapi.py        the browser's API over the same engine: JSON in, JSON out. Session (profile, rng,
+                   open exercises, paper, mock exam); widget() maps every Answer class to an input
+                   widget; call(name, args_json) never raises (errors come back as {"error": ...})
+  web/             `gal web`: build() writes the static site; runtime "bundled" copies Pyodide into
+                   it, runtime "device" (--artifact, the claude.ai page) ships no Pyodide file: the
+                   student's device supplies the npm tarball once, checked file by file against the
+                   SHA-256 written in the build and kept in IndexedDB. serve(): 127.0.0.1 only,
+                   /api/profile merges with the terminal profile (Host/Origin checked)
+    static/        page.html (content + CSS tokens, light/dark), app.js (vanilla JS: views, answer
+                   widgets, paper runner, saving to localStorage / claude.ai db / the local server)
   ai/nn.py         float matrix ops + 2-4-1 network, backprop, XOR training
+  ai/exact.py      the exact (Fraction) XOR network shown by the chapter
   ai/chapter.py    interactive bonus chapter
 tests/             helpers.py (sympy conversions), verify.py (run(topic, key, verifier)),
                    test_core / test_parse / test_generators (round trip for ALL generators) /
@@ -63,7 +85,13 @@ tests/             helpers.py (sympy conversions), verify.py (run(topic, key, ve
                    test_bank_keys (item-specific sympy checks of hand-keyed answers) /
                    test_material (every PDF ingested + hashes match; ingest pipeline end to end) /
                    test_papers (paper structure, full-marks run of EVERY paper, timer, plan) /
-                   test_paper_keys (sympy re-derivation of hand-keyed paper answers)
+                   test_paper_keys (sympy re-derivation of hand-keyed paper answers) /
+                   test_sync (merge: idempotent, no double counting, work from both devices kept,
+                   shortened histories, sync commands) /
+                   test_webapi (every generator and official item through the API, widgets,
+                   papers, mock exam, plan, export/import, the `changed` save flag) /
+                   test_web (site build, device build, integrity, local server + profile sync) /
+                   test_web_e2e (GAL_E2E=1: tests/e2e/*.js drive both builds in Chromium)
 ```
 
 ### Conventions for generators
@@ -84,7 +112,15 @@ pytest              # full suite (~2900 tests, under a minute)
 pytest tests/test_generators.py -k determinant
 pytest tests/test_bank.py tests/test_bank_keys.py tests/test_material.py   # just the bank
 gal ingest          # after downloading new course PDFs (needs pdftotext or `pip install '.[ingest]'`)
+gal web             # browser version on 127.0.0.1:8765, synced with the terminal profile
+gal web --artifact --out DIR   # the claude.ai page: publish DIR/page.html + app.js + gal-bundle.js
+GAL_E2E=1 GAL_PYODIDE_TARBALL=pyodide-0.29.5.tgz pytest tests/test_web_e2e.py   # Chromium, slow
 ```
+The web page calls Python only through `gal/webapi.py`: a new feature for the browser is a
+function in `PUBLIC` there plus a view in app.js. Modules excluded from the browser bundle are
+listed in `gal/web/__init__.py` (`EXCLUDE`); everything else must import without rich,
+prompt_toolkit or sympy (test_web checks it). Upgrading Pyodide: change `PYODIDE_VERSION` and
+`PYODIDE_INTEGRITY` (npm's `dist.integrity` of the tarball), rebuild, run the E2E tests.
 Profile location: `$GAL_TRAINER_HOME` (default `~/.gal_trainer/`), or `--profile path`.
 Bank / material location overrides: `$GAL_BANK_DIR`, `$GAL_MATERIAL_DIR` (default: repo root).
 

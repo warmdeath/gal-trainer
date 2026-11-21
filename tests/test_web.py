@@ -1,5 +1,6 @@
 """`gal web`: the static site builder and the local server (profile sync with the terminal)."""
 import base64
+import hashlib
 import http.client
 import io
 import json
@@ -14,8 +15,8 @@ from gal.profile import Profile
 
 
 @pytest.fixture()
-def fake_tarball(tmp_path):
-    """A tiny stand-in for the pyodide npm package (the real one is ~10 MB)."""
+def fake_tarball(tmp_path, monkeypatch):
+    """A tiny stand-in for the pyodide npm package (the real one is ~6 MB), accepted as official."""
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         for name, data in [("pyodide.js", b"// js"), ("pyodide.asm.js", b"// asm"), ("pyodide.asm.wasm", b"\0asm"),
@@ -25,6 +26,7 @@ def fake_tarball(tmp_path):
             tar.addfile(info, io.BytesIO(data))
     p = tmp_path / "pyodide.tgz"
     p.write_bytes(buf.getvalue())
+    monkeypatch.setattr(web, "PYODIDE_INTEGRITY", web.integrity(buf.getvalue()))
     return p
 
 
@@ -48,6 +50,40 @@ def test_build_outputs(site):
     assert base64.b64decode(std.split('"')[1]) == b"PK\x03\x04stdlib"
     assert (site / "pyodide" / "pyodide.asm.wasm").read_bytes() == b"\0asm"
     assert not (site / "pyodide" / "python_stdlib.zip").exists()       # artifact hosting serves no .zip
+
+
+def _runtime(site):
+    bundle = (site / "gal-bundle.js").read_text(encoding="utf-8")
+    return json.loads(bundle.split("window.GAL_RUNTIME=", 1)[1].split(";\n", 1)[0])
+
+
+def test_device_build_for_claude_ai(tmp_path, fake_tarball, monkeypatch):
+    """The claude.ai page publishes only our own files: Pyodide's binary part comes from the
+    student's device, checked against the hashes of the official files written in the build."""
+    monkeypatch.setenv("GAL_TRAINER_HOME", str(tmp_path / "home"))
+    out = web.build(tmp_path / "dev", fake_tarball, runtime="device")
+    assert sorted(p.name for p in out.iterdir()) == ["app.js", "gal-bundle.js", "index.html", "page.html"]
+    rt = _runtime(out)
+    assert rt["mode"] == "device" and rt["version"] == web.PYODIDE_VERSION
+    assert rt["cdn"] == f"https://cdn.jsdelivr.net/npm/pyodide@{web.PYODIDE_VERSION}/"
+    assert rt["tarball"] == f"https://registry.npmjs.org/pyodide/-/pyodide-{web.PYODIDE_VERSION}.tgz"
+    assert rt["files"] == {n: {"sha256": hashlib.sha256(d).hexdigest(), "size": len(d)} for n, d in
+                           [("pyodide.asm.wasm", b"\0asm"), ("python_stdlib.zip", b"PK\x03\x04stdlib"),
+                            ("pyodide-lock.json", b"{}")]}
+    assert _runtime(web.build(tmp_path / "b", fake_tarball)) == {"mode": "bundled", "version": web.PYODIDE_VERSION}
+
+
+def test_refuses_a_tarball_that_is_not_the_official_one(tmp_path, fake_tarball, monkeypatch):
+    monkeypatch.setenv("GAL_TRAINER_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(web, "PYODIDE_INTEGRITY", web.integrity(b"something else"))
+    with pytest.raises(RuntimeError, match="impronta"):
+        web.fetch_pyodide(fake_tarball)
+    assert not web.cache_dir().exists()
+
+
+def test_integrity_matches_npm_format():
+    assert web.integrity(b"") == ("sha512-z4PhNX7vuL3xVChQ1m2AB9Yg5AULVxXcg/SpIdNs6c5H0NE8XYXysP+DGNKHfuwvY7kxvUdBeoGlODJ6+SfaPg==")
+    assert web.PYODIDE_INTEGRITY.startswith("sha512-") and len(base64.b64decode(web.PYODIDE_INTEGRITY[7:])) == 64
 
 
 def test_bundle_runs_without_ui_libraries(site, tmp_path):

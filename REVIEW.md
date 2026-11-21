@@ -9,8 +9,11 @@
 | Worked examples | 37, mostly the numerical examples of the notes, recomputed by the engine |
 | Official material | 8 Fogli + 4 Quiz = 385 items (341 auto-checked, 44 self-assessed); 7 handwritten Esercitazioni linked to 69 items |
 | Past exam papers | 37 papers (13 by this year's lecturer with official solutions, 24 by the previous one): 690 items, 589 auto-checked; timed `paper` mode graded /32, study `plan` |
-| Tests | ~2900 (`pytest`, under a minute) |
-| Code | ~9.6k lines in `gal/`, ~3.1k lines in `tests/`, ~14.4k lines of bank data |
+| Language | Italian throughout, with the English term in parentheses ("rango (rank)"); English command names kept as aliases |
+| Browser version | the same Python package run by Pyodide: `gal web` (same computer, synced with the terminal profile) and a claude.ai page for phone and tablet (synced between devices) |
+| Sync | profile merge (`sync esporta/importa`, Profilo → Esporta/Importa), never an overwrite |
+| Tests | ~2900 (`pytest`, under a minute) + 2 browser tests in Chromium (`GAL_E2E=1`) |
+| Code | ~10.9k lines of Python in `gal/`, ~1.5k of JS/HTML for the page, ~4k lines of tests, ~14.4k lines of bank data |
 
 ## Architecture (summary — details in CLAUDE.md)
 
@@ -49,6 +52,10 @@
    which stamps every new book with a fingerprint (SHA-256) so a second copy isn't shelved
    twice. A skeleton TOML is the catalogue card, readable at once. Transcribing an item
    into a task is the full cataloguing that makes it searchable (auto-checked).
+7. **Browser (`gal/webapi.py`, `gal/web/`)**: the page does no mathematics of its own. It
+   calls the Python package through one JSON boundary (`webapi.call`), and Pyodide runs that
+   package in the browser. The page is only the counter of the shop: the workshop behind it
+   is the same one the terminal uses.
 
 ## How correctness is ensured
 
@@ -271,6 +278,44 @@ These are mostly theory. The definition, statement and an example are in the les
     worded (the intended one is d; a is accepted too, via `accept`); 01/2026 V1 has all ten
     keys on option A (V2 shuffles them, so practise both).
 
+### Italian UI, sync and the browser version
+
+30. **Italian first, English in parentheses.** The exam, the notes and the oral are in
+    Italian, so that is the language the student must think in; the English term in
+    parentheses is the bridge to English videos and books. Commands keep their English
+    names as aliases, so nothing learnt earlier stops working.
+31. **Merge, never overwrite.** Two copies of a profile are like two copies of a logbook
+    kept on different devices: syncing copies over the entries the other one has and this
+    one lacks, and never rewrites an entry. Mastery and Leitner boxes are then *replayed*
+    from those entries, so an exercise done on the phone counts exactly once, however many
+    times the same file is imported. Entries carry a random id (two equal results in the
+    same second are two events), and entries older than the start of a copy's history are
+    not replayed (a history shortened to fit the cloud must not double count). For the exam
+    date and the plan, the most recent change wins.
+32. **The same engine in the browser, not a JavaScript port.** Correctness rests on the
+    exact engine and its ~2900 tests; a port would need its own. Pyodide runs the package
+    unchanged (the terminal-only modules are left out of the bundle). The cost is the first
+    load: about 14 MB, then cached.
+33. **One boundary.** `webapi.call(name, json)` is the only way in: JSON in, JSON out, never
+    an exception (errors come back as `{"error": ...}`; unreadable input is an error
+    message, never a wrong answer). Calls that change the profile return `changed`, and
+    that flag is what triggers a save.
+34. **Where progress is saved.** Always in the browser (localStorage). On the claude.ai page
+    also in the viewer's private cloud document (`data/users/<id>/profile`, at most
+    256 KiB: the history is shortened to fit), which syncs the student's devices; each
+    device ignores its own echoes. Under `gal web` also in the terminal's profile, through
+    `/api/profile` on 127.0.0.1 (Host and Origin checked, so another site cannot reach it
+    by DNS rebinding).
+35. **The claude.ai page brings no engine of its own.** The artifact viewer lets a page
+    load scripts from a few CDNs but no other file from outside, and the Pyodide binaries
+    are not ours to publish. So the page loads Pyodide's two loader scripts from jsdelivr
+    (pinned to 0.29.5) and asks the student, once per device, for the official npm
+    tarball. It accepts the `.tgz`, the `.tar` some browsers leave behind, or the
+    extracted files, checks each file against the SHA-256 written into the build (taken
+    from a tarball whose npm integrity was verified when building), and keeps them in
+    IndexedDB. It is like a kitchen that can only receive recipes: the student brings the
+    oven once, and the page checks its serial number before plugging it in.
+
 ## Known limitations
 
 - No checking of intermediate steps: only final answers are graded. A wrong echelon form
@@ -291,6 +336,11 @@ These are mostly theory. The definition, statement and an example are in the les
 - Exercise points of this year's papers are estimated (evenly split), see 25.
 - Terminals without good Unicode fonts may show boxes for ⎡ ⎤ ⟨ ⟩ (see the README for
   Windows).
+- The claude.ai page needs the engine file once on every device and browser, and again at
+  every opening in private browsing (nothing is kept there).
+- The claude.ai page and the terminal sync only through the profile file: the page cannot
+  reach the student's computer. `gal web` syncs automatically, but only on that computer.
+- The browser's first start takes a few seconds on a phone (Python starts in WebAssembly).
 
 ## Next ideas
 
@@ -310,4 +360,7 @@ These are mostly theory. The definition, statement and an example are in the les
    it the way `paper` prepares the written exam.
 8. Assisted transcription: a `gal ingest --draft` that proposes `task`/`data` for simple
    items (systems, determinants) from the extracted text, for a human to confirm.
-9. Fully Italian UI option, and an export of the mistakes log to review with a tutor.
+9. An export of the mistakes log to review with a tutor.
+10. A hosted copy of the full site (GitHub Pages, built by CI with `gal web --build-only`):
+    no engine file to pick on the phone, and a service worker could make it work offline.
+    Progress would then move between devices by export/import only.

@@ -7,8 +7,14 @@ the exercises, the checking and the profile are exactly the terminal's. `build()
     page.html        the page content only (what the claude.ai Artifact tool publishes)
     app.js           the interface (static/app.js)
     gal-bundle.js    the package's Python files and bank data, as one script
-    pyodide/         Pyodide's core files; its standard library as stdlib.js (base64), because
-                     artifact hosting serves no .zip files (the page hands it to Pyodide itself)
+    pyodide/         Pyodide's core files; its standard library as stdlib.js (base64)
+
+`build(..., runtime="device")` makes the claude.ai page instead: no Pyodide files at all. The
+loader scripts come from jsdelivr (scripts are what the artifact sandbox lets in) and the
+binary part — WebAssembly, standard library, lock file — from the official npm tarball that
+the student downloads once per device. The page accepts the .tgz, the .tar some browsers leave
+after removing the gzip layer, or the extracted files, checks every file against the SHA-256
+of the official one (written into the build) and keeps them in the browser (IndexedDB).
 
 `serve()` serves that folder on 127.0.0.1 and adds /api/profile, so the page opened on the
 same computer merges its progress with the terminal's profile (GET at start, POST on save).
@@ -28,7 +34,11 @@ from pathlib import Path
 
 PYODIDE_VERSION = "0.29.5"
 NPM_TARBALL = f"https://registry.npmjs.org/pyodide/-/pyodide-{PYODIDE_VERSION}.tgz"
-PYODIDE_FILES = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "pyodide-lock.json"]
+# the registry's own integrity of that tarball (dist.integrity): the page checks the user's copy
+PYODIDE_INTEGRITY = "sha512-TkYrUv9m8QmfImADKRmpwZulL48E0uUaBSO+dvRQKyAJc0qh9gu7jn8btyHPh3NZm1r2IH2YrJhIr7Q2B9urAw=="
+PYODIDE_CDN = f"https://cdn.jsdelivr.net/npm/pyodide@{PYODIDE_VERSION}/"
+PYODIDE_FILES = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "pyodide-lock.json", "python_stdlib.zip"]
+DEVICE_FILES = ["pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]    # what the device supplies
 STATIC = Path(__file__).resolve().parent / "static"
 PACKAGE = Path(__file__).resolve().parent.parent
 # not needed in the browser (terminal UI, PDF ingestion, this builder)
@@ -59,40 +69,61 @@ def package_files() -> dict[str, str]:
     return out
 
 
+def integrity(data: bytes) -> str:
+    """npm's dist.integrity of a tarball."""
+    return "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode("ascii")
+
+
 def fetch_pyodide(tarball: Path | None = None) -> Path:
-    """Pyodide's core files in the local cache (downloaded once from the npm registry)."""
+    """Pyodide's core files in the local cache (downloaded once from the npm registry and
+    checked against the registry's integrity)."""
     cache = cache_dir()
-    if all((cache / n).exists() for n in PYODIDE_FILES + ["stdlib.js"]):
+    if all((cache / n).exists() for n in PYODIDE_FILES):
         return cache
-    cache.mkdir(parents=True, exist_ok=True)
     if tarball is None:
-        print(f"Scarico Pyodide {PYODIDE_VERSION} (circa 10 MB, solo la prima volta)…")
+        print(f"Scarico Pyodide {PYODIDE_VERSION} (circa 6 MB, solo la prima volta)…")
         with urllib.request.urlopen(NPM_TARBALL, timeout=120) as r:
             data = r.read()
     else:
         data = Path(tarball).read_bytes()
+    if integrity(data) != PYODIDE_INTEGRITY:
+        raise RuntimeError(f"il pacchetto non è pyodide-{PYODIDE_VERSION}.tgz del registro npm "
+                           "(impronta SHA-512 diversa)")
+    cache.mkdir(parents=True, exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
-        for name in PYODIDE_FILES + ["python_stdlib.zip"]:
-            member = tar.getmember("package/" + name)
-            blob = tar.extractfile(member).read()
-            if name == "python_stdlib.zip":
-                (cache / "stdlib.js").write_text(
-                    'window.__GAL_STDLIB_B64="' + base64.b64encode(blob).decode("ascii") + '";\n', encoding="ascii")
-            else:
-                (cache / name).write_bytes(blob)
+        for name in PYODIDE_FILES:
+            (cache / name).write_bytes(tar.extractfile(tar.getmember("package/" + name)).read())
     return cache
 
 
-def build(out: Path, tarball: Path | None = None) -> Path:
+def build(out: Path, tarball: Path | None = None, runtime: str = "bundled") -> Path:
+    """runtime 'bundled': Pyodide's files are part of the site (gal web, any static host);
+    'device': the claude.ai page, Pyodide comes from jsdelivr + the student's npm tarball."""
+    if runtime not in ("bundled", "device"):
+        raise ValueError(runtime)
     out = Path(out)
-    (out / "pyodide").mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     src = fetch_pyodide(tarball)
-    for name in PYODIDE_FILES + ["stdlib.js"]:
-        shutil.copyfile(src / name, out / "pyodide" / name)
+    if runtime == "bundled":
+        (out / "pyodide").mkdir(exist_ok=True)
+        for name in PYODIDE_FILES:
+            if name == "python_stdlib.zip":         # artifact hosting serves no .zip: a script instead
+                blob = (src / name).read_bytes()
+                (out / "pyodide" / "stdlib.js").write_text(
+                    'window.__GAL_STDLIB_B64="' + base64.b64encode(blob).decode("ascii") + '";\n', encoding="ascii")
+            else:
+                shutil.copyfile(src / name, out / "pyodide" / name)
+        rt = {"mode": "bundled", "version": PYODIDE_VERSION}
+    else:
+        rt = {"mode": "device", "version": PYODIDE_VERSION, "cdn": PYODIDE_CDN,
+              "tarball": NPM_TARBALL, "integrity": PYODIDE_INTEGRITY,
+              "files": {n: {"sha256": hashlib.sha256((src / n).read_bytes()).hexdigest(),
+                            "size": (src / n).stat().st_size} for n in DEVICE_FILES}}
     files = package_files()
     digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:12]
     (out / "gal-bundle.js").write_text(
         "window.GAL_BUILD=" + json.dumps(digest) + ";\nwindow.GAL_PYODIDE=" + json.dumps(PYODIDE_VERSION) +
+        ";\nwindow.GAL_RUNTIME=" + json.dumps(rt) +
         ";\nwindow.GAL_FILES=" + json.dumps(files, ensure_ascii=False) + ";\n", encoding="utf-8")
     shutil.copyfile(STATIC / "app.js", out / "app.js")
     page = (STATIC / "page.html").read_text(encoding="utf-8")
@@ -192,14 +223,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--out", default=None, help="cartella del sito costruito (default: dentro ~/.gal_trainer)")
     ap.add_argument("--build-only", action="store_true", help="costruisci il sito senza avviare il server")
+    ap.add_argument("--artifact", action="store_true",
+                    help="variante per la pagina claude.ai: senza i file di Pyodide (li fornisce il dispositivo)")
     ap.add_argument("--no-open", action="store_true", help="non aprire il browser")
     ap.add_argument("--pyodide-tarball", default=None, help="pacchetto npm di Pyodide già scaricato (.tgz)")
     ap.add_argument("--profile", default=None, help="profilo del terminale da sincronizzare")
     ns = ap.parse_args(argv)
     from ..profile import home_dir
     out = Path(ns.out) if ns.out else home_dir() / "web"
-    build(out, Path(ns.pyodide_tarball) if ns.pyodide_tarball else None)
-    if ns.build_only:
+    build(out, Path(ns.pyodide_tarball) if ns.pyodide_tarball else None,
+          runtime="device" if ns.artifact else "bundled")
+    if ns.build_only or ns.artifact:
         print(f"Sito costruito in {out.resolve()}")
         return 0
     serve(out, ns.port, not ns.no_open, Path(ns.profile) if ns.profile else None)
