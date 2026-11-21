@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/2026-07 Appello - V2.pdf", sha256 = "a5242e3b9f3b8e9c10b0cba2c51eed070e4d3fda92da7311e8edb10aad051c27", pages = 3 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/Soluzioni/2026-07 Appello - soluzioni.pdf", sha256 = "29151b8a7e4ece105de603d53e5a0ad819ffab02503b59caebd0ac729aa6fc62", pages = 12, role = "solutions" },
 ]
-note = "Keys of Parte I from the official solutions. Exercise points are not printed: the 22 points are split evenly over the sub-questions."
+note = "Risposte della Parte I dalle soluzioni ufficiali. I punti degli esercizi non sono stampati: i 22 punti sono divisi in parti uguali fra le sotto-domande."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "Frapporti", version = "V2", points_estimated = true }
 
 # ================================================================ Parte I
@@ -23,7 +23,7 @@ text = "Sia U = {(x, y, z, w)ᵀ ∈ R⁴ : x − y + z = 1, y + z = 0}. Allora:
 [item.data]
 options = ["U non è un sottospazio vettoriale.", "U è un sottospazio vettoriale con dim U = 1.", "U è un sottospazio vettoriale con dim U = 2.", "U è un sottospazio vettoriale con dim U = 3."]
 correct = "a"
-why = "0 ∉ U (0 − 0 + 0 ≠ 1): the system is not homogeneous, U is an affine subspace, not a vector subspace."
+why = "0 ∉ U (0 − 0 + 0 ≠ 1): il sistema non è omogeneo, U è un sottospazio affine, non un sottospazio vettoriale."
 
 [[item]]
 id = "P2607AV2-D2"
@@ -37,7 +37,7 @@ text = "Data una matrice M ∈ M_R(n, n), quale delle seguenti matrici è sicura
 [item.data]
 options = ["M + Mᵀ", "M² − M", "−M", "M − Mᵀ"]
 correct = "a"
-why = "(M + Mᵀ)ᵀ = Mᵀ + M. M − Mᵀ is antisymmetric; the others are symmetric only if M is."
+why = "(M + Mᵀ)ᵀ = Mᵀ + M. M − Mᵀ è antisimmetrica; le altre sono simmetriche solo se lo è M."
 
 [[item]]
 id = "P2607AV2-D3"
@@ -51,7 +51,7 @@ text = "Sia L_A: R³ → R⁴ un'applicazione lineare con rg(L_A) = 2. Allora:"
 [item.data]
 options = ["dim ker(L_A) = 2.", "L_A è suriettiva.", "dim ker(L_A) = 1.", "L_A è iniettiva."]
 correct = "c"
-why = "Nullità + rango: dim ker = 3 − 2 = 1 (not injective); dim Im = 2 < 4 (not surjective)."
+why = "Nullità + rango: dim ker = 3 − 2 = 1 (non iniettiva); dim Im = 2 < 4 (non suriettiva)."
 
 [[item]]
 id = "P2607AV2-D4"
@@ -79,7 +79,7 @@ text = "Nello spazio vettoriale V = R⁵, quale delle seguenti affermazioni è v
 [item.data]
 options = ["Qualsiasi insieme di 6 vettori di V è linearmente dipendente.", "Qualsiasi insieme di 5 vettori di V è una base di V.", "Qualsiasi insieme di 4 vettori di V è linearmente indipendente.", "Qualsiasi insieme di 3 vettori di V è linearmente dipendente."]
 correct = "a"
-why = "dim V = 5: more than 5 vectors are always dependent. The others fail e.g. for sets containing 0."
+why = "dim V = 5: più di 5 vettori sono sempre dipendenti. Le altre falliscono ad es. per insiemi che contengono 0."
 
 [[item]]
 id = "P2607AV2-D6"
@@ -93,7 +93,7 @@ text = "Data la matrice M = (1 1 2 2; 2 2 4 4; 3 3 0 0; 5 5 0 0). Una riduzione 
 [item.data]
 options = ["(1 1 0 0; 0 0 2 2; 0 0 0 0; 0 0 0 0)", "(0 0 1 1; 2 2 0 0; 0 0 0 0; 0 0 0 0)", "(1 1 2 2; 0 2 4 0; 0 0 0 0; 0 0 0 0)", "(1 0 0 2; 0 2 0 2; 0 0 3 3; 0 0 0 0)"]
 correct = "a"
-why = "Row space = Span((1,1,2,2), (1,1,0,0)) = Span((1,1,0,0), (0,0,2,2)), rank 2: A is in echelon form with the same rows space. B is not in echelon form, C and D have different row spaces."
+why = "Spazio delle righe = Span((1,1,2,2), (1,1,0,0)) = Span((1,1,0,0), (0,0,2,2)), rango 2: A è in forma a scala con lo stesso spazio delle righe. B non è in forma a scala, C e D hanno spazi delle righe diversi."
 
 [[item]]
 id = "P2607AV2-D7"
@@ -107,7 +107,7 @@ text = "La forma quadratica associata alla matrice (0 1 0; 1 0 0; 0 0 2) ha segn
 [item.data]
 options = ["(1, 2, 0)", "(2, 1, 0)", "(1, 1, 1)", "(3, 0, 0)"]
 correct = "b"
-why = "Eigenvalues 1, −1 (from the block (0 1; 1 0)) and 2: (n+, n−, n0) = (2, 1, 0)."
+why = "Autovalori 1, −1 (dal blocco (0 1; 1 0)) e 2: (n+, n−, n0) = (2, 1, 0)."
 
 [[item]]
 id = "P2607AV2-D8"
@@ -121,7 +121,7 @@ text = "Sia A ∈ M_R(3, 3) con polinomio caratteristico p_A(x) = (x − 1)²(x 
 [item.data]
 options = ["A ha tre autovalori distinti.", "A non è diagonalizzabile.", "A è simmetrica.", "A è diagonalizzabile."]
 correct = "b"
-why = "mg(1) = 1 < 2 = ma(1): not diagonalisable (and so not symmetric, by the spectral theorem)."
+why = "mg(1) = 1 < 2 = ma(1): non diagonalizzabile (e quindi non simmetrica, per il teorema spettrale)."
 
 [[item]]
 id = "P2607AV2-D9"
@@ -135,7 +135,7 @@ text = "Sia M ∈ M_R(3, 3) una matrice con det M = 0. Quale affermazione è sic
 [item.data]
 options = ["Nessuna delle altre risposte è corretta.", "Una riga di M contiene solo zeri.", "Due colonne di M sono proporzionali.", "Una colonna di M è combinazione lineare delle altre due."]
 correct = "d"
-why = "det M = 0 ⇔ the columns are dependent: c1α + c2β + c3γ = 0 with some coefficient ≠ 0, so that column is a combination of the others. B and C are sufficient, not necessary."
+why = "det M = 0 ⇔ le colonne sono dipendenti: c1α + c2β + c3γ = 0 con qualche coefficiente ≠ 0, quindi quella colonna è combinazione delle altre. B e C sono sufficienti, non necessarie."
 
 [[item]]
 id = "P2607AV2-D10"
@@ -186,9 +186,9 @@ task = "open"
 text = "iii) Scrivere una base ortonormale di R³ formata da autovettori di A e la matrice diagonale associata in tale base."
 [item.data]
 solution = """
-A is symmetric: eigenspaces of distinct eigenvalues are orthogonal. V_0 = Span((0, 1, 1)), V_1 = Span((1, 0, 0)), V_2 = Span((0, 1, −1)).
-B = {(0, 1/√2, 1/√2), (1, 0, 0), (0, 1/√2, −1/√2)} is an orthonormal basis of eigenvectors and
-M^B_B(L_A) = D = diag(0, 1, 2) = PᵀAP, with P orthogonal (columns = vectors of B)."""
+A è simmetrica: autospazi di autovalori distinti sono ortogonali. V_0 = Span((0, 1, 1)), V_1 = Span((1, 0, 0)), V_2 = Span((0, 1, −1)).
+B = {(0, 1/√2, 1/√2), (1, 0, 0), (0, 1/√2, −1/√2)} è una base ortonormale di autovettori e
+M^B_B(L_A) = D = diag(0, 1, 2) = PᵀAP, con P ortogonale (colonne = vettori di B)."""
 
 [[item]]
 id = "P2607AV2-E1iv"
@@ -201,8 +201,8 @@ task = "open"
 text = "iv) Determinare la forma canonica metrica della quadrica Q := {x ∈ R³ : xᵀAx = 0}."
 [item.data]
 solution = """
-With x = Py: 0 = xᵀAx = yᵀDy = 0·y0² + y1² + 2y2², i.e. the metric canonical form y1² + 2y2² = 0
-(only the points with y1 = y2 = 0: a line through the origin)."""
+Con x = Py: 0 = xᵀAx = yᵀDy = 0·y0² + y1² + 2y2², cioè la forma canonica metrica y1² + 2y2² = 0
+(solo i punti con y1 = y2 = 0: una retta per l'origine)."""
 
 [[item]]
 id = "P2607AV2-E2i"
@@ -249,7 +249,7 @@ task = "open"
 setup = "Per a, b ∈ R, sia M_a,b = (1 a; 0 b) ∈ M_R(2, 2) e si ponga S = {M_a,b : a, b ∈ R}."
 text = "i) Si verifichi che M_a,b · M_c,d ∈ S per ogni a, b, c, d ∈ R, scrivendo esplicitamente M_a,b · M_c,d nella forma M_α,β."
 [item.data]
-solution = "(1 a; 0 b)(1 c; 0 d) = (1 c + ad; 0 bd) = M_α,β with α = c + ad, β = bd."
+solution = "(1 a; 0 b)(1 c; 0 d) = (1 c + ad; 0 bd) = M_α,β con α = c + ad, β = bd."
 
 [[item]]
 id = "P2607AV2-E3ii"
@@ -259,10 +259,10 @@ points = 1.83
 topic = "inverse"
 page = 3
 task = "values"
-text = "ii) Si determini per quali a, b ∈ R la matrice M_a,b è invertibile. (Give the value of b for which it is NOT invertible; a plays no role.)"
+text = "ii) Si determini per quali a, b ∈ R la matrice M_a,b è invertibile. (Dai il valore di b per cui NON è invertibile; a non conta.)"
 [item.data]
-answers = [["b such that M_a,b is NOT invertible", 0]]
-why = "det M_a,b = 1·b − a·0 = b: invertible ⇔ b ≠ 0, for every a."
+answers = [["b tale che M_a,b NON sia invertibile", 0]]
+why = "det M_a,b = 1·b − a·0 = b: invertibile ⇔ b ≠ 0, per ogni a."
 
 [[item]]
 id = "P2607AV2-E3iii"
@@ -286,7 +286,7 @@ task = "open"
 text = "iv) Si determini al variare dei parametri a, b, c, d ∈ R, quante matrici X ∈ M_R(2, 2) soddisfano l'equazione M_a,b · X = M_c,d."
 [item.data]
 solution = """
-M_a,b·X = (x + ay  z + aw; by  bw) = (1 c; 0 d): the system x + ay = 1, z + aw = c, by = 0, bw = d.
-• b ≠ 0: rank 4 → exactly one solution (X = M_a,b⁻¹ M_c,d).
-• b = 0, d = 0: rank 2 = rank of the complete matrix → infinitely many (∞², y and w free).
-• b = 0, d ≠ 0: 0 = d is impossible → no solutions."""
+M_a,b·X = (x + ay  z + aw; by  bw) = (1 c; 0 d): il sistema x + ay = 1, z + aw = c, by = 0, bw = d.
+• b ≠ 0: rango 4 → esattamente una soluzione (X = M_a,b⁻¹ M_c,d).
+• b = 0, d = 0: rango 2 = rango della matrice completa → infinite (∞², y e w libere).
+• b = 0, d ≠ 0: 0 = d è impossibile → nessuna soluzione."""

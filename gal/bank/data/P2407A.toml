@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2023-2024 (altro docente)/2024-07 Appello - Parte A.pdf", sha256 = "2dadf03a27c152781fa13b3af40d677d180771a87b4d55828c4ad46b94cdd0d8", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2023-2024 (altro docente)/2024-07 Appello - Parte B.pdf", sha256 = "0c7bac64af30912d443f7d45765d7ccdbff5f3270f69ec232f45f2f929f6de30", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Quali tra le seguenti applicazioni L: R² → R² è lineare:"
 [item.data]
 options = ["L(x, y) = (x + 1, y)", "L(x, y) = (x², y)", "L(x, y) = (x + y, x − y)", "L(x, y) = (x, y + 2)"]
 correct = "c"
-why = "Only (x + y, x − y) is given by a matrix, (1 1; 1 −1). A and D do not send 0 to 0; x² is not additive."
+why = "Solo (x + y, x − y) è data da una matrice, (1 1; 1 −1). A e D non mandano 0 in 0; x² non è additiva."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "Data una matrice A ∈ Mat_R(3, 3) e λ ∈ R allora"
 [item.data]
 options = ["det(λA) = det(A)", "det(λA) = λdet(A)", "det(λA) = √λ det(A)", "det(λA) = λ³det(A)"]
 correct = "d"
-why = "Each of the 3 rows is multiplied by λ: det(λA) = λ³ det A."
+why = "Ognuna delle 3 righe viene moltiplicata per λ: det(λA) = λ³ det A."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "L'equazione parametrica del sottospazio affine V = {(x, y) ∈ R² : x +
 [item.data]
 options = ["(0, 1) + t(3, 0)", "(3, 0) + t(−2, 1)", "(2, 4) + t(1, 1)", "nessuna delle precedenti"]
 correct = "b"
-why = "(3, 0) satisfies the equation and (−2, 1) solves x + 2y = 0. (0, 1) and (2, 4) are not on V."
+why = "(3, 0) soddisfa l'equazione e (−2, 1) risolve x + 2y = 0. (0, 1) e (2, 4) non stanno su V."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "Nello spazio vettoriale R[t]_≤3 si considerino le basi B = {1, t, t²,
 [item.data]
 options = ["(1/2 −1/2 1/2 1; 0 1 0 0; 0 0 1 0; 0 0 0 1)", "(1 −1 1 1; 0 1/2 0 0; 0 0 1/2 0; 0 0 0 1)", "(1 0 0 1; 0 1/2 0 0; 0 0 1/2 0; 0 0 0 3)", "(2 0 0 1; 0 1/2 0 0; 0 0 1 0; 0 0 0 3)"]
 correct = "a"
-why = "Columns = C-coordinates of B: 1 = ½·2; t = (t + 1) − ½·2; t² = (t² − 1) + ½·2; t³ + 1 = (t³ − 1) + 2."
+why = "Colonne = coordinate rispetto a C di B: 1 = ½·2; t = (t + 1) − ½·2; t² = (t² − 1) + ½·2; t³ + 1 = (t³ − 1) + 2."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "L'insieme dei vettori v = (v1, v2) ∈ R² tali che v1v2 = 0"
 [item.data]
 options = ["non contiene l'elemento neutro di R²", "non è chiuso rispetto alla somma", "non è chiuso rispetto al prodotto per uno scalare", "è un sottospazio di R²"]
 correct = "b"
-why = "It is the union of the two axes: (1, 0) + (0, 1) = (1, 1) is outside. It contains 0 and is closed under scalars."
+why = "È l'unione dei due assi: (1, 0) + (0, 1) = (1, 1) sta fuori. Contiene 0 ed è chiuso rispetto agli scalari."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "Un'applicazione lineare da Mat_R(2, 15) in R[t]_≤30"
 [item.data]
 options = ["può essere iniettiva", "non può esistere", "può essere invertibile", "può essere suriettiva"]
 correct = "a"
-why = "dim Mat(2, 15) = 30 < 31 = dim R[t]_≤30: it can be injective (rank 30) but never surjective or invertible."
+why = "dim Mat(2, 15) = 30 < 31 = dim R[t]_≤30: può essere iniettiva (rango 30) ma mai suriettiva o invertibile."
 
 
 [[item]]
@@ -143,7 +143,7 @@ text = "Le matrici A = (0 1; 0 0) e B = (0 0; 1 0)"
 [item.data]
 options = ["sono entrambe diagonalizzabili", "hanno uguali autospazi", "sono simili", "commutano rispetto al prodotto"]
 correct = "c"
-why = "B = PAP⁻¹ with P = (0 1; 1 0) (swap the basis vectors). Neither is diagonalisable (nilpotent, ≠ O); V_0(A) = Span(e1), V_0(B) = Span(e2); AB = (1 0; 0 0) ≠ BA."
+why = "B = PAP⁻¹ con P = (0 1; 1 0) (scambia i vettori della base). Nessuna delle due è diagonalizzabile (nilpotenti, ≠ O); V_0(A) = Span(e1), V_0(B) = Span(e2); AB = (1 0; 0 0) ≠ BA."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "Dati U = {(x, y, z) ∈ R³ : x + z = 0} e V = Span{e1 − e2, e1 − e3
 [item.data]
 options = ["dim(U ∩ V) = 3", "dim(U ∩ V) = 2", "dim(U ∩ V) = 1", "dim(U ∩ V) = 0"]
 correct = "c"
-why = "V = {x + y + z = 0}. U ∩ V: x + z = 0 and x + y + z = 0 ⇒ y = 0, z = −x: Span((1, 0, −1)), dimension 1."
+why = "V = {x + y + z = 0}. U ∩ V: x + z = 0 e x + y + z = 0 ⇒ y = 0, z = −x: Span((1, 0, −1)), dimensione 1."
 
 
 [[item]]
@@ -199,11 +199,11 @@ points = 2
 topic = "vector_spaces"
 page = 2
 task = "open"
-setup = "Considerare H = {p(t) ∈ R[t]_≤3 : p(1) = p(2)}. (For p = a + bt + ct² + dt³: p ∈ H ⇔ b + 3c + 7d = 0; coordinates w.r.t. {1, t, t², t³}.)"
+setup = "Considerare H = {p(t) ∈ R[t]_≤3 : p(1) = p(2)}. (Per p = a + bt + ct² + dt³: p ∈ H ⇔ b + 3c + 7d = 0; coordinate rispetto a {1, t, t², t³}.)"
 text = "a) Dimostrare che H è un sottospazio vettoriale."
 [item.data]
 solution = """
-H = ker of the linear map p ↦ p(1) − p(2) (evaluation is linear), hence a subspace. Directly: 0 ∈ H, and if p(1) = p(2), q(1) = q(2) then (αp + βq)(1) = (αp + βq)(2)."""
+H = ker dell'applicazione lineare p ↦ p(1) − p(2) (la valutazione è lineare), quindi un sottospazio. Direttamente: 0 ∈ H, e se p(1) = p(2), q(1) = q(2) allora (αp + βq)(1) = (αp + βq)(2)."""
 
 
 [[item]]
@@ -254,7 +254,7 @@ setup = "Per k ∈ R \\ {−2} si considerino gli endomorfismi T_k: R³ → R³ 
 text = "a) Determinare M^{E,E}_{T_k}, la matrice rappresentativa di T_k rispetto alla base canonica."
 [item.data]
 solution = """
-Since (1, 1, k) ∉ π (k ≠ −2), R³ = π ⊕ Span(v), v = (1, 1, k). With n = (1, 1, 1): T_k(x) = 2 (⟨n, x⟩/⟨n, v⟩) v, so
+Poiché (1, 1, k) ∉ π (k ≠ −2), R³ = π ⊕ Span(v), v = (1, 1, k). Con n = (1, 1, 1): T_k(x) = 2 (⟨n, x⟩/⟨n, v⟩) v, quindi
 M = (2/(k + 2)) · v nᵀ = (2/(k + 2)) (1 1 1; 1 1 1; k k k)."""
 
 
@@ -269,7 +269,7 @@ task = "open"
 text = "b) Mostrare che T_k è diagonalizzabile per ogni k ≠ −2."
 [item.data]
 solution = """
-π (dim 2) ⊆ V_0 and Span(v) ⊆ V_2, and π ⊕ Span(v) = R³ because v ∉ π: a basis of eigenvectors exists (eigenvalues 0, 0, 2)."""
+π (dim 2) ⊆ V_0 e Span(v) ⊆ V_2, e π ⊕ Span(v) = R³ perché v ∉ π: esiste una base di autovettori (autovalori 0, 0, 2)."""
 
 
 [[item]]
@@ -281,7 +281,7 @@ topic = "isometries"
 page = 3
 task = "values"
 text = "c) Trovare il parametro k affinché T_k sia ortogonalmente diagonalizzabile."
-data = { answers = [["k", 1]], why = "Orthogonally diagonalisable ⇔ the eigenspaces are orthogonal ⇔ Span(v) = π⊥ = Span((1, 1, 1)) ⇔ k = 1 (then M = (2/3)J is symmetric)." }
+data = { answers = [["k", 1]], why = "Diagonalizzabile ortogonalmente ⇔ gli autospazi sono ortogonali ⇔ Span(v) = π⊥ = Span((1, 1, 1)) ⇔ k = 1 (allora M = (2/3)J è simmetrica)." }
 
 
 [[item]]
@@ -294,7 +294,7 @@ page = 4
 task = "yesno"
 setup = "Data la quadrica Q = {x ∈ R³ : 5x1² + 8x2² + 5x3² + 6x1x3 − 8 = 0}."
 text = "a) Stabilire se la quadrica ammette centro."
-data = { answer = true, why = "No linear terms and the quadratic part A = (5 0 3; 0 8 0; 3 0 5) has det 128 ≠ 0: the unique centre is the origin." }
+data = { answer = true, why = "Nessun termine lineare e la parte quadratica A = (5 0 3; 0 8 0; 3 0 5) ha det 128 ≠ 0: l'unico centro è l'origine." }
 
 
 [[item]]
@@ -308,7 +308,7 @@ task = "open"
 text = "b) Classificare metricamente e affinemente Q."
 [item.data]
 solution = """
-Eigenvalues of A: 8 (eigenvectors (1, 0, 1), (0, 1, 0)) and 2 ((1, 0, −1)). Metric form: 8y1² + 8y2² + 2y3² = 8, i.e. y1² + y2² + y3²/4 = 1: an ellipsoid of rotation (semi-axes 1, 1, 2). Affinely: a real ellipsoid."""
+Autovalori di A: 8 (autovettori (1, 0, 1), (0, 1, 0)) e 2 ((1, 0, −1)). Forma metrica: 8y1² + 8y2² + 2y3² = 8, cioè y1² + y2² + y3²/4 = 1: un ellissoide di rotazione (semiassi 1, 1, 2). Affinemente: un ellissoide reale."""
 
 
 [[item]]
@@ -322,4 +322,4 @@ task = "open"
 text = "c) Determinare le equazioni degli assi di simmetria di Q."
 [item.data]
 solution = """
-Through the centre 0 along the eigenvectors: the rotation axis Span((1, 0, −1)) = {x1 + x3 = 0, x2 = 0}; and every line through 0 in the plane V_8 = {x1 − x3 = 0}, e.g. Span((1, 0, 1)) = {x1 − x3 = 0, x2 = 0} and Span((0, 1, 0)) = {x1 = x3 = 0}."""
+Per il centro 0 lungo gli autovettori: l'asse di rotazione Span((1, 0, −1)) = {x1 + x3 = 0, x2 = 0}; e ogni retta per 0 nel piano V_8 = {x1 − x3 = 0}, es. Span((1, 0, 1)) = {x1 − x3 = 0, x2 = 0} e Span((0, 1, 0)) = {x1 = x3 = 0}."""

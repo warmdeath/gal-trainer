@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2023-2024 (altro docente)/2024-09 Appello - Parte A.pdf", sha256 = "66c97bce7bbf67a798f3cfaa2535f5e460cba3fc906e985c334c43fd99b9fa51", pages = 3 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2023-2024 (altro docente)/2024-09 Appello - Parte B.pdf", sha256 = "8933121614fbcb9d6be072a34b2dcc9db7e636deccb58a9d0b9cf1416995fd9b", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Siano A, B ∈ Mat_R(n, n) e sia λ autovalore per A con relativo autosp
 [item.data]
 options = ["Bv = 0", "Bv ∈ E_λ", "Bv ≠ 0", "Bv ∉ E_λ"]
 correct = "b"
-why = "A(Bv) = B(Av) = B(λv) = λ(Bv): Bv ∈ E_λ (it may be 0, which also lies in E_λ)."
+why = "A(Bv) = B(Av) = B(λv) = λ(Bv): Bv ∈ E_λ (può essere 0, che sta anche lui in E_λ)."
 
 
 [[item]]
@@ -38,7 +38,7 @@ text = "Data una matrice A ∈ Mat_R(3, 3) simmetrica e con rk(A) < 3. Si può d
 [item.data]
 options = ["è definita positiva", "è definita negativa", "sicuramente non è definita positiva", "nessuna delle precedenti"]
 correct = "c"
-why = "rk A < 3 ⇒ there is v ≠ 0 with Av = 0, so vᵀAv = 0: the form is not definite (neither positive nor negative)."
+why = "rk A < 3 ⇒ esiste v ≠ 0 con Av = 0, quindi vᵀAv = 0: la forma non è definita (né positiva né negativa)."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "Sia v = (a, b, c)ᵀ ∈ R³ con ‖v‖ = 1. La matrice A = vvᵀ rappr
 [item.data]
 options = ["0", "1", "2", "3"]
 correct = "b"
-why = "Every column of vvᵀ is a multiple of v and v ≠ 0: rank 1 (its image is Span{v})."
+why = "Ogni colonna di vvᵀ è un multiplo di v e v ≠ 0: rango 1 (la sua immagine è Span{v})."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "Data una matrice A ∈ Mat_R(n, n), sappiamo che A − In è invertibile
 [item.data]
 options = ["la matrice A è ortogonale", "la matrice A è invertibile", "1 non è autovalore di A", "1 è autovalore di A"]
 correct = "c"
-why = "1 is an eigenvalue ⇔ det(A − I) = 0. A itself may be singular (e.g. A = O)."
+why = "1 è un autovalore ⇔ det(A − I) = 0. A stessa può essere singolare (es. A = O)."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "Siano A, B ∈ Mat_R(3, 3) allora"
 [item.data]
 options = ["det(A − B) = det(B − A)", "det(A − B) = −det(B − A)", "det(A − B) = det(A) − det(B)", "det(A − B) = det(B) − det(A)"]
 correct = "b"
-why = "A − B = −(B − A) and det(−M) = (−1)³ det M for 3 × 3 matrices."
+why = "A − B = −(B − A) e det(−M) = (−1)³ det M per matrici 3 × 3."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Si considerino i tre piani π1: ax − z + 1 = 0, π2: ay − z + 1 = 0,
 [item.data]
 options = ["per infiniti valori di a ∈ R i tre piani si incontrano in un solo punto", "per un solo valore di a ∈ R i tre piani si intersecano lungo una retta", "per ogni valore di a ∈ R l'intersezione dei tre piani è vuota", "esiste un valore di a ∈ R per cui i piani coincidono"]
 correct = "d"
-why = "π3 = π1 + π2, so the three planes always share π1 ∩ π2. For a = 0 all three are z = 1: they coincide. For a ≠ 0 they meet in a line (never in a single point)."
+why = "π3 = π1 + π2, quindi i tre piani hanno sempre in comune π1 ∩ π2. Per a = 0 tutti e tre sono z = 1: coincidono. Per a ≠ 0 si incontrano in una retta (mai in un solo punto)."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Si consideri l'insieme S = {(x, y, z)ᵀ ∈ R³ | x² − y² = 1, z = 
 [item.data]
 options = ["S contiene una base di R³", "S contiene un insieme di generatori di R³", "S contiene una base del sottospazio {z = 0}", "S è un sottospazio vettoriale di R³"]
 correct = "c"
-why = "S lies in the plane z = 0 (so no basis or generators of R³) and contains e.g. (1, 0, 0) and (√2, 1, 0), independent: a basis of {z = 0}. 0 ∉ S."
+why = "S sta nel piano z = 0 (quindi niente base né generatori di R³) e contiene ad es. (1, 0, 0) e (√2, 1, 0), indipendenti: una base di {z = 0}. 0 ∉ S."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "Si consideri V = R[t]_≤2 e L: V → V, L(a0 + a1t + a2t²) = a0 + a1 +
 [item.data]
 options = ["L è un endomorfismo diagonalizzabile", "la matrice che rappresenta L rispetto la base {1, t, t²} è ridotta a scala", "la dimensione dell'immagine di L è pari a 2", "la matrice che rappresenta L rispetto la base {1, t, t²} è simmetrica"]
 correct = "b"
-why = "M = (1 1 0; 0 1 2; 0 0 1): upper triangular with nonzero pivots, i.e. in echelon form. Only eigenvalue 1 with M ≠ I: not diagonalisable; rank 3; not symmetric."
+why = "M = (1 1 0; 0 1 2; 0 0 1): triangolare superiore con pivot non nulli, cioè in forma a scala. Unico autovalore 1 con M ≠ I: non diagonalizzabile; rango 3; non simmetrica."
 
 
 [[item]]
@@ -143,7 +143,7 @@ text = "Siano V = Mat_R(2, 2) e W = R³. Allora:"
 [item.data]
 options = ["non esistono applicazioni lineari fra V e W", "non esistono applicazioni lineari iniettive fra V e W", "non esistono funzioni fra V e W", "non esistono applicazioni lineari suriettive fra V e W"]
 correct = "b"
-why = "dim V = 4 > 3 = dim W: every linear map has dim ker ≥ 1. Surjective ones exist."
+why = "dim V = 4 > 3 = dim W: ogni applicazione lineare ha dim ker ≥ 1. Ne esistono di suriettive."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "L'insieme {(x, y) ∈ R² : x² − y² − 2x + 2y = 0} definisce"
 [item.data]
 options = ["una coppia di rette", "una circonferenza reale", "un'iperbole equilatera non degenere", "un punto immaginario"]
 correct = "a"
-why = "(x − 1)² − (y − 1)² = 0 ⇔ (x − y)(x + y − 2) = 0: two (orthogonal) lines."
+why = "(x − 1)² − (y − 1)² = 0 ⇔ (x − y)(x + y − 2) = 0: due rette (ortogonali)."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "Sia T: V → W un'applicazione lineare tra spazi di dimensione finita. A
 [item.data]
 options = ["dim(ker f) < dim(V)", "dim(ker f) ≤ dim(W)", "dim(V) ≥ dim(Im f)", "dim(W) > dim(Im f)"]
 correct = "c"
-why = "Nullità + rango: dim V = dim ker + dim Im ≥ dim Im. The zero map violates A and D; B fails when dim V is large."
+why = "Nullità + rango: dim V = dim ker + dim Im ≥ dim Im. L'applicazione nulla viola A e D; B fallisce quando dim V è grande."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "Sia A ∈ Mat_R(n, n) una matrice diagonalizzabile. Allora"
 [item.data]
 options = ["rk(A) è il numero di autovalori distinti", "rk(A) è la somma delle molteplicità degli autovalori aventi le stesse molteplicità algebriche e geometriche", "rk(A) è la somma delle molteplicità degli autovalori non nulli", "rk(A) è la somma delle molteplicità degli autovalori positivi"]
 correct = "c"
-why = "A ~ D diagonal and rk A = rk D = number of nonzero diagonal entries = n − mg(0) = sum of the multiplicities of the nonzero eigenvalues."
+why = "A ~ D diagonale e rk A = rk D = numero di elementi diagonali non nulli = n − mg(0) = somma delle molteplicità degli autovalori non nulli."
 
 
 [[item]]
@@ -227,7 +227,7 @@ task = "open"
 text = "c) Determinare a quale dei sottospazi precedenti appartiene il vettore (3, 1, −1)."
 [item.data]
 solution = """
-3 + 3·1 = 6 ≠ 0: not in V; 2·3 + 1 − 1 = 6 ≠ 0: not in W, hence not in V ∩ W. It belongs only to V + W = R³."""
+3 + 3·1 = 6 ≠ 0: non sta in V; 2·3 + 1 − 1 = 6 ≠ 0: non sta in W, quindi nemmeno in V ∩ W. Appartiene solo a V + W = R³."""
 
 
 [[item]]
@@ -265,7 +265,7 @@ page = 4
 task = "yesno"
 setup = "Data la quadrica Q = {x ∈ R³ : x1² + x3² + 2x1x3 + 2√2 x1 + 2x2 + 2√2 x3 + 4 = 0}."
 text = "a) Stabilire se la quadrica ammette centro."
-data = { answer = false, why = "Centre: Ax = −b with A = (1 0 1; 0 0 0; 1 0 1), b = (√2, 1, √2): the second equation reads 0 = −1, impossible. No centre." }
+data = { answer = false, why = "Centro: Ax = −b con A = (1 0 1; 0 0 0; 1 0 1), b = (√2, 1, √2): la seconda equazione dice 0 = −1, impossibile. Nessun centro." }
 
 
 [[item]]
@@ -279,7 +279,7 @@ task = "open"
 text = "b) Classificare metricamente e affinemente Q."
 [item.data]
 solution = """
-Q: (x1 + x3)² + 2√2(x1 + x3) + 2x2 + 4 = 0. With u = (x1 + x3)/√2 (orthonormal change): 2u² + 4u + 2x2 + 4 = 0, i.e. 2(u + 1)² + 2(x2 + 1) = 0. Metric canonical form: U² + X = 0 (U = u + 1, X = x2 + 1): a parabolic cylinder (also affinely)."""
+Q: (x1 + x3)² + 2√2(x1 + x3) + 2x2 + 4 = 0. Con u = (x1 + x3)/√2 (cambio ortonormale): 2u² + 4u + 2x2 + 4 = 0, cioè 2(u + 1)² + 2(x2 + 1) = 0. Forma canonica metrica: U² + X = 0 (U = u + 1, X = x2 + 1): un cilindro parabolico (anche affinemente)."""
 
 
 [[item]]

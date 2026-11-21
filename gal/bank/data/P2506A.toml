@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-06 Appello - Parte A.pdf", sha256 = "8c714fb845523afd781592e747a3f63aeab2773811b207f4dcebfcc65103d6d4", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-06 Appello - Parte B.pdf", sha256 = "06df83e9f07716f7f5e7d7c413379a65df78f3c0cab09d9dbad40a6aa076cd13", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Dati due parametri h, k ∈ R, il sistema lineare { x − ky + z = 1 + h
 [item.data]
 options = ["ammette soluzione se h ≠ 0 e k ≠ 1", "non ammette infinite soluzioni per alcun h, k", "ammette sempre soluzione", "ammette soluzione se e solo se h = 0 e k = 1"]
 correct = "a"
-why = "det = h(k − 1): for h ≠ 0, k ≠ 1 there is exactly one solution. For h = 0, k = 1 there are infinitely many (so B is false); for h = 0, k ≠ 1 none (so C, D are false)."
+why = "det = h(k − 1): per h ≠ 0, k ≠ 1 c'è esattamente una soluzione. Per h = 0, k = 1 ce ne sono infinite (quindi B è falsa); per h = 0, k ≠ 1 nessuna (quindi C, D sono false)."
 
 
 [[item]]
@@ -38,7 +38,7 @@ text = "Data una matrice A ∈ Mat_R(4, 3). Possiamo affermare che:"
 [item.data]
 options = ["se le sue colonne sono linearmente indipendenti allora lo sono anche le sue righe", "se le sue righe sono linearmente dipendenti allora lo sono anche le sue colonne", "se tutte le sottomatrici 3 × 3 sono nulle allora rk(A) = 2", "e rk(A) = 3 allora almeno una sottomatrice 2 × 2 non è nulla"]
 correct = "d"
-why = "rk(A) = 3 means some 3 × 3 minor is ≠ 0, and then some 2 × 2 minor of it is ≠ 0 too. 4 rows in R³ are always dependent, so A and B fail; with all 3 × 3 minors zero the rank is ≤ 2, not necessarily 2."
+why = "rk(A) = 3 significa che qualche minore 3 × 3 è ≠ 0, e allora anche qualche suo minore 2 × 2 è ≠ 0. 4 righe in R³ sono sempre dipendenti, quindi A e B sono false; con tutti i minori 3 × 3 nulli il rango è ≤ 2, non per forza 2."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "Nello spazio vettoriale R[x]_≤3, sia W = {p(x) ∈ R[x]_≤3 : p(−1)
 [item.data]
 options = ["W = ∅", "W non è un sottospazio vettoriale di R[x]_≤3", "W è un sottospazio vettoriale di R[x]_≤3 e dim(W) = 0", "nessuna delle altre risposte è corretta"]
 correct = "b"
-why = "p vanishing at −1, 0, 1 is p = a(x³ − x); p′(0) = −a = 1 gives W = {x − x³}: not empty, but 0 ∉ W, so it is not a subspace."
+why = "p che si annulla in −1, 0, 1 è p = a(x³ − x); p′(0) = −a = 1 dà W = {x − x³}: non vuoto, ma 0 ∉ W, quindi non è un sottospazio."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "Sia A ∈ Mat_R(4, 4) una matrice avente polinomio caratteristico χ_A(�
 [item.data]
 options = ["sicuramente A non è diagonalizzabile", "sicuramente A è invertibile", "dim(Col(A)) < 4", "Tr(A) = 0"]
 correct = "c"
-why = "0 is an eigenvalue: det A = 0, rk A = dim Col(A) < 4. Tr A = 0 + 1 − 1 − 1 = −1. A may or may not be diagonalisable (depends on mg(−1))."
+why = "0 è un autovalore: det A = 0, rk A = dim Col(A) < 4. Tr A = 0 + 1 − 1 − 1 = −1. A può essere diagonalizzabile o no (dipende da mg(−1))."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "Sia T: R[x]_≤2 → R[x]_≤2 l'endomorfismo rappresentato, rispetto al
 [item.data]
 options = ["Im(T) = R[x]_≤2", "ker(T) = Span{x²}", "ker(T) ∩ Im(T) = {0}", "ker(T) ∩ Im(T) = {0} e ker(T) + Im(T) = R[x]_2"]
 correct = "b"
-why = "ker of the matrix: (−1, 0, 1), i.e. −(1 + x²) + (1 − x²) = −2x², so ker T = Span{x²}. Im T = Span(2x², x) contains x², so ker ∩ Im ≠ {0}; rank 2, not surjective."
+why = "ker della matrice: (−1, 0, 1), cioè −(1 + x²) + (1 − x²) = −2x², quindi ker T = Span{x²}. Im T = Span(2x², x) contiene x², quindi ker ∩ Im ≠ {0}; rango 2, non suriettiva."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Sia L: Mat_R(2, 3) → Mat_R(3, 3) un'applicazione lineare tale che ker(
 [item.data]
 options = ["dim(Im(L)) = 9", "dim(Im(L)) = 6", "dim(Im(L)) = 4", "dim(Im(L)) = 3"]
 correct = "c"
-why = "The third generator is the first minus the second, so dim ker L = 2 and dim Im L = 6 − 2 = 4 (nullità + rango)."
+why = "Il terzo generatore è il primo meno il secondo, quindi dim ker L = 2 e dim Im L = 6 − 2 = 4 (nullità + rango)."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "Dato il parametro h ∈ R e la matrice A_h = (1 1 + h²; 2 5h). L'operaz
 [item.data]
 options = ["definisce un prodotto scalare per un unico h", "definisce un prodotto scalare per un numero n > 1 di valori distinti di h", "definisce un prodotto scalare per ogni h", "non definisce un prodotto scalare per alcun h"]
 correct = "a"
-why = "Symmetric ⇔ 1 + h² = 2 ⇔ h = ±1. Positive definite: a11 = 1 > 0 and det = 5h − 4 > 0 only for h = 1. So exactly one h."
+why = "Simmetrica ⇔ 1 + h² = 2 ⇔ h = ±1. Definita positiva: a11 = 1 > 0 e det = 5h − 4 > 0 solo per h = 1. Quindi esattamente un h."
 
 
 [[item]]
@@ -143,7 +143,7 @@ text = "Dato R³ con la struttura euclidea canonica, le isometrie f: R³ → R³
 [item.data]
 options = ["una", "due", "nessuna", "infinite"]
 correct = "c"
-why = "An isometry preserves norms, but ‖e1 + e2‖ = √2 ≠ 1 = ‖e3‖: there is none."
+why = "Un'isometria conserva le norme, ma ‖e1 + e2‖ = √2 ≠ 1 = ‖e3‖: non ne esistono."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "Sia A ∈ Mat_R(4, 4) simmetrica con autovalori ±1. Se E_1 = {(x, y, z,
 [item.data]
 options = ["E_−1 = Span{(1, 1, 0, 0), (0, 0, 1, 1), (1, 1, 1, 1)}", "E_−1 = Span{(1, −1, 0, 0), (0, 0, 1, −1)}", "E_−1 = Span{(1, 1, 1, 1)}", "E_−1 non è determinabile"]
 correct = "c"
-why = "A symmetric: eigenspaces are orthogonal and fill R⁴, so E_−1 = E_1⊥ = Span{(1, 1, 1, 1)}."
+why = "A simmetrica: gli autospazi sono ortogonali e riempiono R⁴, quindi E_−1 = E_1⊥ = Span{(1, 1, 1, 1)}."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "Sia A = (C1, C2, C3) una matrice quadrata, dove C1, C2, C3 sono vettori 
 [item.data]
 options = ["det(C1, C2 + C3, C2) = 0", "det(C1, C2 + C3, C2) = det(A)", "det(C1, C2 + C3, C2) = 2det(A)", "det(C1, C2 + C3, C2) = −det(A)"]
 correct = "d"
-why = "Subtract column 3 from column 2: det(C1, C3, C2) = −det(C1, C2, C3)."
+why = "Sottrai la colonna 3 dalla colonna 2: det(C1, C3, C2) = −det(C1, C2, C3)."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "In R² la conica C: x² + 2xy + y² + 2y + 1 = 0 è"
 [item.data]
 options = ["una circonferenza", "una parabola", "un'iperbole", "sono due rette"]
 correct = "b"
-why = "Quadratic part (1 1; 1 1) has det 0 (parabolic type) and the full 3 × 3 matrix (1 1 0; 1 1 1; 0 1 1) has det −1 ≠ 0: a non-degenerate parabola."
+why = "La parte quadratica (1 1; 1 1) ha det 0 (tipo parabolico) e la matrice 3 × 3 completa (1 1 0; 1 1 1; 0 1 1) ha det −1 ≠ 0: una parabola non degenere."
 
 
 [[item]]
@@ -203,7 +203,7 @@ setup = "Considerare l'applicazione T: R[x]_≤2 → Mat_R(2, 2) definita da T(p
 text = "a) Dimostrare che T è un'applicazione lineare."
 [item.data]
 solution = """
-Evaluation and derivative are linear: (αp + βq)(0) = αp(0) + βq(0), (αp + βq)′(1) = αp′(1) + βq′(1), and so on entry by entry, so T(αp + βq) = αT(p) + βT(q)."""
+Valutazione e derivata sono lineari: (αp + βq)(0) = αp(0) + βq(0), (αp + βq)′(1) = αp′(1) + βq′(1), e così via elemento per elemento, quindi T(αp + βq) = αT(p) + βT(q)."""
 
 
 [[item]]
@@ -215,7 +215,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "b) Determinare una base e la dimensione del nucleo e dell'immagine di T."
-data = { A = [[1, 0, 0], [1, 1, 1], [0, 1, 0], [0, 1, 2]], keep = ["base di ker", "base di Im"], coords_note = "coordinates: {1, x, x²} and {E11, E12, E21, E22}" }
+data = { A = [[1, 0, 0], [1, 1, 1], [0, 1, 0], [0, 1, 2]], keep = ["base di ker", "base di Im"], coords_note = "coordinate: {1, x, x²} e {E11, E12, E21, E22}" }
 
 
 [[item]]
@@ -251,7 +251,7 @@ topic = "isometries"
 page = 3
 task = "eigen"
 setup = "Si consideri la forma quadratica in R³ Q(x) = xᵀAx con A = (2 1 1; 1 2 1; 1 1 2)."
-text = "a) Calcolare gli autovalori di A e determinare una base ortonormale di R³ composta da autovettori di A. (Give the eigenvalues and bases of the eigenspaces; then Gram-Schmidt in E_1 and normalise.)"
+text = "a) Calcolare gli autovalori di A e determinare una base ortonormale di R³ composta da autovettori di A. (Dai gli autovalori e le basi degli autospazi; poi Gram-Schmidt in E_1 e normalizza.)"
 data = { A = [[2, 1, 1], [1, 2, 1], [1, 1, 2]], keep = ["spettro", "base di V"] }
 
 
@@ -264,7 +264,7 @@ topic = "projections"
 page = 3
 task = "matexpr"
 text = "b) Determinare la matrice rappresentativa della proiezione ortogonale sull'autospazio E_1."
-data = { matrices = { P = [["2/3", "-1/3", "-1/3"], ["-1/3", "2/3", "-1/3"], ["-1/3", "-1/3", "2/3"]] }, exprs = ["P"], labels = ["matrix of π_E1"], show = false }
+data = { matrices = { P = [["2/3", "-1/3", "-1/3"], ["-1/3", "2/3", "-1/3"], ["-1/3", "-1/3", "2/3"]] }, exprs = ["P"], labels = ["matrice di π_E1"], show = false }
 
 
 [[item]]
@@ -291,7 +291,7 @@ topic = "isometries"
 page = 3
 task = "values"
 text = "d) Determinare la segnatura della forma quadratica Q(x) e scriverne la forma canonica di Sylvester. (Signature (n+, n−, n0).)"
-data = { answers = [["n+", 3], ["n−", 0], ["n0", 0]], why = "Eigenvalues 1, 1, 4 > 0: Q is positive definite, signature (3, 0, 0), Sylvester canonical form y1² + y2² + y3²." }
+data = { answers = [["n+", 3], ["n−", 0], ["n0", 0]], why = "Autovalori 1, 1, 4 > 0: Q è definita positiva, segnatura (3, 0, 0), forma canonica di Sylvester y1² + y2² + y3²." }
 
 
 [[item]]
@@ -306,7 +306,7 @@ setup = "Considerare la quadrica Q = {x ∈ R³ : Q(x) = 4}, dove Q è la forma 
 text = "a) Classificare Q metricamente. Stabilire se si tratta di una quadrica di rotazione e in caso affermativo trovarne l'asse di rotazione."
 [item.data]
 solution = """
-In the orthonormal eigenbasis: y1² + y2² + 4y3² = 4, i.e. y1²/4 + y2²/4 + y3² = 1: a real ellipsoid. Two equal semi-axes (eigenvalue 1 double): an ellipsoid of rotation, with axis the eigenline E_4 = Span((1, 1, 1)) through the origin."""
+Nella base ortonormale di autovettori: y1² + y2² + 4y3² = 4, cioè y1²/4 + y2²/4 + y3² = 1: un ellissoide reale. Due semiassi uguali (autovalore 1 doppio): un ellissoide di rotazione, con asse l'autoretta E_4 = Span((1, 1, 1)) per l'origine."""
 
 
 [[item]]
@@ -320,4 +320,4 @@ task = "open"
 text = "b) Classificare metricamente la conica ottenuta intersecando la quadrica Q con il piano {x1 = 0}."
 [item.data]
 solution = """
-x1 = 0: 2x2² + 2x2x3 + 2x3² = 4, i.e. x2² + x2x3 + x3² = 2, matrix (1 1/2; 1/2 1) with eigenvalues 3/2, 1/2: (3/2)u² + (1/2)v² = 2, i.e. u²/(4/3) + v²/4 = 1, a real ellipse."""
+x1 = 0: 2x2² + 2x2x3 + 2x3² = 4, cioè x2² + x2x3 + x3² = 2, matrice (1 1/2; 1/2 1) con autovalori 3/2, 1/2: (3/2)u² + (1/2)v² = 2, cioè u²/(4/3) + v²/4 = 1, un'ellisse reale."""

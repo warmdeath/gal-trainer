@@ -6,7 +6,7 @@ date = "2024-11-15"
 files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2024-11 Itinere 1 - Parte A (versione A).pdf", sha256 = "b597d2f4bf8c9913c44ad993398e999b94cf18cc4de401d28dfe21c5dedcc9e1", pages = 5 },
 ]
-note = "Previous lecturer's first itinere, test part only (12 questions, 1 point each; the score is also shown out of 16). No official solutions: keys worked out and checked by the trainer."
+note = "Prima prova in itinere del docente precedente, solo la parte di test (12 domande, 1 punto ciascuna; il punteggio è mostrato anche su 16). Nessuna soluzione ufficiale: le risposte sono state ricavate e verificate dal trainer."
 paper = { format = "itinere", minutes = 60, points = 16, lecturer = "altro docente", half = 1 }
 
 
@@ -22,7 +22,7 @@ text = "Dato il parametro h ∈ R, considerare il sistema lineare { x + hy + z =
 [item.data]
 options = ["non ammette soluzioni", "ammette unica soluzione", "ammette esattamente due soluzioni", "ammette infinite soluzioni"]
 correct = "d"
-why = "Homogeneous (always solvable), and the third equation is the sum of the first two: det = 0 for every h, so for every h there are infinitely many solutions."
+why = "Omogeneo (sempre risolubile), e la terza equazione è la somma delle prime due: det = 0 per ogni h, quindi per ogni h ci sono infinite soluzioni."
 
 
 [[item]]
@@ -37,7 +37,7 @@ text = "Quale dei seguenti sottoinsiemi di V = Mat_R(3, 3) definisce un sottospa
 [item.data]
 options = ["U = {A ∈ V | r(A) = 0}", "U = {A ∈ V | r(A) > 0}", "U = {A ∈ V | r(A) < 3}", "U = {A ∈ V | r(A) = 3}"]
 correct = "a"
-why = "r(A) = 0 ⇔ A = O: U = {O}, the zero subspace. The others miss O or are not closed under sum (E11 + E22 + E33 has rank 3)."
+why = "r(A) = 0 ⇔ A = O: U = {O}, il sottospazio nullo. Gli altri non contengono O o non sono chiusi rispetto alla somma (E11 + E22 + E33 ha rango 3)."
 
 
 [[item]]
@@ -67,7 +67,7 @@ text = "In R² le rette r1: x + y = 0, r2: x + y − 4 = 0, r3 = {(1, 1) + t(1, 
 [item.data]
 options = ["si intersecano in un punto", "sono a coppie intersecanti", "sono tutte parallele", "sono sghembe"]
 correct = "c"
-why = "All three have direction (1, −1) (normal (1, 1)) and they are distinct: parallel."
+why = "Tutte e tre hanno direzione (1, −1) (normale (1, 1)) e sono distinte: parallele."
 
 
 [[item]]
@@ -82,7 +82,7 @@ text = "Date due matrici A ∈ Mat_R(2, 2) e B ∈ Mat_R(3, 2) quale operazione 
 [item.data]
 options = ["A + B", "AB", "BA", "BᵀA"]
 correct = "c"
-why = "BA = (3 × 2)(2 × 2) = 3 × 2. AB needs 2 = 3; BᵀA = (2 × 3)(2 × 2) is not defined."
+why = "BA = (3 × 2)(2 × 2) = 3 × 2. AB richiederebbe 2 = 3; BᵀA = (2 × 3)(2 × 2) non è definito."
 
 
 [[item]]
@@ -97,7 +97,7 @@ text = "Data la matrice A = (1 k 0 1; k 0 0 −1; 1 0 −1 0; 0 1 0 2k) con k �
 [item.data]
 options = ["rk(A) = 2 per k = 1", "rk(A) = 3 per k = 1", "rk(A) = 3 per k ≠ 1", "rk(A) ≠ 4 per ogni k ∈ R"]
 correct = "b"
-why = "det A = (k − 1)(2k² + 2k + 1), zero only for k = 1, where the rank is 3; for k ≠ 1 the rank is 4."
+why = "det A = (k − 1)(2k² + 2k + 1), nullo solo per k = 1, dove il rango è 3; per k ≠ 1 il rango è 4."
 
 
 [[item]]
@@ -112,7 +112,7 @@ text = "Sia L: R² → R³ la funzione definita da L(x, y) = (x + y, 2x − 3y, 
 [item.data]
 options = ["L non è un'applicazione lineare", "dim Im(L) = 1", "dim Im(L) = 2", "dim Im(L) = 3"]
 correct = "c"
-why = "L is linear with matrix (1 1; 2 −3; 0 1) of rank 2 (dim Im ≤ dim R² = 2)."
+why = "L è lineare con matrice (1 1; 2 −3; 0 1) di rango 2 (dim Im ≤ dim R² = 2)."
 
 
 [[item]]
@@ -127,7 +127,7 @@ text = "La matrice (1 0 1; 1 1 2; 0 2 1)"
 [item.data]
 options = ["ha inversa (3 1 1; 1 −1 1; −2 −2 −1)", "ha inversa (3 −2 1; 1 −1 1; −2 2 −1)", "ha inversa (3 −2 1; 2 −2 1; −2 2 −1)", "non è invertibile"]
 correct = "b"
-why = "det = 1(1 − 4) − 0 + 1(2 − 0) = −1; the adjugate gives (3 −2 1; 1 −1 1; −2 2 −1) (check: A·A⁻¹ = I)."
+why = "det = 1(1 − 4) − 0 + 1(2 − 0) = −1; l'aggiunta dà (3 −2 1; 1 −1 1; −2 2 −1) (verifica: A·A⁻¹ = I)."
 
 
 [[item]]
@@ -142,7 +142,7 @@ text = "In R[x]_≤2 si consideri la base canonica E = {1, x, x²} e sia L(a + b
 [item.data]
 options = ["(1 2 2; 0 1 4; 0 0 1)", "(1 0 0; 2 1 0; 2 4 1)", "(1 2 2; 2 1 4; 2 4 1)", "(1 0 0; 0 3 0; 0 0 7)"]
 correct = "a"
-why = "Columns = coordinates of L(1) = 1, L(x) = 2 + x, L(x²) = 2 + 4x + x²."
+why = "Colonne = coordinate di L(1) = 1, L(x) = 2 + x, L(x²) = 2 + 4x + x²."
 
 
 [[item]]
@@ -157,7 +157,7 @@ text = "Sia B = {(1 0; 0 0), (1 1; 0 0), (1 1; 1 0), (1 1; 1 1)} una base per Ma
 [item.data]
 options = ["F(0 1; 1 0) = (5 1; 3 0)", "F(0 1; 1 0) = (5 3; 1 0)", "F(0 1; 1 0) = (2 2; 1 0)", "F(0 1; 1 0) = (1 2; 1 0)"]
 correct = "b"
-why = "(0 1; 1 0) = −B1 + B3: coordinates (−1, 0, 1, 0); M·(−1, 0, 1, 0)ᵀ = (2, 2, 1, 0), so F(0 1; 1 0) = 2B1 + 2B2 + B3 = (5 3; 1 0)."
+why = "(0 1; 1 0) = −B1 + B3: coordinate (−1, 0, 1, 0); M·(−1, 0, 1, 0)ᵀ = (2, 2, 1, 0), quindi F(0 1; 1 0) = 2B1 + 2B2 + B3 = (5 3; 1 0)."
 
 
 [[item]]
@@ -172,7 +172,7 @@ text = "Le rette r = {(x, y, z) ∈ R³ : x − y + z = 2x − y − z + 3 = 0} 
 [item.data]
 options = ["sono sghembe", "sono incidenti", "sono coincidenti", "sono parallele"]
 correct = "b"
-why = "r has direction (1, −1, 1) × (2, −1, −1) = (2, 3, 1), not parallel to (2, −3, −1). The point (−1, 0, 1) of s (t = 0) satisfies both equations of r: they meet there."
+why = "r ha direzione (1, −1, 1) × (2, −1, −1) = (2, 3, 1), non parallela a (2, −3, −1). Il punto (−1, 0, 1) di s (t = 0) soddisfa entrambe le equazioni di r: si incontrano lì."
 
 
 [[item]]
@@ -187,4 +187,4 @@ text = "In R³ siano U = Span{(0, 1, 0), (1, 0, 1), (1, 2, 1)} e W = {(x, y, z) 
 [item.data]
 options = ["dim(U ∩ W) = 2 e dim(U + W) = 2", "dim(U ∩ W) = 2 e dim(U + W) = 3", "dim(U ∩ W) = 1 e dim(U + W) = 3", "dim(U ∩ W) = 0 e dim(U + W) = 4"]
 correct = "a"
-why = "(1, 2, 1) = 2(0, 1, 0) + (1, 0, 1): dim U = 2 and both generators satisfy x = z, so U = W = U ∩ W = U + W, of dimension 2."
+why = "(1, 2, 1) = 2(0, 1, 0) + (1, 0, 1): dim U = 2 ed entrambi i generatori soddisfano x = z, quindi U = W = U ∩ W = U + W, di dimensione 2."

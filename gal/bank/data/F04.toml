@@ -71,9 +71,9 @@ Per ciascuno dei seguenti sottospazi di M_K(4) si trovi una base e la dimensione
 matrici diagonali, triangolari superiori, triangolari inferiori, simmetriche, anti-simmetriche (A = −Aᵀ)."""
 [item.data]
 answers = [["dim diagonal", 4], ["dim upper triangular", 10], ["dim lower triangular", 10], ["dim symmetric", 10], ["dim antisymmetric", 6]]
-why = """Bases (E_ij = matrix with a single 1 in position (i,j)):
-diagonal: E11, E22, E33, E44 (4).  Upper: E_ij with i ≤ j (4 + 3 + 2 + 1 = 10).  Lower: E_ij with i ≥ j (10).
-Symmetric: E_ii (4) and E_ij + E_ji for i < j (6): 10.  Antisymmetric: the diagonal is 0, basis E_ij − E_ji for i < j: 6."""
+why = """Basi (E_ij = matrice con un solo 1 in posizione (i,j)):
+diagonali: E11, E22, E33, E44 (4).  Triangolari superiori: E_ij con i ≤ j (4 + 3 + 2 + 1 = 10).  Inferiori: E_ij con i ≥ j (10).
+Simmetriche: E_ii (4) ed E_ij + E_ji per i < j (6): 10.  Antisimmetriche: la diagonale è 0, base E_ij − E_ji per i < j: 6."""
 
 # ---------------------------------------------------------------- Esercizio 3
 [[item]]
@@ -83,7 +83,7 @@ topic = "bases"
 page = 1
 task = "basis_eqs"
 text = "In V = R[t]≤3 si trovi una base e la dimensione di {p(t) ∈ V | p(1) = p′(−3) = 0}."
-data = { A = [[1, 1, 1, 1], [0, 1, -6, 27]], names = ["a0", "a1", "a2", "a3"], hide = true, coords_note = "p = a0 + a1 t + a2 t² + a3 t³: answer with coordinates (a0, a1, a2, a3). p(1) = a0 + a1 + a2 + a3, p′(−3) = a1 − 6a2 + 27a3" }
+data = { A = [[1, 1, 1, 1], [0, 1, -6, 27]], names = ["a0", "a1", "a2", "a3"], hide = true, coords_note = "p = a0 + a1 t + a2 t² + a3 t³: rispondi con le coordinate (a0, a1, a2, a3). p(1) = a0 + a1 + a2 + a3, p′(−3) = a1 − 6a2 + 27a3" }
 
 [[item]]
 id = "F04-E3b"
@@ -314,9 +314,9 @@ task = "open"
 text = "Date due rette in R³, quando esiste un piano che le contiene entrambe?"
 [item.data]
 solution = """
-Exactly when they are NOT skew: if they are incident (one plane: point of intersection + both directions),
-parallel and distinct (one plane: a point, the common direction and P2 − P1), or coincident (infinitely many
-planes: the whole fascio through the line). Skew lines lie in no common plane."""
+Esattamente quando NON sono sghembe: se sono incidenti (un piano: punto di intersezione + entrambe le direzioni),
+parallele e distinte (un piano: un punto, la direzione comune e P2 − P1), oppure coincidenti (infiniti
+piani: tutto il fascio per la retta). Due rette sghembe non stanno in nessun piano comune."""
 
 [[item]]
 id = "F04-E8b12"
@@ -410,7 +410,7 @@ task = "open"
 text = "In R³ sia r: 2(y − 1) = z, 4(x − 2) = 3z. Si scriva l'equazione del fascio di piani per r."
 [item.data]
 solution = """
-Write r as 2y − z − 2 = 0 and 4x − 3z − 8 = 0. The fascio (Def. 2.32):
+Scrivi r come 2y − z − 2 = 0 e 4x − 3z − 8 = 0. Il fascio (Def. 2.32):
    λ(2y − z − 2) + μ(4x − 3z − 8) = 0,   (λ, μ) ≠ (0, 0)."""
 
 [[item]]
@@ -430,7 +430,7 @@ page = 3
 task = "affine_forms"
 text = """
 Esiste un piano η contenente r (2(y − 1) = z, 4(x − 2) = 3z) e parallelo a l = R(3, 1, 1)? Se esiste, lo si determini.
-(It exists and is unique: the direction (3, 2, 4) of r and (3, 1, 1) are independent.)"""
+(Esiste ed è unico: la direzione (3, 2, 4) di r e (3, 1, 1) sono indipendenti.)"""
 data = { point = ["1/2", 0, -2], dirs = [[3, 2, 4], [3, 1, 1]] }
 
 # ---------------------------------------------------------------- Esercizio 11

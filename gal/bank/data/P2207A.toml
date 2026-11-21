@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2021-2022 (altro docente)/2022-07 Appello - Parte A.pdf", sha256 = "3e8ae8a283317907e1af3b48a0bba03ead35811283ca2de0681bd71f92b02c12", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2021-2022 (altro docente)/2022-07 Appello - Parte B.pdf", sha256 = "80376cad4cdf5ad8bb7ed6babf112d6b8025fd52d31583453cbd6bd35b2297ba", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Determinare il rango della matrice (1 0 0 0; 0 1 4 1; 0 1 0 1; 2 3 0 2).
 [item.data]
 options = ["1", "2", "3", "4"]
 correct = "d"
-why = "MEG gives four pivots (det ≠ 0): rank 4."
+why = "Il MEG dà quattro pivot (det ≠ 0): rango 4."
 
 
 [[item]]
@@ -38,7 +38,7 @@ text = "Siano A ∈ Mat_R(m, n), b ∈ Rᵐ. Se il sistema Ax = b ammette infini
 [item.data]
 options = ["m ≤ n", "m ≥ n", "rk(A) < n", "rk(A) < rk(A|b)"]
 correct = "c"
-why = "Infinitely many solutions: rk(A) = rk(A|b) < n (free unknowns). The sizes m, n alone decide nothing."
+why = "Infinite soluzioni: rk(A) = rk(A|b) < n (incognite libere). Le sole dimensioni m, n non decidono niente."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "Sia L: R³ → R², L(x, y, z) = (x − y, x − z), e U = Span((1, 1, 1
 [item.data]
 options = ["L(U) = {0}", "L(U) = Span((4, 2))", "L(U) = R²", "L(U) = Span((2, 1, 0))"]
 correct = "b"
-why = "L(1, 1, 1) = (0, 0), L(2, 0, 1) = (2, 1): L(U) = Span((2, 1)) = Span((4, 2)). D is not even in R²."
+why = "L(1, 1, 1) = (0, 0), L(2, 0, 1) = (2, 1): L(U) = Span((2, 1)) = Span((4, 2)). D non sta nemmeno in R²."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "Sia L: R⁴ → R⁴ lineare con Im(L) = Span((1, 0, 1, 1), (1, 1, 0, 0)
 [item.data]
 options = ["dim(ker(L)) = 0", "dim(ker(L)) = 1", "dim(ker(L)) = 2", "dim(ker(L)) = 3"]
 correct = "c"
-why = "The three generators have rank 2 (the third is 2·first − 3·second), so dim ker = 4 − 2 = 2."
+why = "I tre generatori hanno rango 2 (il terzo è 2·primo − 3·secondo), quindi dim ker = 4 − 2 = 2."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Sia L: R⁴ → R⁴ con χ_L(t) = t²(t² − 1). Se Im(L) = {x − z =
 [item.data]
 options = ["L è diagonalizzabile", "l'autospazio associato all'autovalore 1 ha dimensione 2", "(1, 1, 1, 1)ᵀ è un autovettore", "ker(L) = (Im(L))⊥"]
 correct = "a"
-why = "dim Im = 2 ⇒ dim ker = mg(0) = 2 = ma(0); 1 and −1 are simple: all multiplicities match, L is diagonalisable. mg(1) = 1."
+why = "dim Im = 2 ⇒ dim ker = mg(0) = 2 = ma(0); 1 e −1 sono semplici: tutte le molteplicità coincidono, L è diagonalizzabile. mg(1) = 1."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Sia A ∈ Mat_R(4, 4) simmetrica con due autovalori distinti. Se un auto
 [item.data]
 options = ["2y = 3x + y − z = 0", "z − 1 = x + y − 1 = 0", "2x + 2y + z = x + z + w = 0", "3x + 2y + z = y + z + w = 0"]
 correct = "d"
-why = "The other eigenspace is the orthogonal complement: ⟨x, (3, 2, 1, 0)⟩ = 0 and ⟨x, (0, 1, 1, 1)⟩ = 0."
+why = "L'altro autospazio è il complemento ortogonale: ⟨x, (3, 2, 1, 0)⟩ = 0 e ⟨x, (0, 1, 1, 1)⟩ = 0."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "Determinare la distanza tra P = (1, 1, 1) e la retta r = {(1, 0, 0) + t(
 [item.data]
 options = ["√(6/5)", "√(3/2)", "√(2/5)", "0"]
 correct = "a"
-why = "P − Q = (0, 1, 1); its component along (1, 0, 2) is (2/5)(1, 0, 2); the rest (−2/5, 1, 1/5) has norm √(30)/5 = √(6/5)."
+why = "P − Q = (0, 1, 1); la sua componente lungo (1, 0, 2) è (2/5)(1, 0, 2); il resto (−2/5, 1, 1/5) ha norma √(30)/5 = √(6/5)."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "Determinare i valori di k ∈ R per cui la forma quadratica p_k = kx1² 
 [item.data]
 options = ["k ≤ 0", "k ≥ 0", "Per tutti i valori di k", "Per nessun valore di k"]
 correct = "c"
-why = "Matrix (k 0 1; 0 0 −2; 1 −2 0): det = −4k, trace k. k > 0: product < 0 with positive sum ⇒ mixed signs; k < 0: product > 0 with negative sum ⇒ two negative, one positive; k = 0: eigenvalues 0, ±√5. Always indefinite."
+why = "Matrice (k 0 1; 0 0 −2; 1 −2 0): det = −4k, traccia k. k > 0: prodotto < 0 con somma positiva ⇒ segni misti; k < 0: prodotto > 0 con somma negativa ⇒ due negativi, uno positivo; k = 0: autovalori 0, ±√5. Sempre indefinita."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "Quante sono le matrici ortogonali 2 × 2 che hanno (1/√5, 2/√5) come
 [item.data]
 options = ["0", "1", "2", "infinite"]
 correct = "c"
-why = "The second column must be a unit vector orthogonal to the first: ±(−2/√5, 1/√5)."
+why = "La seconda colonna deve essere un versore ortogonale alla prima: ±(−2/√5, 1/√5)."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "La conica di equazione y² − xy + x − 2y + 1 = 0 è"
 [item.data]
 options = ["un'ellisse", "un'iperbole", "una coppia di rette parallele", "una coppia di rette incidenti"]
 correct = "d"
-why = "y² − xy + x − 2y + 1 = −(y − 1)(x − y + 1): the lines y = 1 and y = x + 1, meeting at (0, 1)."
+why = "y² − xy + x − 2y + 1 = −(y − 1)(x − y + 1): le rette y = 1 e y = x + 1, che si incontrano in (0, 1)."
 
 
 [[item]]
@@ -252,7 +252,7 @@ setup = "Siano v1 = (1, 0, 2), v2 = (1, 1, 0), v3 = (1, 0, 1) e L: R³ → R³ c
 text = "1. Dimostrare che B = {v1, v2, v3} è una base di R³ e determinare la matrice di L rispetto a B. L è diagonalizzabile? L è ortogonalmente diagonalizzabile?"
 [item.data]
 solution = """
-det(v1 | v2 | v3) = −1 ≠ 0: B is a basis. M^B_B(L) = diag(1, 1, 0): L is diagonalisable (B is an eigenbasis). Not orthogonally: V_1 = Span(v1, v2) and V_0 = Span(v3) are not orthogonal (⟨v1, v3⟩ = 3 ≠ 0)."""
+det(v1 | v2 | v3) = −1 ≠ 0: B è una base. M^B_B(L) = diag(1, 1, 0): L è diagonalizzabile (B è una base di autovettori). Non ortogonalmente: V_1 = Span(v1, v2) e V_0 = Span(v3) non sono ortogonali (⟨v1, v3⟩ = 3 ≠ 0)."""
 
 
 [[item]]
@@ -278,7 +278,7 @@ task = "open"
 text = "3. Al variare di t ∈ R, sia u_t = (1 − t, −2 + 2t, 3 − 3t)ᵀ. Determinare L⁻¹(u_t) = {v : L(v) = u_t}."
 [item.data]
 solution = """
-u_t = (1 − t)(1, −2, 3) and Im L = Span(v1, v2) = V_1 does not contain (1, −2, 3) (rank of v1, v2, (1,−2,3) is 3). So L⁻¹(u_t) = ∅ for t ≠ 1; for t = 1, u_1 = 0 and L⁻¹(0) = ker L = Span(v3) = Span((1, 0, 1))."""
+u_t = (1 − t)(1, −2, 3) e Im L = Span(v1, v2) = V_1 non contiene (1, −2, 3) (il rango di v1, v2, (1,−2,3) è 3). Quindi L⁻¹(u_t) = ∅ per t ≠ 1; per t = 1, u_1 = 0 e L⁻¹(0) = ker L = Span(v3) = Span((1, 0, 1))."""
 
 
 [[item]]
@@ -291,7 +291,7 @@ page = 4
 task = "values"
 setup = "Sia Q ⊆ R³ la quadrica 5x1² + 5x2² + 2x3² + 2x1x2 + 2x1 − 2 = 0."
 text = "1. Verificare se Q è a centro, ed eventualmente calcolarne le coordinate."
-data = { answers = [["x1 of the centre", "-5/24"], ["x2 of the centre", "1/24"], ["x3 of the centre", 0]], why = "A = (5 1 0; 1 5 0; 0 0 2) is invertible (det 48): a unique centre, Ac = −(1, 0, 0) ⇒ c = (−5/24, 1/24, 0)." }
+data = { answers = [["x1 del centro", "-5/24"], ["x2 del centro", "1/24"], ["x3 del centro", 0]], why = "A = (5 1 0; 1 5 0; 0 0 2) è invertibile (det 48): un unico centro, Ac = −(1, 0, 0) ⇒ c = (−5/24, 1/24, 0)." }
 
 
 [[item]]
@@ -305,7 +305,7 @@ task = "open"
 text = "2. Classificare metricamente Q."
 [item.data]
 solution = """
-Eigenvalues 6 ((1, 1, 0)), 4 ((1, −1, 0)), 2 ((0, 0, 1)); at the centre the constant is bᵀc − 2 = −53/24. Metric form 6X² + 4Y² + 2Z² = 53/24: a real ellipsoid (three distinct semi-axes)."""
+Autovalori 6 ((1, 1, 0)), 4 ((1, −1, 0)), 2 ((0, 0, 1)); nel centro la costante è bᵀc − 2 = −53/24. Forma metrica 6X² + 4Y² + 2Z² = 53/24: un ellissoide reale (tre semiassi distinti)."""
 
 
 [[item]]
@@ -319,4 +319,4 @@ task = "open"
 text = "3. Determinare una parametrizzazione degli assi di simmetria di Q (nelle coordinate x1, x2, x3)."
 [item.data]
 solution = """
-Through the centre c = (−5/24, 1/24, 0) along the eigenvectors: c + t(1, 1, 0), c + t(1, −1, 0), c + t(0, 0, 1)."""
+Per il centro c = (−5/24, 1/24, 0) lungo gli autovettori: c + t(1, 1, 0), c + t(1, −1, 0), c + t(0, 0, 1)."""

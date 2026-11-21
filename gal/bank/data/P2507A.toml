@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-07 Appello - Parte A.pdf", sha256 = "28ac089fb15155670cc664c3adcfbdd7c9dce2f04b72ae2caf317bac000840df", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-07 Appello - Parte B.pdf", sha256 = "edc2d4801dfc869f314e8125e2e471ea329b1b99ce3472cfb6acd926008c2779", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -38,7 +38,7 @@ text = "Quale delle seguenti funzioni L: Mat_R(2, 2) → Mat_R(2, 2) è un'appli
 [item.data]
 options = ["f(a b; c d) = (a  a − b; c + d  c)", "f(a b; c d) = (a² + bc  ab + bd; ca + dc  cb + d²)", "f(a b; c d) = (a + 1  b; c  d − 1)", "f(a b; c d) = (1 0; 0 1)"]
 correct = "a"
-why = "Every entry of A is a linear combination of a, b, c, d. B is X ↦ X² (quadratic), C and D do not send O to O."
+why = "Ogni elemento di A è una combinazione lineare di a, b, c, d. B è X ↦ X² (quadratica), C e D non mandano O in O."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "L'insieme dei vettori v = (v1, v2, v3) ∈ R³ tali che v1² − v2² = 
 [item.data]
 options = ["è chiuso rispetto alla somma", "è contenuto in un sottospazio di R³ avente dimensione 2", "è un sottospazio di R³", "è chiuso rispetto al prodotto per uno scalare"]
 correct = "d"
-why = "It is the union of the planes v1 = v2 and v1 = −v2: closed under scalars (λ²(v1² − v2²) = 0) but not under sums ((1,1,0) + (1,−1,0)), and it spans R³."
+why = "È l'unione dei piani v1 = v2 e v1 = −v2: chiuso rispetto agli scalari (λ²(v1² − v2²) = 0) ma non rispetto alla somma ((1,1,0) + (1,−1,0)), e genera R³."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "In uno spazio vettoriale euclideo siano v, w due vettori tali ‖v‖ = 
 [item.data]
 options = ["‖v − w‖ = 0", "‖v + w‖ ≥ 1", "‖v + w‖ ≤ 2", "‖v − w‖ ≤ 1"]
 correct = "c"
-why = "Triangle inequality: ‖v + w‖ ≤ ‖v‖ + ‖w‖ = 2. For w = −v: ‖v + w‖ = 0 and ‖v − w‖ = 2, so B and D fail."
+why = "Disuguaglianza triangolare: ‖v + w‖ ≤ ‖v‖ + ‖w‖ = 2. Per w = −v: ‖v + w‖ = 0 e ‖v − w‖ = 2, quindi B e D sono false."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Le matrici A = (1 1; 0 0), B = (1 0; 1 0)"
 [item.data]
 options = ["soddisfano B = A⁻¹", "sono simili", "soddisfano r(AB) = 2", "commutano rispetto al prodotto"]
 correct = "b"
-why = "Both have eigenvalues 1 and 0 (distinct), so both are similar to diag(1, 0). A is singular; AB = (2 0; 0 0) has rank 1 and BA = (1 1; 1 1) ≠ AB."
+why = "Entrambe hanno autovalori 1 e 0 (distinti), quindi sono entrambe simili a diag(1, 0). A è singolare; AB = (2 0; 0 0) ha rango 1 e BA = (1 1; 1 1) ≠ AB."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Date A, B ∈ Mat_R(4, 4) e t ∈ R, vale"
 [item.data]
 options = ["Tr(−A) = Tr(A)", "Tr(AB) = Tr(A)Tr(B)", "Tr(A⁻¹) = Tr(A)⁻¹", "Tr(tA) = tTr(A)"]
 correct = "d"
-why = "The trace is linear. Tr(AB) = Tr(BA) but ≠ Tr(A)Tr(B) in general (A = B = I: 4 ≠ 16)."
+why = "La traccia è lineare. Tr(AB) = Tr(BA) ma ≠ Tr(A)Tr(B) in generale (A = B = I: 4 ≠ 16)."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "In R², una forma cartesiana del sottospazio affine S = {(3, 0) + t(−2
 [item.data]
 options = ["è data da −2x + y + 3 = 0", "è data da x + 2y + 3 = 0", "è data da −x + 2y + 3 = 0", "nessuna delle altre risposte è corretta"]
 correct = "d"
-why = "x = 3 − 2t, y = t ⇒ x + 2y = 3, i.e. x + 2y − 3 = 0. A and C pass through (3, 0) but have the wrong direction; B has the right direction but misses (3, 0)."
+why = "x = 3 − 2t, y = t ⇒ x + 2y = 3, cioè x + 2y − 3 = 0. A e C passano per (3, 0) ma hanno la direzione sbagliata; B ha la direzione giusta ma non passa per (3, 0)."
 
 
 [[item]]
@@ -143,7 +143,7 @@ text = "Sia A ∈ Mat_R(2, 2) una matrice ortogonale e simmetrica. Allora A³"
 [item.data]
 options = ["è la matrice identità", "è uguale ad A", "è antisimmetrica", "non è invertibile"]
 correct = "b"
-why = "A² = AAᵀ = I, so A³ = A²A = A. (A = −I shows A³ need not be I.)"
+why = "A² = AAᵀ = I, quindi A³ = A²A = A. (A = −I mostra che A³ non deve per forza essere I.)"
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "In V = Mat_R(2, 2) considerare le basi B = {(1 0; 0 0), (0 1; 0 0), (0 0
 [item.data]
 options = ["(1/2 −1/2 1/2 1; 0 1 0 0; 0 0 1 0; 0 0 0 1)", "(1 −1 1 1; 0 1/2 0 0; 0 0 1/2 0; 0 0 0 1)", "(1 0 0 1; 0 1/2 0 0; 0 0 1/2 0; 0 0 0 3)", "(2 0 0 1; 0 1/2 0 0; 0 0 1 0; 0 0 0 3)"]
 correct = "a"
-why = "Columns = C-coordinates of the vectors of B: E11 = ½C1, E12 = C2 − ½C1, E21 = C3 + ½C1, E11 + E22 = C1 + C4."
+why = "Colonne = coordinate rispetto a C dei vettori di B: E11 = ½C1, E12 = C2 − ½C1, E21 = C3 + ½C1, E11 + E22 = C1 + C4."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "In R³ considerare i sottospazi U = {(x, y, z) ∈ R³ | x + y + z = 0} 
 [item.data]
 options = ["dim(U + W) = 3", "dim(U + W) = 2", "dim(U + W) = 1", "dim(U + W) = 0"]
 correct = "b"
-why = "The generators of W have coordinate sum 0, so W ⊆ U; e2 − e3 = (e1 − e3) − (e1 − e2), dim W = 2 = dim U: W = U = U + W."
+why = "I generatori di W hanno somma delle coordinate 0, quindi W ⊆ U; e2 − e3 = (e1 − e3) − (e1 − e2), dim W = 2 = dim U: W = U = U + W."
 
 
 [[item]]
@@ -237,7 +237,7 @@ topic = "projections"
 page = 2
 task = "matexpr"
 text = "d) Calcolare la matrice rappresentativa della proiezione ortogonale π_W⊥ sul sottospazio W⊥ (w.r.t. the canonical basis)."
-data = { matrices = { P = [[1, 0, 0, 0], [0, "1/2", 0, "-1/2"], [0, 0, 1, 0], [0, "-1/2", 0, "1/2"]] }, exprs = ["P"], labels = ["matrix of π_W⊥"], show = false }
+data = { matrices = { P = [[1, 0, 0, 0], [0, "1/2", 0, "-1/2"], [0, 0, 1, 0], [0, "-1/2", 0, "1/2"]] }, exprs = ["P"], labels = ["matrice di π_W⊥"], show = false }
 
 
 [[item]]
@@ -252,7 +252,7 @@ setup = "Sia L: R³ → R³ l'endomorfismo con le proprietà L(1, 0, 0) = (0, 0,
 text = "a) Dimostrare che L esiste ed è unico."
 [item.data]
 solution = """
-(1, 0, 0), (0, 1, 1), (0, −1, 1) are independent (det = 2 ≠ 0), hence a basis of R³. A linear map is determined by arbitrary images of a basis, so L exists and is unique."""
+(1, 0, 0), (0, 1, 1), (0, −1, 1) sono indipendenti (det = 2 ≠ 0), quindi una base di R³. Un'applicazione lineare è determinata da immagini arbitrarie di una base, quindi L esiste ed è unica."""
 
 
 [[item]]
@@ -278,7 +278,7 @@ task = "open"
 text = "c) Stabilire se L è ortogonalmente diagonalizzabile ed in tal caso trovare una base ortonormale di R³ composta da autovettori di L."
 [item.data]
 solution = """
-L(e2) = (L(0,1,1) − L(0,−1,1))/2 = (0, −1, 0), L(e3) = (L(0,1,1) + L(0,−1,1))/2 = (0, 0, 1): M^E_E(L) = diag(0, −1, 1), symmetric, so L is orthogonally diagonalisable and the canonical basis {e1, e2, e3} is already an orthonormal basis of eigenvectors (eigenvalues 0, −1, 1)."""
+L(e2) = (L(0,1,1) − L(0,−1,1))/2 = (0, −1, 0), L(e3) = (L(0,1,1) + L(0,−1,1))/2 = (0, 0, 1): M^E_E(L) = diag(0, −1, 1), simmetrica, quindi L è diagonalizzabile ortogonalmente e la base canonica {e1, e2, e3} è già una base ortonormale di autovettori (autovalori 0, −1, 1)."""
 
 
 [[item]]
@@ -303,7 +303,7 @@ topic = "isometries"
 page = 4
 task = "values"
 text = "b) Determinare la segnatura della forma quadratica. (n+, n−, n0)"
-data = { answers = [["n+", 2], ["n−", 0], ["n0", 1]], why = "Eigenvalues of A: 0 (eigenvector (1,1,0)), 2 ((1,−1,0)) and 4 ((0,0,1)): signature (2, 0, 1), Q is positive semidefinite." }
+data = { answers = [["n+", 2], ["n−", 0], ["n0", 1]], why = "Autovalori di A: 0 (autovettore (1,1,0)), 2 ((1,−1,0)) e 4 ((0,0,1)): segnatura (2, 0, 1), Q è semidefinita positiva." }
 
 
 [[item]]
@@ -317,4 +317,4 @@ task = "open"
 text = "c) Dopo aver classificato metricamente la quadrica Q(x1, x2, x3) = 1 trovare l'isometria che la porta nella forma canonica."
 [item.data]
 solution = """
-Orthonormal eigenvectors: u1 = (1, −1, 0)/√2 (λ = 2), u2 = (0, 0, 1) (λ = 4), u3 = (1, 1, 0)/√2 (λ = 0). With x = Py, P = (u1 | u2 | u3) orthogonal: 2y1² + 4y2² = 1, i.e. y1²/(1/2) + y2²/(1/4) = 1: an elliptic cylinder (axis along u3 = Span((1, 1, 0)))."""
+Autovettori ortonormali: u1 = (1, −1, 0)/√2 (λ = 2), u2 = (0, 0, 1) (λ = 4), u3 = (1, 1, 0)/√2 (λ = 0). Con x = Py, P = (u1 | u2 | u3) ortogonale: 2y1² + 4y2² = 1, cioè y1²/(1/2) + y2²/(1/4) = 1: un cilindro ellittico (asse lungo u3 = Span((1, 1, 0)))."""

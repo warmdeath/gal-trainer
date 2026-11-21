@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/2026-06 Appello.pdf", sha256 = "b9dca6fc2efbac144fff3a0c6593e165ec376972084925a2186dd27973beafbf", pages = 3 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/Soluzioni/2026-06 Appello - soluzioni.pdf", sha256 = "2bb46ac05f34182569ebcf66c7a32722a7e0e205197eb2ea3b4a9a2c1f62c329", pages = 6, role = "solutions" },
 ]
-note = "Keys of Parte I from the official solutions. Exercise points are not printed: the 22 points are split evenly over the sub-questions."
+note = "Risposte della Parte I dalle soluzioni ufficiali. I punti degli esercizi non sono stampati: i 22 punti sono divisi in parti uguali fra le sotto-domande."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "Frapporti", points_estimated = true }
 
 # ================================================================ Parte I
@@ -23,7 +23,7 @@ text = "Il sistema lineare { −y + 2z + 6w = 0;  6x + 2y + 4z + 8w = 2;  y − 
 [item.data]
 options = ["non ha soluzione.", "ha un'unica soluzione.", "ha infinite soluzioni dipendenti da 2 parametri.", "ha infinite soluzioni dipendenti da 4 parametri."]
 correct = "a"
-why = "Equation 2 is twice the left side of equation 4, but 2 ≠ 2·(−1): the system is inconsistent (rg(A) = 2 < rg(A|b) = 3)."
+why = "L'equazione 2 è il doppio del primo membro dell'equazione 4, ma 2 ≠ 2·(−1): il sistema è incompatibile (rg(A) = 2 < rg(A|b) = 3)."
 
 [[item]]
 id = "P2606A-D2"
@@ -37,7 +37,7 @@ text = "La forma quadratica q_A(x, y, z) associata alla matrice A = (π e −√
 [item.data]
 options = ["(2, 1, 0).", "(1, 2, 0).", "(1, 1, 1).", "(0, 3, 0)."]
 correct = "b"
-why = "Leading principal minors: D1 = π > 0, D2 = −π² − e² < 0, D3 = det A = π² + e² + 3π > 0. Signs of D1, D2/D1, D3/D2 are +, −, −: one positive and two negative eigenvalues, none zero, so the signature (n+, n−, n0) is (1, 2, 0)."
+why = "Minori principali di testa: D1 = π > 0, D2 = −π² − e² < 0, D3 = det A = π² + e² + 3π > 0. I segni di D1, D2/D1, D3/D2 sono +, −, −: un autovalore positivo e due negativi, nessuno nullo, quindi la segnatura (n+, n−, n0) è (1, 2, 0)."
 
 [[item]]
 id = "P2606A-D3"
@@ -51,7 +51,7 @@ text = "Sia (V, ⟨·,·⟩) uno spazio euclideo. Quale delle seguenti vale per 
 [item.data]
 options = ["⟨v, w⟩ ≤ ‖v‖·‖w‖", "‖v‖² + ‖w‖² = ‖v + w‖²", "‖v‖ + ‖w‖ ≤ ‖v + w‖", "‖v‖ − ‖w‖ = ⟨v, w⟩"]
 correct = "a"
-why = "Cauchy-Schwarz: |⟨v, w⟩| ≤ ‖v‖‖w‖. B is Pythagoras (only for v ⊥ w), C is the triangle inequality reversed."
+why = "Cauchy-Schwarz: |⟨v, w⟩| ≤ ‖v‖‖w‖. B è Pitagora (solo per v ⊥ w), C è la disuguaglianza triangolare rovesciata."
 
 [[item]]
 id = "P2606A-D4"
@@ -65,7 +65,7 @@ text = "Nello spazio vettoriale V = R[x]_≤3 dei polinomi P(x) = a + bx + cx² 
 [item.data]
 options = ["{1 − x², x − x³}.", "{1 − x³, x − x²}.", "{1 + x + x² + x³, 1 − x + x² − x³, x + x³}", "la base canonica di V."]
 correct = "a"
-why = "The equations give a + c = 0 and b + d = 0 (rank 2), so dim W = 2 and W = {a(1 − x²) + b(x − x³)}: 1 − x² and x − x³ satisfy all three equations and are independent."
+why = "Le equazioni danno a + c = 0 e b + d = 0 (rango 2), quindi dim W = 2 e W = {a(1 − x²) + b(x − x³)}: 1 − x² e x − x³ soddisfano tutte e tre le equazioni e sono indipendenti."
 
 [[item]]
 id = "P2606A-D5"
@@ -79,7 +79,7 @@ text = "Nello spazio vettoriale R³, l'insieme U := {(x, y, z)ᵀ ∈ R³ | x² 
 [item.data]
 options = ["è vuoto.", "ha un solo elemento.", "è un sottospazio vettoriale di dimensione 1.", "è contenuto in un sottospazio vettoriale di dimensione 2."]
 correct = "d"
-why = "x² + y² − 2x + 1 = (x − 1)² + y² = 0 ⇔ x = 1, y = 0: U is the line {(1, 0, z)}, which does not pass through 0 (not a subspace) but lies in the plane Span((1,0,0), (0,0,1))."
+why = "x² + y² − 2x + 1 = (x − 1)² + y² = 0 ⇔ x = 1, y = 0: U è la retta {(1, 0, z)}, che non passa per 0 (non è un sottospazio) ma sta nel piano Span((1,0,0), (0,0,1))."
 
 [[item]]
 id = "P2606A-D6"
@@ -93,7 +93,7 @@ text = "Sia L_A: R³ → R³ l'applicazione lineare associata alla matrice A = (
 [item.data]
 options = ["l'applicazione L_A è invertibile.", "l'immagine di L_A è una retta.", "il nucleo di L_A è un piano.", "nessuna delle altre risposte è corretta."]
 correct = "d"
-why = "det A = 0 and rg A = 2: L_A is not invertible, Im L_A is a plane and ker L_A = Span((1, 0, −1)) is a line."
+why = "det A = 0 e rg A = 2: L_A non è invertibile, Im L_A è un piano e ker L_A = Span((1, 0, −1)) è una retta."
 
 [[item]]
 id = "P2606A-D7"
@@ -107,7 +107,7 @@ text = "Sia A ∈ M_R(2, 2) una matrice simmetrica di rango 1. Se v = (1, 2)ᵀ 
 [item.data]
 options = ["esiste un secondo autovalore λ2 < 0.", "ker(A) = Span((4, −2)ᵀ).", "mg(λ1) = 2.", "Im(A) = R²."]
 correct = "b"
-why = "Rank 1 ⇒ the other eigenvalue is 0 and ker A = V_0. A symmetric ⇒ eigenspaces are orthogonal: V_0 = Span(v)⊥ = Span((2, −1)) = Span((4, −2))."
+why = "Rango 1 ⇒ l'altro autovalore è 0 e ker A = V_0. A simmetrica ⇒ gli autospazi sono ortogonali: V_0 = Span(v)⊥ = Span((2, −1)) = Span((4, −2))."
 
 [[item]]
 id = "P2606A-D8"
@@ -121,7 +121,7 @@ text = "Sia M ∈ M_R(n, n). Quale delle seguenti matrici è sicuramente simmetr
 [item.data]
 options = ["M²", "M − Mᵀ", "MMᵀ", "AᵀMA, con A ∈ M_R(n, n)"]
 correct = "c"
-why = "(MMᵀ)ᵀ = (Mᵀ)ᵀMᵀ = MMᵀ. M − Mᵀ is antisymmetric; M² and AᵀMA are symmetric only if M is."
+why = "(MMᵀ)ᵀ = (Mᵀ)ᵀMᵀ = MMᵀ. M − Mᵀ è antisimmetrica; M² e AᵀMA sono simmetriche solo se lo è M."
 
 [[item]]
 id = "P2606A-D9"
@@ -135,7 +135,7 @@ text = "Il sottospazio affine S = {(x, y, z, w)ᵀ ∈ R⁴ | x + y + z + w − 
 [item.data]
 options = ["S: (x, y, z, w)ᵀ = (0, 0, 1, 0)ᵀ + t1(1, 0, 0, −1)ᵀ + t2(0, 1, −1, 0)ᵀ.", "S: (x, y, z, w)ᵀ = (0, 0, 0, 1)ᵀ + t1(1, 1, −1, −1)ᵀ.", "S: (x, y, z, w)ᵀ = (1, 0, 0, 0)ᵀ + t1(1, 1, −1, −1)ᵀ + t2(1, −1, 1, −1)ᵀ.", "S: (x, y, z, w)ᵀ = (1, 1, 0, −1)ᵀ + t1(1, 1, 1, 1)ᵀ + t2(1, −1, −1, 1)ᵀ + t3(0, 1, 1, 0)ᵀ."]
 correct = "c"
-why = "The equations reduce to x + w = 1, y + z = 0 (rank 2): S has dimension 2 and contains (1, 0, 0, 0); (1, 1, −1, −1) and (1, −1, 1, −1) solve the homogeneous system and are independent. A: (0,0,1,0) ∉ S."
+why = "Le equazioni si riducono a x + w = 1, y + z = 0 (rango 2): S ha dimensione 2 e contiene (1, 0, 0, 0); (1, 1, −1, −1) e (1, −1, 1, −1) risolvono il sistema omogeneo e sono indipendenti. A: (0,0,1,0) ∉ S."
 
 [[item]]
 id = "P2606A-D10"
@@ -209,9 +209,9 @@ setup = "Sia V := M_R(3, 3), e si considerino i sottoinsiemi S := {M ∈ V : M�
 text = "i) Si verifichi che S e A sono sottospazi vettoriali di V."
 [item.data]
 solution = """
-O ∈ S and O ∈ A since Oᵀ = O = −O.
-For M1, M2 ∈ S, λ, μ ∈ R: (λM1 + μM2)ᵀ = λM1ᵀ + μM2ᵀ = λM1 + μM2 ∈ S.
-For M1, M2 ∈ A: (λM1 + μM2)ᵀ = λ(−M1) + μ(−M2) = −(λM1 + μM2) ∈ A."""
+O ∈ S e O ∈ A perché Oᵀ = O = −O.
+Per M1, M2 ∈ S, λ, μ ∈ R: (λM1 + μM2)ᵀ = λM1ᵀ + μM2ᵀ = λM1 + μM2 ∈ S.
+Per M1, M2 ∈ A: (λM1 + μM2)ᵀ = λ(−M1) + μ(−M2) = −(λM1 + μM2) ∈ A."""
 
 [[item]]
 id = "P2606A-E2ii"
@@ -221,10 +221,10 @@ points = 2.2
 topic = "bases"
 page = 3
 task = "values"
-text = "ii) Si calcolino dim S e dim A, esibendo una base di S e una base di A. (Give the dimensions; the bases are in the solution.)"
+text = "ii) Si calcolino dim S e dim A, esibendo una base di S e una base di A. (Dai le dimensioni; le basi sono nella soluzione.)"
 [item.data]
 answers = [["dim S", 6], ["dim A", 3]]
-why = "S: M = (a b c; b e f; c f i) = aE11 + b(E12 + E21) + c(E13 + E31) + eE22 + f(E23 + E32) + iE33: 6 independent generators. A: M = (0 b c; −b 0 f; −c −f 0) = b(E12 − E21) + c(E13 − E31) + f(E23 − E32): dim 3."
+why = "S: M = (a b c; b e f; c f i) = aE11 + b(E12 + E21) + c(E13 + E31) + eE22 + f(E23 + E32) + iE33: 6 generatori indipendenti. A: M = (0 b c; −b 0 f; −c −f 0) = b(E12 − E21) + c(E13 − E31) + f(E23 − E32): dim 3."
 
 [[item]]
 id = "P2606A-E2iii"
@@ -237,8 +237,8 @@ task = "open"
 text = "iii) Si determinino gli autospazi di τ e si stabilisca se τ è diagonalizzabile."
 [item.data]
 solution = """
-τ(M) = M ⇔ M ∈ S, so V_1 = S; τ(M) = −M ⇔ M ∈ A, so V_−1 = A. (τ² = id, so 1 and −1 are the only possible eigenvalues.)
-dim V_1 + dim V_−1 = 6 + 3 = 9 = dim V: τ is diagonalisable (sum of the geometric multiplicities = dim V)."""
+τ(M) = M ⇔ M ∈ S, quindi V_1 = S; τ(M) = −M ⇔ M ∈ A, quindi V_−1 = A. (τ² = id, quindi 1 e −1 sono gli unici autovalori possibili.)
+dim V_1 + dim V_−1 = 6 + 3 = 9 = dim V: τ è diagonalizzabile (somma delle molteplicità geometriche = dim V)."""
 
 [[item]]
 id = "P2606A-E3i"
@@ -249,7 +249,7 @@ topic = "scalar_products"
 page = 3
 task = "metric"
 setup = "In R⁴ con il prodotto scalare standard si consideri il sottospazio H := Span(v1, v2), dove v1 = (1, 1, 1, 1)ᵀ e v2 = (1, 1, 1, −1)ᵀ."
-text = "i) Si determinino ‖v1‖, ‖v2‖ e l'ampiezza dell'angolo tra v1 e v2. (Give cos θ: θ = arccos of it.)"
+text = "i) Si determinino ‖v1‖, ‖v2‖ e l'ampiezza dell'angolo tra v1 e v2. (Dai cos θ: θ ne è l'arcocoseno.)"
 data = { v = [1, 1, 1, 1], w = [1, 1, 1, -1] }
 
 [[item]]
@@ -285,5 +285,5 @@ task = "open"
 text = "iv) Sia v3 ∈ H⊥ tale che ‖v3‖ = 2. Si decida se esiste un'isometria lineare f: R⁴ → R⁴ tale che f(v1) = v2, f(v2) = v3."
 [item.data]
 solution = """
-No. A linear isometry preserves scalar products: ⟨v1, v2⟩ = ⟨f(v1), f(v2)⟩ = ⟨v2, v3⟩ = 0 since v2 ∈ H and v3 ∈ H⊥.
-But ⟨v1, v2⟩ = 1 + 1 + 1 − 1 = 2 ≠ 0: contradiction, so no such f exists (even though all the norms are 2)."""
+No. Un'isometria lineare conserva i prodotti scalari: ⟨v1, v2⟩ = ⟨f(v1), f(v2)⟩ = ⟨v2, v3⟩ = 0 perché v2 ∈ H e v3 ∈ H⊥.
+Ma ⟨v1, v2⟩ = 1 + 1 + 1 − 1 = 2 ≠ 0: assurdo, quindi una tale f non esiste (anche se tutte le norme valgono 2)."""

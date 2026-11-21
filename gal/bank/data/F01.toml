@@ -63,9 +63,9 @@ a) Quali coppie di matrici possono essere sommate?
 b) Quali coppie di matrici possono essere moltiplicate?"""
 [item.data]
 solution = """
-Types: A ∈ M(2,3), B ∈ M(3,3), C ∈ M(2,3), D ∈ M(2,2), E ∈ M(3,2).
-a) Only matrices of the same type can be added: A + C (and each matrix with itself).
-b) X·Y is defined iff #columns(X) = #rows(Y):
+Tipi: A ∈ M(2,3), B ∈ M(3,3), C ∈ M(2,3), D ∈ M(2,2), E ∈ M(3,2).
+a) Si possono sommare solo matrici dello stesso tipo: A + C (e ogni matrice con se stessa).
+b) X·Y è definito se e solo se #colonne(X) = #righe(Y):
    A·B, A·E, C·B, C·E, B·B, B·E, D·A, D·C, D·D, E·A, E·C, E·D."""
 
 [[item]]
@@ -76,7 +76,7 @@ page = 1
 task = "matexpr"
 text = """
 Determinare (se possibile): A + C, A·B, B·(A + C), (E·A)·B, (B·E)·C, (A·E) + Dᵀ, Eᵀ·D, E·Eᵀ, A·Cᵀ.
-(Type 'not defined' when the operation is impossible.)"""
+(Scrivi 'non definita' quando l'operazione è impossibile.)"""
 [item.data]
 exprs = ["A + C", "A*B", "B*(A + C)", "(E*A)*B", "(B*E)*C", "(A*E) + D^T", "E^T*D", "E*E^T", "A*C^T"]
 [item.data.matrices]
@@ -98,9 +98,9 @@ determinati e se il risultato è lo stesso (senza calcolarli esplicitamente):
 (E·A)·B e E·(A·B),   A·E e E·A,   C·D e D·C."""
 [item.data]
 solution = """
-• (E·A)·B and E·(A·B): both defined (3×2·2×3·3×3) and EQUAL — the product is associative.
-• A·E ∈ M(2,2) and E·A ∈ M(3,3): both defined but different (they are not even of the same type).
-• C·D is NOT defined (C has 3 columns, D has 2 rows); D·C ∈ M(2,3) is defined."""
+• (E·A)·B ed E·(A·B): entrambi definiti (3×2·2×3·3×3) e UGUALI — il prodotto è associativo.
+• A·E ∈ M(2,2) ed E·A ∈ M(3,3): entrambi definiti ma diversi (non sono nemmeno dello stesso tipo).
+• C·D NON è definito (C ha 3 colonne, D ha 2 righe); D·C ∈ M(2,3) è definito."""
 
 [[item]]
 id = "F01-E3"
@@ -159,7 +159,7 @@ task = "open"
 text = "Si trovi un piano contenente P3 = (1, 2, 3), P4 = (3, 4, 5) e P5 = (5, 6, 7)."
 [item.data]
 solution = """
-P4 − P3 = (2, 2, 2) and P5 − P3 = (4, 4, 4) are parallel: the three points are COLLINEAR
-(they lie on the line (1,2,3) + t(1,1,1)). So there are infinitely many planes containing them:
-the whole fascio of planes through that line. For example x − y + 1 = 0 (check: 1 − 2 + 1 = 0,
-3 − 4 + 1 = 0, 5 − 6 + 1 = 0) or y − z + 1 = 0."""
+P4 − P3 = (2, 2, 2) e P5 − P3 = (4, 4, 4) sono paralleli: i tre punti sono ALLINEATI
+(stanno sulla retta (1,2,3) + t(1,1,1)). Quindi ci sono infiniti piani che li contengono:
+tutto il fascio di piani per quella retta. Per esempio x − y + 1 = 0 (verifica: 1 − 2 + 1 = 0,
+3 − 4 + 1 = 0, 5 − 6 + 1 = 0) oppure y − z + 1 = 0."""

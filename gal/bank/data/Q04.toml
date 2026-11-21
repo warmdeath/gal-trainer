@@ -16,10 +16,10 @@ Dimostrare o confutare: a) A ∈ M_R(2) diagonalizzabile con det(A) > 0 ⇒ A o 
 b) Stessa affermazione per A ∈ M_R(3).  c) A ∈ M_K(2) con A² diagonalizzabile ⇒ A diagonalizzabile."""
 [item.data]
 solution = """
-a) TRUE (over R): the eigenvalues are real with λ1λ2 = det A > 0, so they have the same sign; if both are negative,
-   −A has eigenvalues −λ1, −λ2 > 0.
-b) FALSE: A = diag(1, −1, −1) has det 1 > 0, but A has the eigenvalue −1 and −A the eigenvalue −1.
-c) FALSE: A = (0 1; 0 0) is not diagonalisable, but A² = O is diagonal."""
+a) VERO (su R): gli autovalori sono reali con λ1λ2 = det A > 0, quindi hanno lo stesso segno; se sono entrambi negativi,
+   −A ha autovalori −λ1, −λ2 > 0.
+b) FALSO: A = diag(1, −1, −1) ha det 1 > 0, ma A ha l'autovalore −1 e −A l'autovalore −1.
+c) FALSO: A = (0 1; 0 0) non è diagonalizzabile, ma A² = O è diagonale."""
 
 [[item]]
 id = "Q04-C2"
@@ -33,11 +33,11 @@ c) v autovettore di A con autovalore 5, B := A² − 4A + In: v è autovettore d
 d) Se Aˢ = O: i) A non è invertibile e S(A) = {0}; ii) A + In è invertibile."""
 [item.data]
 solution = """
-a) Av = λv ⇒ A²v = λAv = λ²v, and inductively Aᵏv = λᵏv (v ≠ 0).
-b) i) ker A = {0}, so 0 is not an eigenvalue. ii) Av = λv ⇔ v = λA⁻¹v ⇔ A⁻¹v = λ⁻¹v (λ ≠ 0 by i)).
-c) Bv = A²v − 4Av + v = (25 − 20 + 1)v = 6v: eigenvalue 6.
-d) i) det(A)ˢ = det(Aˢ) = 0 ⇒ det A = 0, so 0 ∈ S(A); if Av = λv with v ≠ 0 then 0 = Aˢv = λˢv ⇒ λ = 0. So S(A) = {0}.
-   ii) −1 ∉ S(A), so det(A + In) = det(A − (−1)In) ≠ 0. (Or: (In + A)(In − A + A² − ... ± A^{s−1}) = In ± Aˢ = In.)"""
+a) Av = λv ⇒ A²v = λAv = λ²v, e per induzione Aᵏv = λᵏv (v ≠ 0).
+b) i) ker A = {0}, quindi 0 non è un autovalore. ii) Av = λv ⇔ v = λA⁻¹v ⇔ A⁻¹v = λ⁻¹v (λ ≠ 0 per i)).
+c) Bv = A²v − 4Av + v = (25 − 20 + 1)v = 6v: autovalore 6.
+d) i) det(A)ˢ = det(Aˢ) = 0 ⇒ det A = 0, quindi 0 ∈ S(A); se Av = λv con v ≠ 0 allora 0 = Aˢv = λˢv ⇒ λ = 0. Quindi S(A) = {0}.
+   ii) −1 ∉ S(A), quindi det(A + In) = det(A − (−1)In) ≠ 0. (Oppure: (In + A)(In − A + A² − ... ± A^{s−1}) = In ± Aˢ = In.)"""
 
 [[item]]
 id = "Q04-C3"
@@ -60,8 +60,8 @@ task = "open"
 text = "A ∈ M_R(4) con p_A(x) = (x − 1)⁴. a) A è diagonalizzabile ⇔ A = I4.  b) Esempio di A non diagonalizzabile con p_A = (x − 1)⁴."
 [item.data]
 solution = """
-a) The only eigenvalue is 1 with ma = 4. Diagonalisable ⇔ mg(1) = 4 ⇔ rg(A − I) = 0 ⇔ A = I4.
-b) A = I4 + E12 (the identity with an extra 1 in position (1,2)): p_A = (x − 1)⁴ (triangular), but rg(A − I) = 1, mg(1) = 3."""
+a) L'unico autovalore è 1 con ma = 4. Diagonalizzabile ⇔ mg(1) = 4 ⇔ rg(A − I) = 0 ⇔ A = I4.
+b) A = I4 + E12 (l'identità con un 1 in più in posizione (1,2)): p_A = (x − 1)⁴ (triangolare), ma rg(A − I) = 1, mg(1) = 3."""
 
 [[item]]
 id = "Q04-C5"
@@ -102,7 +102,7 @@ text = "Data A ∈ M_K(n), quali delle seguenti affermazioni sono vere? (2 rispo
 [item.data]
 options = ["Se A è invertibile, allora è diagonalizzabile.", "A ha al massimo n autovalori distinti.", "Se A è una matrice triangolare inferiore/superiore, allora gli autovalori di A sono gli elementi sulla diagonale.", "Se A è diagonalizzabile, allora è invertibile."]
 correct = ["b", "c"]
-why = { a = "(1 1; 0 1) is invertible, not diagonalisable.", b = "They are roots of p_A, of degree n.", c = "p_A(t) = Π(t − a_ii) for triangular A.", d = "O is diagonal and not invertible." }
+why = { a = "(1 1; 0 1) è invertibile, non diagonalizzabile.", b = "Sono radici di p_A, di grado n.", c = "p_A(t) = Π(t − a_ii) per A triangolare.", d = "O è diagonale e non invertibile." }
 
 [[item]]
 id = "Q04-D2"
@@ -114,7 +114,7 @@ text = "A ∈ M_K(2), u autovettore di autovalore −2, v autovettore di autoval
 [item.data]
 options = ["8u − v", "−8u + v", "8u + v", "−8u − v"]
 correct = "b"
-why = { b = "A³u = (−2)³u = −8u and A³v = v." }
+why = { b = "A³u = (−2)³u = −8u e A³v = v." }
 
 [[item]]
 id = "Q04-D3"
@@ -126,7 +126,7 @@ text = "Le matrici A = (2 2; 1 3) e B = (1 0; k 2k) hanno gli stessi autovalori 
 [item.data]
 options = ["k = −2", "k = −1", "k = 2", "k = 1", "k = 0"]
 correct = "c"
-why = { c = "p_A = t² − 5t + 4 = (t − 1)(t − 4); B is triangular with eigenvalues 1 and 2k: 2k = 4." }
+why = { c = "p_A = t² − 5t + 4 = (t − 1)(t − 4); B è triangolare con autovalori 1 e 2k: 2k = 4." }
 
 [[item]]
 id = "Q04-D4"
@@ -138,7 +138,7 @@ text = "Siano v, w ∈ V autovettori dell'endomorfismo f: V → V. Quale afferma
 [item.data]
 options = ["v + w è un autovettore.", "Se f(v) = 2v e f(w) = 4w, allora f(v + w) = 6(v + w).", "Se f(v) = 2v e f(w) = 4w, allora f(v + w) = 3(v + w).", "Se f(v) = 2v e f(w) = 2w, allora f(v + w) = 2(v + w).", "Se f(v) = 2v e f(w) = 2w, allora f(v + w) = 4(v + w)."]
 correct = "d"
-why = { a = "v + w may be 0, or a sum of eigenvectors of different eigenvalues (not an eigenvector).", b = "f(v + w) = 2v + 4w.", c = "f(v + w) = 2v + 4w, not a multiple of v + w.", d = "Eigenspaces are subspaces: f(v + w) = 2v + 2w.", e = "It is 2(v + w)." }
+why = { a = "v + w può essere 0, oppure una somma di autovettori di autovalori diversi (non un autovettore).", b = "f(v + w) = 2v + 4w.", c = "f(v + w) = 2v + 4w, non un multiplo di v + w.", d = "Gli autospazi sono sottospazi: f(v + w) = 2v + 2w.", e = "È 2(v + w)." }
 
 [[item]]
 id = "Q04-D5"
@@ -162,7 +162,7 @@ text = "Sia A ∈ M_C(4). Quale delle seguenti affermazioni è vera? (1 risposta
 [item.data]
 options = ["Se A ha 4 autovettori distinti, allora è diagonalizzabile.", "A è diagonalizzabile se e solo se ma(λ) = mg(λ) per ogni autovalore λ di A.", "Se A ha un unico autovalore, allora A è un multiplo della matrice identità I4.", "Se tutte le radici del polinomio caratteristico di A sono numeri reali, allora A è diagonalizzabile.", "Se A è diagonalizzabile, allora ha un autovalore semplice."]
 correct = "b"
-why = { a = "v, 2v, 3v, 4v are distinct eigenvectors.", b = "Over C, Σ ma = 4 always, so the 2° criterio reduces to ma = mg.", c = "I4 + E12 has the single eigenvalue 1.", d = "(1 1; 0 1) ⊕ I2.", e = "I4." }
+why = { a = "v, 2v, 3v, 4v sono autovettori distinti.", b = "Over C, Σ ma = 4 always, so the 2° criterio reduces to ma = mg.", c = "I4 + E12 ha l'unico autovalore 1.", d = "(1 1; 0 1) ⊕ I2.", e = "I4." }
 
 [[item]]
 id = "Q04-D7"
@@ -174,7 +174,7 @@ text = "A ∈ M_R(3) con p_A(x) = x²(x + 2), allora (2 risposte corrette)"
 [item.data]
 options = ["dim ker(A − 2I3) = 1.", "dim ker(A + 2I3) ≥ 1.", "dim ker A = 1.", "rg A ≤ 2.", "rg(A + 2I3) = 1."]
 correct = ["b", "d"]
-why = { a = "2 is not an eigenvalue: the kernel is {0}.", b = "−2 is an eigenvalue (mg = 1).", c = "mg(0) can be 1 or 2.", d = "0 is an eigenvalue ⇒ rg A < 3.", e = "mg(−2) = 1 ⇒ rg(A + 2I) = 2." }
+why = { a = "2 non è un autovalore: il nucleo è {0}.", b = "−2 è un autovalore (mg = 1).", c = "mg(0) può essere 1 o 2.", d = "0 è un autovalore ⇒ rg A < 3.", e = "mg(−2) = 1 ⇒ rg(A + 2I) = 2." }
 
 [[item]]
 id = "Q04-D8"
@@ -186,7 +186,7 @@ text = "A ∈ M_Q(3) con p_A(x) = (x − 1)(x² − 2), allora (2 risposte corre
 [item.data]
 options = ["A ha 3 autovalori distinti.", "A è diagonalizzabile.", "dim ker(A − I3) = 1.", "dim ker(A − 2I3) = 1.", "dim ker(A + 2I3) = 0."]
 correct = ["c", "e"]
-why = { a = "Over Q the only eigenvalue is 1 (±√2 ∉ Q).", b = "Not over Q: Σ ma = 1 < 3.", c = "1 is a simple eigenvalue.", d = "2 is not a root of p_A.", e = "−2 is not a root of p_A." }
+why = { a = "Su Q l'unico autovalore è 1 (±√2 ∉ Q).", b = "Not over Q: Σ ma = 1 < 3.", c = "1 è un autovalore semplice.", d = "2 non è una radice di p_A.", e = "−2 non è una radice di p_A." }
 
 [[item]]
 id = "Q04-D9"
@@ -198,7 +198,7 @@ text = "A ∈ M_R(3) con p_A(x) = (x + 1)(x − 2)², allora (2 risposte corrett
 [item.data]
 options = ["A è diagonalizzabile.", "1 ≤ dim ker(A + 2I3) ≤ 2.", "rg(A + I3) = 2.", "1 ≤ dim ker(A − 2I3) ≤ 2.", "rg(A − I3) = 1."]
 correct = ["c", "d"]
-why = { a = "Only if mg(2) = 2.", b = "−2 is not an eigenvalue: dim = 0.", c = "−1 simple ⇒ mg = 1 ⇒ rank 2.", d = "1 ≤ mg(2) ≤ ma(2) = 2.", e = "1 is not an eigenvalue: rank 3." }
+why = { a = "Solo se mg(2) = 2.", b = "−2 non è un autovalore: dim = 0.", c = "−1 semplice ⇒ mg = 1 ⇒ rango 2.", d = "1 ≤ mg(2) ≤ ma(2) = 2.", e = "1 non è un autovalore: rango 3." }
 
 [[item]]
 id = "Q04-D10"
@@ -210,7 +210,7 @@ text = "A ∈ M_C(3) con p_A(x) = (x² − 1)(x + 3), allora (3 risposte corrett
 [item.data]
 options = ["A è diagonalizzabile.", "dim ker(A + I3) ≥ 2.", "dim ker(A − I3) ≤ 1.", "dim rg(A + 3I3) = 1.", "rg A = 3."]
 correct = ["a", "c", "e"]
-why = { a = "Three distinct eigenvalues 1, −1, −3.", b = "−1 is simple: dimension 1.", c = "1 is simple.", d = "rg(A + 3I) = 3 − 1 = 2.", e = "0 is not an eigenvalue." }
+why = { a = "Tre autovalori distinti 1, −1, −3.", b = "−1 è semplice: dimensione 1.", c = "1 è semplice.", d = "rg(A + 3I) = 3 − 1 = 2.", e = "0 non è un autovalore." }
 
 [[item]]
 id = "Q04-D11"
@@ -222,7 +222,7 @@ text = "A ∈ M_C(4) con p_A(x) = (x² + 1)(x² + 3), allora (3 risposte corrett
 [item.data]
 options = ["i = √−1 è un autovalore regolare di A.", "A è diagonale.", "rg A = 4.", "A è invertibile.", "√3 è un autovalore non semplice di A."]
 correct = ["a", "c", "d"]
-why = { a = "i is a simple root, hence regular.", b = "Diagonalisable, not necessarily diagonal.", c = "0 is not an eigenvalue.", d = "0 is not an eigenvalue.", e = "The roots are ±i and ±i√3; √3 is not one of them." }
+why = { a = "i è una radice semplice, quindi regolare.", b = "Diagonalizzabile, non per forza diagonale.", c = "0 non è un autovalore.", d = "0 non è un autovalore.", e = "Le radici sono ±i e ±i√3; √3 non è fra queste." }
 
 [[item]]
 id = "Q04-D12"
@@ -234,7 +234,7 @@ text = "Quali delle seguenti coppie di matrici sono simili? (2 coppie corrette)"
 [item.data]
 options = ["(1 1; 1 1) e (2 0; 0 0)", "(1 0; 1 1) e (1 0; 0 1)", "(1 1; 0 0) e (2 0; 0 0)", "(1 1; 1 1) e (−1 −3; 1 3)", "(1 2; 1 2) e (2 4; 2 4)"]
 correct = ["a", "d"]
-why = { a = "(1 1; 1 1) has distinct eigenvalues 0, 2 ⇒ similar to diag(2, 0).", b = "The first is not diagonalisable, I is.", c = "Eigenvalues {0, 1} vs {0, 2}.", d = "Both have trace 2 and det 0: distinct eigenvalues 0, 2 ⇒ both similar to diag(0, 2).", e = "Eigenvalues {0, 3} vs {0, 6}." }
+why = { a = "(1 1; 1 1) ha autovalori distinti 0, 2 ⇒ simile a diag(2, 0).", b = "La prima non è diagonalizzabile, I sì.", c = "Eigenvalues {0, 1} vs {0, 2}.", d = "Entrambe hanno traccia 2 e det 0: autovalori distinti 0, 2 ⇒ entrambe simili a diag(0, 2).", e = "Eigenvalues {0, 3} vs {0, 6}." }
 
 [[item]]
 id = "Q04-D13"
@@ -246,7 +246,7 @@ text = "T ∈ M_R(n) con spettro S(T) = {λ1, λ2, λ3} (distinti). Quale afferm
 [item.data]
 options = ["T è diagonalizzabile se e solo se n = 3.", "Se ma(λ) = mg(λ) per tutti i λ ∈ S(T), allora T è diagonalizzabile.", "Se n = 3, allora T è diagonalizzabile.", "T è diagonalizzabile se e solo se Σ ma(λi) = n."]
 correct = "c"
-why = { a = "diag(1, 2, 3, 3) has n = 4 and is diagonalisable.", b = "Over R p_T may also have non-real roots: then Σ ma < n.", c = "Three distinct real eigenvalues in dimension 3 (Cor. 4.15).", d = "One also needs ma = mg." }
+why = { a = "diag(1, 2, 3, 3) ha n = 4 ed è diagonalizzabile.", b = "Over R p_T may also have non-real roots: then Σ ma < n.", c = "Tre autovalori reali distinti in dimensione 3 (Cor. 4.15).", d = "One also needs ma = mg." }
 
 [[item]]
 id = "Q04-D14"
@@ -258,7 +258,7 @@ text = "T ∈ M_C(n) con spettro S(T) = {λ1, λ2, λ3} (distinti). Quali afferm
 [item.data]
 options = ["T è diagonalizzabile se e solo se n = 3.", "Se ma(λ) = mg(λ) per tutti i λ ∈ S(T), allora T è diagonalizzabile.", "Se n = 3, allora T è diagonalizzabile.", "T è diagonalizzabile se e solo se Σ ma(λi) = n.", "T è diagonalizzabile se e solo se Σ ma(λi) = Σ mg(λi)."]
 correct = ["b", "c", "e"]
-why = { a = "diag(1, 2, 3, 3).", b = "Over C, Σ ma = n automatically.", c = "Three simple eigenvalues.", d = "Σ ma = n is always true over C.", e = "mg ≤ ma for each λ, so the sums are equal iff every ma = mg." }
+why = { a = "diag(1, 2, 3, 3).", b = "Over C, Σ ma = n automatically.", c = "Tre autovalori semplici.", d = "Σ ma = n è sempre vero su C.", e = "mg ≤ ma per ogni λ, quindi le somme sono uguali se e solo se ogni ma = mg." }
 
 [[item]]
 id = "Q04-D15"
@@ -270,4 +270,4 @@ text = "T ∈ M_R(3) e v1, v2, v3 autovettori di T. Quale affermazione è vera? 
 [item.data]
 options = ["T è diagonalizzabile se e solo se ha 3 autovalori distinti.", "Se dim Span(v1, v2, v3) = 3, allora T è diagonalizzabile.", "Se v1, v2, v3 sono autovettori dello stesso autovalore λ, con ma(λ) = 3, allora T è diagonalizzabile.", "Se dim Span(v1, v2, v3) < 3, allora T non è diagonalizzabile.", "Nessuna delle altre."]
 correct = "b"
-why = { a = "I3 is diagonalisable with one eigenvalue.", b = "Then {v1, v2, v3} is a basis of eigenvectors.", c = "They might be dependent (e.g. all multiples of one vector).", d = "Bad choice of eigenvectors (v1 = v2 = v3) does not prevent diagonalisability." }
+why = { a = "I3 è diagonalizzabile con un solo autovalore.", b = "Allora {v1, v2, v3} è una base di autovettori.", c = "Potrebbero essere dipendenti (es. tutti multipli di un solo vettore).", d = "Una cattiva scelta degli autovettori (v1 = v2 = v3) non impedisce la diagonalizzabilità." }

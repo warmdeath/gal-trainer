@@ -12,7 +12,7 @@ topic = "linear_maps"
 page = 1
 task = "yesno"
 text = "f: R² → R³, f(x, y) = (x + y, 2x − 3y, y) è un'applicazione lineare?"
-data = { answer = true, why = "Every component is a homogeneous linear expression: f = L_A with A = (1 1; 2 −3; 0 1)." }
+data = { answer = true, why = "Ogni componente è un'espressione lineare omogenea: f = L_A con A = (1 1; 2 −3; 0 1)." }
 
 [[item]]
 id = "F05-E1b"
@@ -21,7 +21,7 @@ topic = "linear_maps"
 page = 1
 task = "yesno"
 text = "g: R² → R³, g(x, y) = (x + y, 2x − 3y, y²) è un'applicazione lineare?"
-data = { answer = false, why = "g(2·(0,1)) has third component 4, but 2·g(0,1) has 2." }
+data = { answer = false, why = "g(2·(0,1)) ha terza componente 4, ma 2·g(0,1) ha 2." }
 
 [[item]]
 id = "F05-E1c"
@@ -48,7 +48,7 @@ topic = "linear_maps"
 page = 1
 task = "yesno"
 text = "L: R[t]≤1 → R, L(p(t)) = 2p(1) + 3p(0) è un'applicazione lineare?"
-data = { answer = true, why = "Evaluations are linear and so are their linear combinations." }
+data = { answer = true, why = "Le valutazioni sono lineari, e così le loro combinazioni lineari." }
 
 [[item]]
 id = "F05-E1f"
@@ -66,7 +66,7 @@ topic = "linear_maps"
 page = 1
 task = "yesno"
 text = "α: M_K(2) → K², α(a b; c d) = (a, b) è un'applicazione lineare?"
-data = { answer = true, why = "It picks two coordinates: linear." }
+data = { answer = true, why = "Prende due coordinate: è lineare." }
 
 [[item]]
 id = "F05-E1h"
@@ -75,7 +75,7 @@ topic = "linear_maps"
 page = 1
 task = "yesno"
 text = "β: M_K(2) → K, β(a b; c d) = ad − bc è un'applicazione lineare?"
-data = { answer = false, why = "It is det: β(2A) = 4β(A) ≠ 2β(A) in general (e.g. A = I)." }
+data = { answer = false, why = "È il det: β(2A) = 4β(A) ≠ 2β(A) in generale (es. A = I)." }
 
 # ---------------------------------------------------------------- Esercizio 2
 [[item]]
@@ -96,7 +96,7 @@ task = "yesno"
 text = """
 Sia W ◁ R⁴ generato da {(−3, 1, 1, 0), (0, 1, −2, 0), (−3, −1, 5, 0)} (con f come nel punto a)).
 Si dimostri che W ⊆ ker f. Vale l'uguaglianza W = ker f?"""
-data = { answer = true, why = "Each generator satisfies the three equations of f, so W ⊆ ker f. dim ker f = 4 − rg(f) = 4 − 2 = 2 and dim W = 2 (third generator = first − 2·second): equal dimensions ⇒ W = ker f (Teorema 2.16)." }
+data = { answer = true, why = "Ogni generatore soddisfa le tre equazioni di f, quindi W ⊆ ker f. dim ker f = 4 − rg(f) = 4 − 2 = 2 e dim W = 2 (terzo generatore = primo − 2·secondo): dimensioni uguali ⇒ W = ker f (Teorema 2.16)." }
 
 # ---------------------------------------------------------------- Esercizio 3
 [[item]]
@@ -123,7 +123,7 @@ ref = "Esercizio 3 c)"
 topic = "linear_maps"
 page = 1
 task = "kerim"
-text = "La composizione f ∘ g: R³ → R² (f, g come in a), b)). Its matrix is the product (1 1; 1 −1)·(1 2 1; 0 −1 1)."
+text = "La composizione f ∘ g: R³ → R² (f, g come in a), b)). La sua matrice è il prodotto (1 1; 1 −1)·(1 2 1; 0 −1 1)."
 data = { A = [[1, 1, 2], [1, 3, 0]] }
 
 [[item]]
@@ -187,7 +187,7 @@ topic = "linear_maps"
 page = 1
 task = "kerim"
 text = "α: M_K(2) → K, α(a b; c d) = b − c: immagine, nucleo, dimensioni; iniettiva, suriettiva?"
-data = { A = [[0, 1, -1, 0]], coords_note = "matrix w.r.t. coordinates (a, b, c, d) of (a b; c d)" }
+data = { A = [[0, 1, -1, 0]], coords_note = "matrice rispetto alle coordinate (a, b, c, d) di (a b; c d)" }
 
 [[item]]
 id = "F05-E3k"
@@ -196,7 +196,7 @@ topic = "linear_maps"
 page = 1
 task = "kerim"
 text = "β: M_K(2) → M_K(2), β(M) = 2M − 3Mᵀ: immagine, nucleo, dimensioni; iniettiva, suriettiva, isomorfismo?"
-data = { A = [[-1, 0, 0, 0], [0, 2, -3, 0], [0, -3, 2, 0], [0, 0, 0, -1]], coords_note = "matrix w.r.t. coordinates (a, b, c, d) of (a b; c d): β(a b; c d) = (−a, 2b − 3c; 2c − 3b, −d)" }
+data = { A = [[-1, 0, 0, 0], [0, 2, -3, 0], [0, -3, 2, 0], [0, 0, 0, -1]], coords_note = "matrice rispetto alle coordinate (a, b, c, d) di (a b; c d): β(a b; c d) = (−a, 2b − 3c; 2c − 3b, −d)" }
 
 [[item]]
 id = "F05-E3l"
@@ -214,7 +214,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "L: R[t]≤2 → R[t]≤3, L(a + bt + ct²) = b + c + (2a + b − c)t + ct² + (2a + 2b)t³."
-data = { A = [[0, 1, 1], [2, 1, -1], [0, 0, 1], [2, 2, 0]], coords_note = "matrix w.r.t. the canonical bases {1, t, t²} and {1, t, t², t³}" }
+data = { A = [[0, 1, 1], [2, 1, -1], [0, 0, 1], [2, 2, 0]], coords_note = "matrice rispetto alle basi canoniche {1, t, t²} e {1, t, t², t³}" }
 
 [[item]]
 id = "F05-E3n"
@@ -223,7 +223,7 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 text = "Q: R[t]≤2 → R[t]≤2, Q(a + bt + ct²) = a + c + (2b − 3c)t − 2ct²."
-data = { A = [[1, 0, 1], [0, 2, -3], [0, 0, -2]], coords_note = "matrix w.r.t. the canonical basis {1, t, t²}" }
+data = { A = [[1, 0, 1], [0, 2, -3], [0, 0, -2]], coords_note = "matrice rispetto alla base canonica {1, t, t²}" }
 
 # ---------------------------------------------------------------- Esercizio 4
 [[item]]
@@ -234,7 +234,7 @@ page = 2
 task = "inverse"
 text = """
 Dimostrare che L: R³ → R³, L(x, y, z) = (3x + 2y − 2z, x + y, 3x + 2y) è invertibile e determinare L⁻¹.
-(L = L_A with the matrix below; L⁻¹ = L_{A⁻¹}.)"""
+(L = L_A con la matrice qui sotto; L⁻¹ = L_{A⁻¹}.)"""
 data = { A = [[3, 2, -2], [1, 1, 0], [3, 2, 0]] }
 
 # ---------------------------------------------------------------- Esercizio 5
@@ -249,9 +249,9 @@ Per a, b, c ∈ R sia A = (1 b a c; 0 a c b; −1 c b a) e L_A: R⁴ → R³. Si
 (3, −2, 1, 1)ᵀ ∈ ker(L_A) e (3, −2, 1)ᵀ ∉ Im(L_A)."""
 [item.data]
 answers = [["a", 0], ["b", 1], ["c", -1]]
-why = """(3,−2,1,1) ∈ ker ⇔ a − 2b + c = −3, −2a + b + c = 0, a + b − 2c = 3 ⇔ a = c + 1, b = c + 2 (c free).
-Then Im(L_A) ≠ R³ only if rg(A) < 3: all 3×3 minors vanish iff c = −1. For c = −1, (a,b,c) = (0,1,−1),
-rg(A) = 2 and rg(A | (3,−2,1)) = 3, so the vector is not in the image. Unique answer: (0, 1, −1)."""
+why = """(3,−2,1,1) ∈ ker ⇔ a − 2b + c = −3, −2a + b + c = 0, a + b − 2c = 3 ⇔ a = c + 1, b = c + 2 (c libero).
+Allora Im(L_A) ≠ R³ solo se rg(A) < 3: tutti i minori 3×3 si annullano se e solo se c = −1. Per c = −1, (a,b,c) = (0,1,−1),
+rg(A) = 2 e rg(A | (3,−2,1)) = 3, quindi il vettore non sta nell'immagine. Unica risposta: (0, 1, −1)."""
 
 # ---------------------------------------------------------------- Esercizio 6
 [[item]]
@@ -261,7 +261,7 @@ topic = "rep_matrix"
 page = 2
 task = "yesno"
 text = "Esiste f: R² → R² lineare con f(1,2) = (3,0), f(2,7) = (4,5), f(1,5) = (1,4)?"
-data = { answer = false, why = "(1,5) = −(1,2) + (2,7), so linearity forces f(1,5) = −(3,0) + (4,5) = (1,5) ≠ (1,4)." }
+data = { answer = false, why = "(1,5) = −(1,2) + (2,7), quindi la linearità impone f(1,5) = −(3,0) + (4,5) = (1,5) ≠ (1,4)." }
 
 [[item]]
 id = "F05-E6b"
@@ -270,7 +270,7 @@ topic = "rep_matrix"
 page = 2
 task = "yesno"
 text = "Esiste f: R² → R² lineare con f(1,2) = (3,0), f(2,4) = (5,0), f(0,1) = (1,1)?"
-data = { answer = false, why = "(2,4) = 2·(1,2), so f(2,4) must be (6,0) ≠ (5,0)." }
+data = { answer = false, why = "(2,4) = 2·(1,2), quindi f(2,4) deve essere (6,0) ≠ (5,0)." }
 
 [[item]]
 id = "F05-E6c"
@@ -279,7 +279,7 @@ topic = "rep_matrix"
 page = 2
 task = "yesno"
 text = "Esiste f: R² → R² lineare con f(1,2) = (1,0), f(2,3) = (1,3), f(3,4) = (−1,6)?"
-data = { answer = false, why = "(3,4) = −(1,2) + 2·(2,3), so f(3,4) must be −(1,0) + 2·(1,3) = (1,6) ≠ (−1,6)." }
+data = { answer = false, why = "(3,4) = −(1,2) + 2·(2,3), quindi f(3,4) deve essere −(1,0) + 2·(1,3) = (1,6) ≠ (−1,6)." }
 
 [[item]]
 id = "F05-E6d"
@@ -288,7 +288,7 @@ topic = "rep_matrix"
 page = 2
 task = "yesno"
 text = "Esiste f: R² → R² lineare con f(1,2) = (1,0), f(2,4) = (2,0)?"
-data = { answer = true, why = "The conditions are consistent ((2,4) = 2(1,2) and (2,0) = 2(1,0)); complete (1,2) to a basis, e.g. with (0,1), and choose f(0,1) freely (Teorema di interpolazione): infinitely many such maps." }
+data = { answer = true, why = "Le condizioni sono compatibili ((2,4) = 2(1,2) e (2,0) = 2(1,0)); completa (1,2) a una base, es. con (0,1), e scegli f(0,1) liberamente (Teorema di interpolazione): esistono infinite applicazioni così." }
 
 # ---------------------------------------------------------------- Esercizi 7, 8
 [[item]]
@@ -302,10 +302,10 @@ Sia V reale con dim V = 2n e f: V → V lineare con n = dim(ker(f) + Im(f)). Dim
 (Suggerimento: nullità più rango e formula di Grassmann.)"""
 [item.data]
 solution = """
-Let k = dim ker f, r = dim Im f: k + r = 2n (nullità + rango). Grassmann:
+Siano k = dim ker f, r = dim Im f: k + r = 2n (nullità + rango). Grassmann:
 dim(ker f ∩ Im f) = k + r − dim(ker f + Im f) = 2n − n = n.
-But ker f ∩ Im f ⊆ ker f and ⊆ Im f, so n ≤ k and n ≤ r; with k + r = 2n this forces k = r = n.
-Then ker f ∩ Im f has the same dimension n as ker f and as Im f, so ker f = ker f ∩ Im f = Im f (Teorema 2.16)."""
+Ma ker f ∩ Im f ⊆ ker f e ⊆ Im f, quindi n ≤ k e n ≤ r; con k + r = 2n questo impone k = r = n.
+Allora ker f ∩ Im f ha la stessa dimensione n di ker f e di Im f, quindi ker f = ker f ∩ Im f = Im f (Teorema 2.16)."""
 
 [[item]]
 id = "F05-E8"
@@ -318,5 +318,5 @@ a) Fornire un esempio di mappa lineare L: R⁴ → R⁴ con dim Im(L) = dim ker(
 b) Spiegare perché non esiste f: R³ → R³ lineare con dim Im(f) = dim ker(f)."""
 [item.data]
 solution = """
-a) L(x1, x2, x3, x4) = (x3, x4, 0, 0): ker L = Span(e1, e2), Im L = Span(e1, e2), both of dimension 2.
-b) Nullità più rango: dim ker f + dim Im f = 3. If they were equal, 2·dim ker f = 3, impossible (3 is odd)."""
+a) L(x1, x2, x3, x4) = (x3, x4, 0, 0): ker L = Span(e1, e2), Im L = Span(e1, e2), entrambi di dimensione 2.
+b) Nullità più rango: dim ker f + dim Im f = 3. Se fossero uguali, 2·dim ker f = 3, impossibile (3 è dispari)."""

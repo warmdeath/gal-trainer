@@ -62,7 +62,7 @@ def test_p2506a():
     assert sp.Matrix([[1, 1, 0], [1, 1, 1], [0, 1, 1]]).det() != 0  # D12 non-degenerate parabola
     A = M([[2, 1, 1], [1, 2, 1], [1, 1, 2]])
     E1 = (A - sp.eye(3)).nullspace()
-    assert sym(key("P2506A-E2b")["matrix of π_E1"].M) == proj_matrix([list(v) for v in E1])
+    assert sym(key("P2506A-E2b")["matrice di π_E1"].M) == proj_matrix([list(v) for v in E1])
     assert signature(A) == tuple(val("P2506A-E2d", l) for l in ("n+", "n−", "n0"))
 
 
@@ -77,7 +77,7 @@ def test_p2507a():
     basis = M([[1, 0, 2, 1], [0, 1, 1, 0], [3, 0, 0, -1], [0, 0, 0, 1]]).T
     assert basis.solve(sp.Matrix([5, 1, 5, 4])) == sp.Matrix([2, 1, 1, 3]) and mcq_key("P2507A-D11") == "d"
     Weq = sp.Matrix([[1, -1, 0, 1], [2, 0, 1, 0], [0, 1, -1, -1]])
-    assert sym(key("P2507A-E1d")["matrix of π_W⊥"].M) == proj_matrix([list(r) for r in Weq.T.columnspace()])
+    assert sym(key("P2507A-E1d")["matrice di π_W⊥"].M) == proj_matrix([list(r) for r in Weq.T.columnspace()])
     A = sym(key("P2507A-E3a")["A"].M)
     x = sp.symbols("x1:4")
     X = sp.Matrix(x)
@@ -120,7 +120,7 @@ def test_p2501i2():
     cols = [sp.Poly(Lp(m), t).all_coeffs()[::-1] for m in (1, t, t**2)]
     A = sp.Matrix([[c[i] if i < len(c) else 0 for c in cols] for i in range(3)])
     assert sym(key("P2501I2-E2a")["A"].M) == A
-    assert sym(key("P2501I2-E2d")["coordinates of L¹⁰(3 + 3t + 3t²)"].M) == A**10 * sp.Matrix([3, 3, 3])
+    assert sym(key("P2501I2-E2d")["coordinate di L¹⁰(3 + 3t + 3t²)"].M) == A**10 * sp.Matrix([3, 3, 3])
     x, y, z, X, Y, Z = sp.symbols("x y z X Y Z")
     s3 = sp.sqrt(3)
     q = 3*x**2 + 2*y**2 + z**2 + 2*s3*x*z - 2*x + 2*s3*z + 2
@@ -219,7 +219,7 @@ def test_p2306a():
 # ------------------------------------------------------------------ 02/2022
 def test_p2202a():
     E = sp.Matrix([[1, 0, 1, 0], [1, 1, 0, -1]])
-    assert sym(key("P2202A-E1b")["matrix of π_U"].M) == proj_matrix([list(v) for v in E.nullspace()])
+    assert sym(key("P2202A-E1b")["matrice di π_U"].M) == proj_matrix([list(v) for v in E.nullspace()])
     x1, x2, x3 = sp.symbols("x1 x2 x3")
     X = sp.Matrix([x1, x2, x3])
     dr = X.dot(X) - (x2 + x3)**2 / 2

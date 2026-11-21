@@ -12,7 +12,7 @@ topic = "rep_matrix"
 page = 1
 task = "yesno"
 text = "Esiste una mappa lineare f: R³ → R³ con f(4,1,0) = (1,0,1), f(0,0,1) = (1,1,2), f(4,1,1) = (1,−1,0)?"
-data = { answer = false, why = "(4,1,1) = (4,1,0) + (0,0,1), so linearity forces f(4,1,1) = (1,0,1) + (1,1,2) = (2,1,3) ≠ (1,−1,0)." }
+data = { answer = false, why = "(4,1,1) = (4,1,0) + (0,0,1), quindi la linearità impone f(4,1,1) = (1,0,1) + (1,1,2) = (2,1,3) ≠ (1,−1,0)." }
 
 [[item]]
 id = "F06-E1b"
@@ -21,7 +21,7 @@ topic = "rep_matrix"
 page = 1
 task = "yesno"
 text = "Esiste un'unica mappa lineare L: R³ → R³ con L(4,1,0) = (1,0,1), L(0,0,1) = (1,1,2), L(3,1,0) = (1,−1,0)?"
-data = { answer = true, why = "(4,1,0), (0,0,1), (3,1,0) are a basis of R³ (det = −1 ≠ 0): by the Teorema di interpolazione there is exactly one such L." }
+data = { answer = true, why = "(4,1,0), (0,0,1), (3,1,0) sono una base di R³ (det = −1 ≠ 0): per il Teorema di interpolazione esiste esattamente una L così." }
 
 [[item]]
 id = "F06-E1c"
@@ -73,9 +73,9 @@ task = "open"
 text = "L: R[t]≤3 → R[t]≤2, L(p(t)) = t·p″(t) − p′(t). Verificare che L sia una mappa lineare."
 [item.data]
 solution = """
-Derivatives are linear and multiplication by t is linear: for p, q and scalars λ, μ
+Le derivate sono lineari e la moltiplicazione per t è lineare: per p, q e scalari λ, μ
 L(λp + μq) = t(λp + μq)″ − (λp + μq)′ = λ(tp″ − p′) + μ(tq″ − q′) = λL(p) + μL(q).
-(Explicitly L(a0 + a1t + a2t² + a3t³) = −a1 + 3a3t².)"""
+(Esplicitamente L(a0 + a1t + a2t² + a3t³) = −a1 + 3a3t².)"""
 
 [[item]]
 id = "F06-E3b"
@@ -84,7 +84,7 @@ topic = "rep_matrix"
 page = 1
 task = "repmat"
 text = "Scrivere M^B_C(L) con B = {1, 1 + t, 1 + t², 1 + t³} e C = {1, 1 + t, 1 + t + t²}."
-data = { A = [[0, -1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 3]], B = [[1, 0, 0, 0], [1, 1, 0, 0], [1, 0, 1, 0], [1, 0, 0, 1]], C = [[1, 0, 0], [1, 1, 0], [1, 1, 1]], name = "M^E_E(L)", coords_note = "coordinates w.r.t. {1, t, t², t³} and {1, t, t²}; L(a0 + a1t + a2t² + a3t³) = −a1 + 3a3t²" }
+data = { A = [[0, -1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 3]], B = [[1, 0, 0, 0], [1, 1, 0, 0], [1, 0, 1, 0], [1, 0, 0, 1]], C = [[1, 0, 0], [1, 1, 0], [1, 1, 1]], name = "M^E_E(L)", coords_note = "coordinate rispetto a {1, t, t², t³} e {1, t, t²}; L(a0 + a1t + a2t² + a3t³) = −a1 + 3a3t²" }
 
 [[item]]
 id = "F06-E3c"
@@ -102,7 +102,7 @@ topic = "linear_maps"
 page = 1
 task = "kerim"
 text = "Determinare una base del nucleo e dell'immagine di L (come polinomi: rispondi con le coordinate canoniche). L è iniettiva? suriettiva? un isomorfismo?"
-data = { A = [[0, -1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 3]], coords_note = "coordinates w.r.t. {1, t, t², t³} and {1, t, t²}: ker L = Span(1, t²), Im L = Span(1, t²)" }
+data = { A = [[0, -1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 3]], coords_note = "coordinate rispetto a {1, t, t², t³} e {1, t, t²}: ker L = Span(1, t²), Im L = Span(1, t²)" }
 
 # ---------------------------------------------------------------- Esercizio 4 (tema d'esame)
 [[item]]
@@ -116,7 +116,7 @@ text = """
 [Dal tema d'esame del 08/02/2026] V = M_R(2) con base canonica B = {B1, B2, B3, B4}, W = Span(B1, B2, B3).
 a) Si verifichi che C := {B1 + B2, B2 + B3, B3 − B2} è una base di W.
 (Coordinates w.r.t. {B1, B2, B3}; as v take B1 + B2 + B3 and also give its C-coordinates.)"""
-data = { basis = [[1, 1, 0], [0, 1, 1], [0, -1, 1]], v = [1, 1, 1], labels = ["B1 + B2", "B2 + B3", "B3 − B2"], vlabel = "B1 + B2 + B3", coords_note = "coordinates w.r.t. {B1, B2, B3} of W" }
+data = { basis = [[1, 1, 0], [0, 1, 1], [0, -1, 1]], v = [1, 1, 1], labels = ["B1 + B2", "B2 + B3", "B3 − B2"], vlabel = "B1 + B2 + B3", coords_note = "coordinate rispetto a {B1, B2, B3} di W" }
 
 [[item]]
 id = "F06-E4b"
@@ -129,7 +129,7 @@ text = "Si verifichi che f: W → V, f(X) = AX + XᵀA con A := (1 2; −2 3) è
 [item.data]
 solution = """
 f(λX + μY) = A(λX + μY) + (λX + μY)ᵀA = λ(AX + XᵀA) + μ(AY + YᵀA) = λf(X) + μf(Y),
-using distributivity of the product and linearity of the transpose ((λX + μY)ᵀ = λXᵀ + μYᵀ)."""
+usando la distributività del prodotto e la linearità della trasposta ((λX + μY)ᵀ = λXᵀ + μYᵀ)."""
 
 [[item]]
 id = "F06-E4c"
@@ -141,7 +141,7 @@ task = "repmat"
 text = """
 Si scriva la matrice rappresentativa M^C_B(f) di f(X) = AX + XᵀA, A = (1 2; −2 3), rispetto alla base C di W
 e alla base canonica B di V. (Matrix of f from {B1, B2, B3} to B: columns f(B1) = (2 2; −2 0), f(B2) = (0 1; 1 0), f(B3) = (0 3; 3 0).)"""
-data = { A = [[2, 0, 0], [2, 1, 3], [-2, 1, 3], [0, 0, 0]], B = [[1, 1, 0], [0, 1, 1], [0, -1, 1]], name = "matrix of f w.r.t. {B1,B2,B3} and B", label = "M^C_B(f)" }
+data = { A = [[2, 0, 0], [2, 1, 3], [-2, 1, 3], [0, 0, 0]], B = [[1, 1, 0], [0, 1, 1], [0, -1, 1]], name = "matrice di f rispetto a {B1,B2,B3} e B", label = "M^C_B(f)" }
 
 [[item]]
 id = "F06-E4d"
@@ -216,7 +216,7 @@ topic = "bases"
 page = 2
 task = "indep"
 text = "Si verifichi che C = {1 + t², t³, t³ + t + 1, t − 1} è una base di R[t]≤3."
-data = { vectors = [[1, 0, 1, 0], [0, 0, 0, 1], [1, 1, 0, 1], [-1, 1, 0, 0]], labels = ["1 + t²", "t³", "t³ + t + 1", "t − 1"], coords_note = "coordinates w.r.t. {1, t, t², t³}; a basis = independent AND generators" }
+data = { vectors = [[1, 0, 1, 0], [0, 0, 0, 1], [1, 1, 0, 1], [-1, 1, 0, 0]], labels = ["1 + t²", "t³", "t³ + t + 1", "t − 1"], coords_note = "coordinate rispetto a {1, t, t², t³}; una base = indipendenti E generatori" }
 
 [[item]]
 id = "F06-E6b"
@@ -229,12 +229,12 @@ Per k ∈ R, L: R[t]≤3 → R⁴ con L(1 + t²) = (1,0,k,1), L(t³) = (k,0,0,1)
 Siano B = {1, t, t², t³} ed E la base canonica di R⁴. Si scrivano le matrici M^C_E(L) e M^B_E(L)."""
 [item.data]
 solution = """
-M^C_E(L) has the given images as columns:  (1 k 0 1; 0 0 0 1; k 0 1 0; 1 1 0 0).
-For M^B_E(L) find L(1), L(t), L(t²), L(t³): L(t + 1) = L(t³ + t + 1) − L(t³) = (−k, 0, 1, −1), L(t − 1) = (1, 1, 0, 0),
-so L(t) = ½[L(t+1) + L(t−1)] = ((1 − k)/2, 1/2, 1/2, −1/2), L(1) = ½[L(t+1) − L(t−1)] = (−(k+1)/2, −1/2, 1/2, −1/2),
+M^C_E(L) ha come colonne le immagini date:  (1 k 0 1; 0 0 0 1; k 0 1 0; 1 1 0 0).
+Per M^B_E(L) trova L(1), L(t), L(t²), L(t³): L(t + 1) = L(t³ + t + 1) − L(t³) = (−k, 0, 1, −1), L(t − 1) = (1, 1, 0, 0),
+quindi L(t) = ½[L(t+1) + L(t−1)] = ((1 − k)/2, 1/2, 1/2, −1/2), L(1) = ½[L(t+1) − L(t−1)] = (−(k+1)/2, −1/2, 1/2, −1/2),
 L(t²) = L(1 + t²) − L(1) = ((k + 3)/2, 1/2, k − 1/2, 3/2), L(t³) = (k, 0, 0, 1):
 M^B_E(L) = ( −(k+1)/2  (1−k)/2  (k+3)/2  k ;  −1/2  1/2  1/2  0 ;  1/2  1/2  k−1/2  0 ;  −1/2  −1/2  3/2  1 ).
-(Equivalently M^B_E(L) = M^C_E(L)·M^B_C(id).)"""
+(Equivalentemente M^B_E(L) = M^C_E(L)·M^B_C(id).)"""
 
 [[item]]
 id = "F06-E6c"
@@ -276,5 +276,5 @@ page = 2
 task = "param_rank"
 text = """
 Determinare per quali k ∈ R il vettore w = (k, 0, k − 1) è in Im(f).
-(Columns: M^E_E(f) and then w. rg M^E_E(f) = 2, so w ∈ Im(f) exactly when the rank drops to 2.)"""
+(Colonne: M^E_E(f) e poi w. rg M^E_E(f) = 2, quindi w ∈ Im(f) esattamente quando il rango scende a 2.)"""
 data = { param = "k", A = [[3, 0, 0, "k"], [2, 1, -1, 0], [3, 1, -1, "k - 1"]], name = "(M^E_E(f) | w)" }

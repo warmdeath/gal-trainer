@@ -308,7 +308,7 @@ topic = "rank"
 page = 2
 task = "yesno"
 text = "Con A = (1 1 1 1; 1 1 2 2; 2 2 3 3), si decida se il sistema lineare Ax = b ha un'unica soluzione per ogni b ∈ R³."
-data = { answer = false, why = "No: A has 4 columns but rg(A) = 2 < 4, so when the system is solvable it has ∞² solutions (and since rg(A) = 2 < 3 it is not even solvable for every b). Lemma 1.15: m < n never gives a unique solution." }
+data = { answer = false, why = "No: A ha 4 colonne ma rg(A) = 2 < 4, quindi quando il sistema è risolubile ha ∞² soluzioni (e poiché rg(A) = 2 < 3 non è nemmeno risolubile per ogni b). Lemma 1.15: m < n non dà mai una soluzione unica." }
 
 # ---------------------------------------------------------------- Esercizio 9
 [[item]]
@@ -356,5 +356,5 @@ page = 3
 task = "solve"
 text = """
 Si trovino tutte le matrici X ∈ M_R(2) che soddisfano simultaneamente X·(1, 1)ᵀ = (0, 2)ᵀ e Xᵀ·(1, 2)ᵀ = (3, 1)ᵀ.
-Write X = (a b; c d): the conditions are a linear system in a, b, c, d; answer with (a, b, c, d)."""
+Scrivi X = (a b; c d): le condizioni sono un sistema lineare in a, b, c, d; rispondi con (a, b, c, d)."""
 data = { A = [[1, 1, 0, 0], [0, 0, 1, 1], [1, 0, 2, 0], [0, 1, 0, 2]], b = [0, 2, 3, 1], names = ["a", "b", "c", "d"] }

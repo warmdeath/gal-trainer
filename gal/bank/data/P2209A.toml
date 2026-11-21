@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2021-2022 (altro docente)/2022-09 Appello - Parte A.pdf", sha256 = "9906b7ea02e57d2b663000f8f4554fe030129ce1faec9f1cce4aaf2ad17c0b6a", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2021-2022 (altro docente)/2022-09 Appello - Parte B.pdf", sha256 = "e8ffdc00ce7abb6a1e0c3a79feff7cce5308d41820c6edc95e912013df1bcebb", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Dati A ∈ Mat_R(3, 4), b ∈ Mat_R(3, 1), il sistema lineare Ax = b"
 [item.data]
 options = ["Ammette al più una soluzione", "Ammette infinite soluzioni", "Non può ammettere un'unica soluzione", "Non ammette soluzioni"]
 correct = "c"
-why = "rk A ≤ 3 < 4 unknowns: if solvable, there are ∞^(4 − rk A) solutions; it may also be unsolvable. Never exactly one."
+why = "rk A ≤ 3 < 4 incognite: se è risolubile, ci sono ∞^(4 − rk A) soluzioni; può anche non essere risolubile. Mai esattamente una."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "L'insieme {(1, 2, 0), (1, 0, 1), (8, 6, 5)} ⊆ R³"
 [item.data]
 options = ["è un insieme di generatori per Span((1, 0, 1), (7, 4, 5))", "è un insieme di generatori per Span((1, 2, 0), (0, 0, 1))", "è un insieme di generatori per Span((1, 2, 0))", "è una base di R³"]
 correct = "a"
-why = "(8, 6, 5) = 3(1, 2, 0) + 5(1, 0, 1): the set spans the plane Span((1,2,0), (1,0,1)), which equals Span((1, 0, 1), (7, 4, 5)) since (7, 4, 5) = 2(1, 2, 0) + 5(1, 0, 1) is independent of (1, 0, 1)."
+why = "(8, 6, 5) = 3(1, 2, 0) + 5(1, 0, 1): l'insieme genera il piano Span((1,2,0), (1,0,1)), che coincide con Span((1, 0, 1), (7, 4, 5)) perché (7, 4, 5) = 2(1, 2, 0) + 5(1, 0, 1) è indipendente da (1, 0, 1)."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "L: R⁴ → R³ ha matrice (1 1 2 1; 6 4 10 4; 2 1 3 1) rispetto alle ba
 [item.data]
 options = ["L è iniettiva", "L è suriettiva", "L è un isomorfismo", "L non è iniettiva e non è suriettiva"]
 correct = "d"
-why = "The rank is 2: dim Im = 2 < 3 (not surjective) and dim ker = 2 (not injective)."
+why = "Il rango è 2: dim Im = 2 < 3 (non suriettiva) e dim ker = 2 (non iniettiva)."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Per quali valori di t ∈ R la matrice (t 1; 2 t) è diagonalizzabile?"
 [item.data]
 options = ["Solo per t = 0", "Solo per t ≥ 0", "Per nessun valore di t", "Per tutti i valori di t"]
 correct = "d"
-why = "p(λ) = (λ − t)² − 2: eigenvalues t ± √2, always real and distinct."
+why = "p(λ) = (λ − t)² − 2: autovalori t ± √2, sempre reali e distinti."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Sia L: R⁴ → R⁴ con somma delle molteplicità geometriche 3. Se L h
 [item.data]
 options = ["esistono 2 autovalori distinti per L", "esistono 3 autovalori distinti per L", "esistono 4 autovalori distinti per L", "le informazioni date non sono sufficienti per stabilire il numero di autovalori distinti di L"]
 correct = "d"
-why = "Both multiplicities (2, 1, 1) with mg = (1, 1, 1) — three eigenvalues — and (2, 2) with mg = (2, 1) — two eigenvalues — give a total of 3."
+why = "Sia le molteplicità (2, 1, 1) con mg = (1, 1, 1) — tre autovalori — sia (2, 2) con mg = (2, 1) — due autovalori — danno in totale 3."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "A ∈ Mat_R(3, 3) ha, per due autovalori distinti, gli autospazi V1 = Sp
 [item.data]
 options = ["A è ortogonalmente diagonalizzabile", "A è diagonalizzabile ma non è ortogonalmente diagonalizzabile", "A non è diagonalizzabile e non è ortogonalmente diagonalizzabile", "Non ci sono informazioni sufficienti per stabilire se A è diagonalizzabile oppure ortogonalmente diagonalizzabile"]
 correct = "a"
-why = "dim V1 + dim V2 = 3: diagonalisable; (1, −1, 1) is orthogonal to (1, 1, 0) and (1, 2, 1), so there is an orthonormal eigenbasis."
+why = "dim V1 + dim V2 = 3: diagonalizzabile; (1, −1, 1) è ortogonale a (1, 1, 0) e (1, 2, 1), quindi esiste una base ortonormale di autovettori."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "Quale dei seguenti sistemi rappresenta una retta passante per P = (2, �
 [item.data]
 options = ["y + x = z − x = 0", "y − x + 4 = z − 2 = 0", "y + 2 = z − x = 0", "2x + y − z = x + 2y + 3z + 1 = 0"]
 correct = "b"
-why = "The given line has direction (1, 1, 0) × (2, 3, 1) = (1, −1, 1). B passes through P and has direction (1, 1, 0) ⊥ (1, −1, 1). A is parallel to it, C has direction (1, 0, 1), D misses P."
+why = "La retta data ha direzione (1, 1, 0) × (2, 3, 1) = (1, −1, 1). B passa per P e ha direzione (1, 1, 0) ⊥ (1, −1, 1). A è parallela alla retta, C ha direzione (1, 0, 1), D non passa per P."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "Le matrici A = (1 2; 2 3) e B = (−1 1; 1 2)"
 [item.data]
 options = ["sono simili e sono congruenti", "sono simili ma non sono congruenti", "sono congruenti ma non sono simili", "non sono simili e non sono congruenti"]
 correct = "c"
-why = "Different traces (4 vs 1): not similar. det A = −1, det B = −3 < 0: both have signature (1, 1, 0), so they are congruent (Sylvester)."
+why = "Tracce diverse (4 contro 1): non simili. det A = −1, det B = −3 < 0: entrambe hanno segnatura (1, 1, 0), quindi sono congruenti (Sylvester)."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "La conica di equazione 4x² + y² − 4xy − 14x − 8y + 11 = 0"
 [item.data]
 options = ["è un'ellisse con un asse di simmetria avente direzione (1, 2)", "è un'ellisse con un asse di simmetria avente direzione (−2, 1)", "è una parabola con asse di simmetria avente direzione (−2, 1)", "è una parabola con asse di simmetria avente direzione (1, 2)"]
 correct = "d"
-why = "det(4 −2; −2 1) = 0 (parabolic type) and the 3 × 3 det is −225 ≠ 0: a parabola. Its axis is parallel to the kernel of the quadratic part, (1, 2)."
+why = "det(4 −2; −2 1) = 0 (tipo parabolico) e il det 3 × 3 è −225 ≠ 0: una parabola. Il suo asse è parallelo al nucleo della parte quadratica, (1, 2)."
 
 
 [[item]]
@@ -239,7 +239,7 @@ task = "open"
 text = "4. Determinare la proiezione ortogonale di v_t su U al variare di t ∈ R. Per quali valori di t la proiezione coincide con v_t?"
 [item.data]
 solution = """
-With the projection matrix of U: π_U(v_t) = (3t/4 + 1/2, 3t/4 + 1/2, t/4 + 1/2, 5t/4 + 1/2). It equals v_t exactly when v_t ∈ U, i.e. for t = 2/3."""
+Con la matrice di proiezione di U: π_U(v_t) = (3t/4 + 1/2, 3t/4 + 1/2, t/4 + 1/2, 5t/4 + 1/2). È uguale a v_t esattamente quando v_t ∈ U, cioè per t = 2/3."""
 
 
 [[item]]
@@ -291,7 +291,7 @@ setup = "Sia Q ⊆ R³ la quadrica x² + y² + 2z² + 2xy − 6x − 6y − 6z +
 text = "1. Classificare Q metricamente."
 [item.data]
 solution = """
-A = (1 1 0; 1 1 0; 0 0 2): eigenvalues 2 ((1, 1, 0) and (0, 0, 1)) and 0 ((1, −1, 0)). The linear part (−3, −3, −3) is orthogonal to (1, −1, 0): there is a line of centres (3, 0, 3/2) + τ(−1, 1, 0), where the constant is −5/2. Metric form 2X² + 2Y² = 5/2, i.e. X² + Y² = 5/4: a circular cylinder."""
+A = (1 1 0; 1 1 0; 0 0 2): autovalori 2 ((1, 1, 0) e (0, 0, 1)) e 0 ((1, −1, 0)). La parte lineare (−3, −3, −3) è ortogonale a (1, −1, 0): c'è una retta di centri (3, 0, 3/2) + τ(−1, 1, 0), dove la costante è −5/2. Forma metrica 2X² + 2Y² = 5/2, cioè X² + Y² = 5/4: un cilindro circolare."""
 
 
 [[item]]
@@ -302,5 +302,5 @@ points = 3
 topic = "isometries"
 page = 4
 task = "affine_forms"
-text = "2. Dimostrare che Q è una quadrica di rotazione e scrivere una parametrizzazione dell'asse di rotazione (nelle coordinate originali). (The double eigenvalue 2 makes it a surface of rotation; the axis is the line of centres.)"
+text = "2. Dimostrare che Q è una quadrica di rotazione e scrivere una parametrizzazione dell'asse di rotazione (nelle coordinate originali). (L'autovalore doppio 2 la rende una superficie di rotazione; l'asse è la retta dei centri.)"
 data = { point = [3, 0, "3/2"], dirs = [[-1, 1, 0]] }

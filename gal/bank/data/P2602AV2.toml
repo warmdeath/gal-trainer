@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/2026-02 Appello - V2.pdf", sha256 = "fae6435f304b3004e8079efbe68c2f3878329e54f697df46d39d57f7bdd68064", pages = 3 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/Soluzioni/2026-02 Appello - soluzioni.pdf", sha256 = "c407b44b52250f49ef76ff608c37f59503a693436ea8c7130fa7a53272d43cb0", pages = 12, role = "solutions" },
 ]
-note = "Keys of Parte I from the official solutions. Exercise points are not printed: the 22 points are split evenly over the sub-questions."
+note = "Risposte della Parte I dalle soluzioni ufficiali. I punti degli esercizi non sono stampati: i 22 punti sono divisi in parti uguali fra le sotto-domande."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "Frapporti", version = "V2", points_estimated = true }
 
 # ================================================================ Parte I
@@ -23,7 +23,7 @@ text = "Per p ∈ {0, ..., 3}, sia v_p = (p, p, p)ᵀ ∈ R³. La dimensione di 
 [item.data]
 options = ["1", "2", "3", "4"]
 correct = "a"
-why = "Every v_p is a multiple of (1, 1, 1) (v0 = 0), so the span is the line Span((1, 1, 1)): dimension 1."
+why = "Ogni v_p è un multiplo di (1, 1, 1) (v0 = 0), quindi lo Span è la retta Span((1, 1, 1)): dimensione 1."
 
 [[item]]
 id = "P2602AV2-D2"
@@ -37,7 +37,7 @@ text = "Sia V uno spazio vettoriale con base {v1, v2, v3} e L: V → V lineare c
 [item.data]
 options = ["L è suriettiva.", "Im(L) = Span(v1 + v2 − 2v3).", "L è iniettiva.", "ker(L) = Span(v1 + v2 + v3)."]
 correct = "d"
-why = "L(v1 + v2 + v3) = (v1 − 2v2) + (2v2 − v3) + (v3 − v1) = 0 and the matrix (1 0 −1; −2 2 0; 0 −1 1) has rank 2: ker L = Span(v1 + v2 + v3), dim Im L = 2."
+why = "L(v1 + v2 + v3) = (v1 − 2v2) + (2v2 − v3) + (v3 − v1) = 0 e la matrice (1 0 −1; −2 2 0; 0 −1 1) ha rango 2: ker L = Span(v1 + v2 + v3), dim Im L = 2."
 
 [[item]]
 id = "P2602AV2-D3"
@@ -51,7 +51,7 @@ text = "Date le rette l1 = (4, 3, 2) + R(1, 1, −2) e l2 = (1, 2, 1) + R(3, 1, 
 [item.data]
 options = ["l1 e l2 sono incidenti, ma non ortogonali.", "l1 e l2 sono incidenti ed ortogonali.", "l1 e l2 sono parallele.", "l1 e l2 sono sghembe."]
 correct = "a"
-why = "(4 + t, 3 + t, 2 − 2t) = (1 + 3s, 2 + s, 1 + s) gives s = 1, t = 0: they meet at (4, 3, 2). (1, 1, −2)·(3, 1, 1) = 2 ≠ 0: not orthogonal."
+why = "(4 + t, 3 + t, 2 − 2t) = (1 + 3s, 2 + s, 1 + s) dà s = 1, t = 0: si incontrano in (4, 3, 2). (1, 1, −2)·(3, 1, 1) = 2 ≠ 0: non ortogonali."
 
 [[item]]
 id = "P2602AV2-D4"
@@ -65,7 +65,7 @@ text = "Siano A ∈ M_R(3) e b ∈ R³ tali che il sistema lineare Ax = b non ha
 [item.data]
 options = ["Il sistema lineare Ax = 0 non ha soluzioni.", "Il sistema lineare Ax = 0 ha un'unica soluzione.", "Il sistema lineare Ax = 0 ha infinite soluzioni.", "Nessuna delle altre."]
 correct = "c"
-why = "If A were invertible Ax = b would have a solution, so rg(A) < 3 and the homogeneous system has ∞^(3 − rg A) solutions (it always has at least 0)."
+why = "Se A fosse invertibile Ax = b avrebbe una soluzione, quindi rg(A) < 3 e il sistema omogeneo ha ∞^(3 − rg A) soluzioni (ha sempre almeno 0)."
 
 [[item]]
 id = "P2602AV2-D5"
@@ -79,7 +79,7 @@ text = "Quale dei seguenti sottoinsiemi è un sottospazio vettoriale di R²?"
 [item.data]
 options = ["{(a, b)ᵀ ∈ R² : a² − b² = 0}", "{(a, b)ᵀ ∈ R² : ab ≤ 0}", "{(a, b)ᵀ ∈ R² : a + b ≥ 0}", "{(a, b)ᵀ ∈ R² : a − b = 0}"]
 correct = "d"
-why = "a − b = 0 is a line through the origin. a² − b² = 0 is two lines (not closed under sum), ab ≤ 0 two quadrants, a + b ≥ 0 a half-plane."
+why = "a − b = 0 è una retta per l'origine. a² − b² = 0 sono due rette (non chiuso rispetto alla somma), ab ≤ 0 due quadranti, a + b ≥ 0 un semipiano."
 
 [[item]]
 id = "P2602AV2-D6"
@@ -93,7 +93,7 @@ text = "La conica di equazione 2x² − 3xy + 2y² − 5y − 3 = 0 è"
 [item.data]
 options = ["l'unione di due rette parallele.", "un'ellisse.", "una parabola.", "un'iperbole."]
 correct = "b"
-why = "A = (2 −3/2; −3/2 2), det A = 4 − 9/4 = 7/4 > 0 with positive trace: both eigenvalues positive. The constant term after centring is negative, so it is a real ellipse."
+why = "A = (2 −3/2; −3/2 2), det A = 4 − 9/4 = 7/4 > 0 con traccia positiva: entrambi gli autovalori positivi. Il termine noto dopo aver centrato è negativo, quindi è un'ellisse reale."
 
 [[item]]
 id = "P2602AV2-D7"
@@ -107,7 +107,7 @@ text = "In R⁴ si considerino i piani H = Span((1,1,0,0), (1,1,1,1)) e K_m = Sp
 [item.data]
 options = ["Solo per m = 0.", "Per ogni m ≠ 0.", "Solo per m = 1.", "Per ogni m ≠ 1."]
 correct = "a"
-why = "det of the 4 vectors = −m: they span R⁴ unless m = 0, when dim(H + K_m) = 3 and by Grassmann dim(H ∩ K_m) = 2 + 2 − 3 = 1."
+why = "det dei 4 vettori = −m: generano R⁴ tranne per m = 0, quando dim(H + K_m) = 3 e per Grassmann dim(H ∩ K_m) = 2 + 2 − 3 = 1."
 
 [[item]]
 id = "P2602AV2-D8"
@@ -121,7 +121,7 @@ text = "Sia (V, ⟨·,·⟩) uno spazio euclideo. Quale delle seguenti identità
 [item.data]
 options = ["‖v + w‖² = ‖v‖² + ‖w‖²", "‖v + w‖ = ‖v‖ + ‖w‖", "‖v‖‖w‖ = ⟨v, w⟩", "‖v + w‖² − ‖v‖² − ‖w‖² = 2⟨v, w⟩"]
 correct = "d"
-why = "‖v + w‖² = ‖v‖² + 2⟨v, w⟩ + ‖w‖² (polarisation); A is Pythagoras (only if v ⊥ w)."
+why = "‖v + w‖² = ‖v‖² + 2⟨v, w⟩ + ‖w‖² (polarizzazione); A è Pitagora (solo se v ⊥ w)."
 
 [[item]]
 id = "P2602AV2-D9"
@@ -135,7 +135,7 @@ text = "Per quali valori del parametro r ∈ R la matrice (1 2; 0 r) ∈ M_R(2) 
 [item.data]
 options = ["Per ogni r ≠ 1.", "Solo per r = 1.", "Per ogni r ≠ 2.", "Solo per r = 2."]
 correct = "a"
-why = "Eigenvalues 1 and r: distinct for r ≠ 1. For r = 1, mg(1) = 2 − rg(0 2; 0 0) = 1 < 2."
+why = "Autovalori 1 e r: distinti per r ≠ 1. Per r = 1, mg(1) = 2 − rg(0 2; 0 0) = 1 < 2."
 
 [[item]]
 id = "P2602AV2-D10"
@@ -149,7 +149,7 @@ text = "Tra le seguenti identità si selezioni quella corretta."
 [item.data]
 options = ["det(a1 + a2 | a3 | a4) = det(a1 | a3 | a4) + det(a2 | a3 | a4) per ogni a1, a2, a3, a4 ∈ R³", "det(M1 + M2) = det(M1) + det(M2) per ogni M1, M2 ∈ M_R(3)", "det(cM) = c det(M) per ogni c ∈ R, M ∈ M_R(3)", "det(2M) = det(M)² per ogni M ∈ M_R(3)"]
 correct = "a"
-why = "det is linear in each column. With M = I: det(2I) = 8, det(cI) = c³, det(I + I) = 8 ≠ 2."
+why = "det è lineare in ogni colonna. Con M = I: det(2I) = 8, det(cI) = c³, det(I + I) = 8 ≠ 2."
 
 # ================================================================ Parte II
 [[item]]
@@ -172,7 +172,7 @@ points = 2.2
 topic = "projections"
 page = 3
 task = "perp"
-text = "ii) Si determini dim U⊥ e si scriva U⊥ in forma parametrica (give a basis of U⊥)."
+text = "ii) Si determini dim U⊥ e si scriva U⊥ in forma parametrica (dai una base di U⊥)."
 data = { span = [[1, 0, -3, 0], [0, -1, 0, 1], [1, 1, 0, 0]], name = "U" }
 
 [[item]]
@@ -195,8 +195,8 @@ topic = "bases"
 page = 3
 task = "coords"
 setup = "V = M_R(2) con base canonica B := {B1 = (1 0; 0 0), B2 = (0 1; 0 0), B3 = (0 0; 1 0), B4 = (0 0; 0 1)}, W := Span(B2, B3, B4) ⊲ V."
-text = "i) Si verifichi che C := {B2 + B3, B2 + B4, B4 − B2} è una base di W. (Coordinates w.r.t. {B2, B3, B4}; as v take B2 + B3 + B4 and give its C-coordinates too.)"
-data = { basis = [[1, 1, 0], [1, 0, 1], [-1, 0, 1]], v = [1, 1, 1], labels = ["B2 + B3", "B2 + B4", "B4 − B2"], vlabel = "B2 + B3 + B4", coords_note = "coordinates w.r.t. {B2, B3, B4} of W" }
+text = "i) Si verifichi che C := {B2 + B3, B2 + B4, B4 − B2} è una base di W. (Coordinate rispetto a {B2, B3, B4}; come v prendi B2 + B3 + B4 e dai anche le sue coordinate rispetto a C.)"
+data = { basis = [[1, 1, 0], [1, 0, 1], [-1, 0, 1]], v = [1, 1, 1], labels = ["B2 + B3", "B2 + B4", "B4 − B2"], vlabel = "B2 + B3 + B4", coords_note = "coordinate rispetto a {B2, B3, B4} di W" }
 
 [[item]]
 id = "P2602AV2-E2ii"
@@ -209,10 +209,10 @@ task = "open"
 text = "ii) Si verifichi che la funzione f: W → V, f(X) = AXᵀ + XA con A := (3 −1; 1 −2) è un'applicazione lineare."
 [item.data]
 solution = """
-For M, N ∈ W and α ∈ R:
+Per M, N ∈ W e α ∈ R:
 f(M + N) = A(M + N)ᵀ + (M + N)A = AMᵀ + MA + ANᵀ + NA = f(M) + f(N),
 f(αM) = A(αM)ᵀ + (αM)A = α(AMᵀ + MA) = αf(M),
-by distributivity of the product and linearity of the transpose."""
+per la distributività del prodotto e la linearità della trasposta."""
 
 [[item]]
 id = "P2602AV2-E2iii"
@@ -223,7 +223,7 @@ topic = "rep_matrix"
 page = 3
 task = "repmat"
 text = "iii) Si scriva la matrice rappresentativa di f rispetto alla base C di W e alla base B di V. (f(B2) = (0 −2; −2 0), f(B3) = (0 3; 3 0), f(B4) = (0 −1; 1 −4).)"
-data = { A = [[0, 0, 0], [-2, 3, -1], [-2, 3, 1], [0, 0, -4]], B = [[1, 1, 0], [1, 0, 1], [-1, 0, 1]], name = "matrix of f w.r.t. {B2,B3,B4} and B", label = "M^C_B(f)" }
+data = { A = [[0, 0, 0], [-2, 3, -1], [-2, 3, 1], [0, 0, -4]], B = [[1, 1, 0], [1, 0, 1], [-1, 0, 1]], name = "matrice di f rispetto a {B2,B3,B4} e B", label = "M^C_B(f)" }
 
 [[item]]
 id = "P2602AV2-E2iv"
@@ -247,7 +247,7 @@ task = "open"
 setup = "Sia A ∈ M_R(3) una matrice simmetrica."
 text = "i) Si verifichi che A² è simmetrica."
 [item.data]
-solution = "(A²)ᵀ = (AA)ᵀ = AᵀAᵀ = AA = A², using (XY)ᵀ = YᵀXᵀ and Aᵀ = A."
+solution = "(A²)ᵀ = (AA)ᵀ = AᵀAᵀ = AA = A², usando (XY)ᵀ = YᵀXᵀ e Aᵀ = A."
 
 [[item]]
 id = "P2602AV2-E3ii"
@@ -259,7 +259,7 @@ page = 3
 task = "open"
 text = "ii) Sia v un autovettore di A associato ad un autovalore λ. Si verifichi che è anche un autovettore di A²; qual è l'autovalore associato?"
 [item.data]
-solution = "v ≠ 0 and Av = λv, so A²v = A(λv) = λAv = λ²v: v is an eigenvector of A² with eigenvalue λ²."
+solution = "v ≠ 0 e Av = λv, quindi A²v = A(λv) = λAv = λ²v: v è un autovettore di A² con autovalore λ²."
 
 [[item]]
 id = "P2602AV2-E3iii"
@@ -272,7 +272,7 @@ task = "open"
 text = "iii) Siano λ1, λ2, λ3 gli autovalori di A e si supponga det(A) ≠ 0. Si determinino gli autovalori di A² e si dimostri che la forma quadratica associata a A² è definita positiva."
 [item.data]
 solution = """
-Spectral theorem: A = PDPᵀ, P orthogonal, D = diag(λ1, λ2, λ3); A² = PD²Pᵀ has eigenvalues λ1², λ2², λ3².
-det A = λ1λ2λ3 ≠ 0, so every λi ≠ 0 and λi² > 0: the form xᵀA²x is positive definite.
-Directly: xᵀA²x = (Ax)ᵀ(Ax) = ‖Ax‖² ≥ 0, with equality only if Ax = 0, i.e. x = 0 since A is invertible.
+Teorema spettrale: A = PDPᵀ, P ortogonale, D = diag(λ1, λ2, λ3); A² = PD²Pᵀ ha autovalori λ1², λ2², λ3².
+det A = λ1λ2λ3 ≠ 0, quindi ogni λi ≠ 0 e λi² > 0: la forma xᵀA²x è definita positiva.
+Direttamente: xᵀA²x = (Ax)ᵀ(Ax) = ‖Ax‖² ≥ 0, con uguaglianza solo se Ax = 0, cioè x = 0 perché A è invertibile.
 """

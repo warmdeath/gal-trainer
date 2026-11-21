@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-01 Itinere 2 - Parte A.pdf", sha256 = "2f33ac498d0d8c6d1d92b398e79f22cdd77bc38c68fef56d7d18c5ab68c1d9d1", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-01 Itinere 2 - Parte B.pdf", sha256 = "3a2dca01b076267d13fcd0889628f8f91727477687aa658dfbf45a385d6da52f", pages = 4 },
 ]
-note = "Previous lecturer's second itinere: 12 questions + exercises worth 20 points, the size of a full written exam (on the second half of the course), so it is timed like an appello. No official solutions: keys worked out and checked by the trainer."
+note = "Seconda prova in itinere del docente precedente: 12 domande + esercizi da 20 punti, le dimensioni di uno scritto completo (sulla seconda metà del corso), quindi è a tempo come un appello. Nessuna soluzione ufficiale: le risposte sono state ricavate e verificate dal trainer."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Il sistema lineare Ax = b, con A = (1 k 0; k 0 0; 1 0 −1; 0 1 0) e b =
 [item.data]
 options = ["ammette unica soluzione per k = 1", "ammette infinite soluzioni per k = 1", "ammette unica soluzione per k ≠ 1", "ammette soluzione per ogni k ∈ R"]
 correct = "a"
-why = "rg(A) = 3 for every k; rg(A|b) = 3 only for k = 1 (otherwise 4). So: one solution for k = 1, none for k ≠ 1."
+why = "rg(A) = 3 per ogni k; rg(A|b) = 3 solo per k = 1 (altrimenti 4). Quindi: una soluzione per k = 1, nessuna per k ≠ 1."
 
 
 [[item]]
@@ -38,7 +38,7 @@ text = "In V = Mat_R(3, 1) consideriamo il prodotto scalare ⟨A, B⟩ = AᵀGB 
 [item.data]
 options = ["la base canonica (E11, E21, E31) di V è ortogonale", "non esiste una base ortonormale", "E11 è un versore", "l'angolo tra E11 ed E31 è π/4"]
 correct = "c"
-why = "‖E11‖² = g11 = 1: a unit vector. ⟨E11, E31⟩ = g13 = −1 ≠ 0 (not orthogonal); cos θ = −1/(1·√2): θ = 3π/4. Gram-Schmidt always gives an orthonormal basis."
+why = "‖E11‖² = g11 = 1: un versore. ⟨E11, E31⟩ = g13 = −1 ≠ 0 (non ortogonali); cos θ = −1/(1·√2): θ = 3π/4. Gram-Schmidt dà sempre una base ortonormale."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "In R³ la distanza tra i sottospazi affini T = {(x, y, z) ∈ R³ : x + 
 [item.data]
 options = ["è 2√6/3", "è 0", "è 8/3", "è √3"]
 correct = "a"
-why = "T = Span((1, −1, 1)) is parallel to S. The distance is that of P = (1, 1, 1) from T: P − π_T(P) = (1, 1, 1) − (1/3)(1, −1, 1) = (2/3, 4/3, 2/3), of norm √24/3 = 2√6/3."
+why = "T = Span((1, −1, 1)) è parallelo a S. La distanza è quella di P = (1, 1, 1) da T: P − π_T(P) = (1, 1, 1) − (1/3)(1, −1, 1) = (2/3, 4/3, 2/3), di norma √24/3 = 2√6/3."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "Si consideri la matrice A = (C1, C2, C3) dove C1, C2, C3 sono vettori co
 [item.data]
 options = ["det(C1 + C2, C2, C3 + C1) = −det(A)", "det(C1 + C2, C2, C3 + C1) = det(A)", "det(C1 + C2, C2, C3 + C1) = det(A)²", "det(C1 + C2, C2, C3 + C1) = 2det(A)"]
 correct = "b"
-why = "Subtract C2 from column 1: (C1, C2, C3 + C1); then subtract column 1 from column 3: (C1, C2, C3). Neither step changes det."
+why = "Sottrai C2 dalla colonna 1: (C1, C2, C3 + C1); poi sottrai la colonna 1 dalla colonna 3: (C1, C2, C3). Nessuno dei due passaggi cambia il det."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Siano A ∈ Mat(3, 3) e B ∈ Mat(3, 1), allora"
 [item.data]
 options = ["AB ∈ Mat(1, 3)", "AB ∈ Mat(3, 1)", "A + B ∈ Mat(3, 3)", "nessuna delle precedenti."]
 correct = "b"
-why = "(3 × 3)(3 × 1) = 3 × 1. A + B is not defined (different sizes)."
+why = "(3 × 3)(3 × 1) = 3 × 1. A + B non è definita (dimensioni diverse)."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Siano V = R[t]_≤3 e W = Mat(2, 2); l'applicazione lineare L: V → W d
 [item.data]
 options = ["è un isomorfismo", "è iniettiva, ma non suriettiva", "è suriettiva, ma non iniettiva", "nessuna delle precedenti"]
 correct = "a"
-why = "It sends the basis {1, t, t², t³} to the canonical basis {E11, E12, E21, E22}: bijective."
+why = "Manda la base {1, t, t², t³} nella base canonica {E11, E12, E21, E22}: biiettiva."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "Sia q: R³ → R la forma quadratica q(x, y, z) = 2x² + 4y² + z² + 2x
 [item.data]
 options = ["La segnatura di q è (2, 1, 0)", "la segnatura di q è (1, 1, 1)", "la segnatura di q è (3, 0, 0)", "la segnatura di q è (0, 2, 1)"]
 correct = "c"
-why = "Matrix (2 0 1; 0 4 −1; 1 −1 1): leading minors 2, 8, det = 2(4 − 1) + 1(0 − 4) = 2 > 0, all positive (Sylvester): positive definite, (3, 0, 0)."
+why = "Matrice (2 0 1; 0 4 −1; 1 −1 1): minori principali 2, 8, det = 2(4 − 1) + 1(0 − 4) = 2 > 0, tutti positivi (Sylvester): definita positiva, (3, 0, 0)."
 
 
 [[item]]
@@ -143,7 +143,7 @@ text = "Sia h ∈ R un parametro per la matrice A = (2 0 1; 0 2 0; h² 0 0). Pos
 [item.data]
 options = ["se h = ±1, allora autovettori relativi ad autovalori distinti sono ortogonali", "se A è diagonalizzabile, allora h = ±1", "se h = 0, allora autovettori relativi ad autovalori distinti sono ortogonali", "se h = 0, allora autovettori linearmente indipendenti sono relativi ad autovalori distinti"]
 correct = "a"
-why = "For h = ±1 A is symmetric (spectral theorem). A is diagonalisable for every h (p = (2 − t)(t² − 2t − h²)), so B fails; for h = 0, V_0 = Span((1, 0, −2)) is not orthogonal to V_2 ∋ e1, and V_2 has dim 2."
+why = "Per h = ±1 A è simmetrica (teorema spettrale). A è diagonalizzabile per ogni h (p = (2 − t)(t² − 2t − h²)), quindi B è falsa; per h = 0, V_0 = Span((1, 0, −2)) non è ortogonale a V_2 ∋ e1, e V_2 ha dim 2."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "In R² si consideri il luogo geometrico γ di equazione x² + 2y² + 4xy
 [item.data]
 options = ["la conica γ è una coppia di rette incidenti", "la conica γ non ha un centro", "la conica γ è una circonferenza", "γ non è una conica"]
 correct = "a"
-why = "Quadratic part (1 2; 2 2) has det −2 < 0 (hyperbolic type) and the complete matrix (1 2 1; 2 2 0; 1 0 −1) has det 0: a degenerate hyperbola, two incident lines."
+why = "La parte quadratica (1 2; 2 2) ha det −2 < 0 (tipo iperbolico) e la matrice completa (1 2 1; 2 2 0; 1 0 −1) ha det 0: un'iperbole degenere, due rette incidenti."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "Date le matrici A = (1 1 0; 0 1 0; 0 0 2) e B = (1 0 0; 0 1 1; 0 0 2), r
 [item.data]
 options = ["A e B sono una l'inversa dell'altra", "A e B sono entrambe diagonalizzabile", "A e B hanno lo stesso polinomio caratteristico e sono simili", "A e B hanno lo stesso polinomio caratteristico, ma non sono simili"]
 correct = "d"
-why = "Both have p(t) = (t − 1)²(t − 2). mg_A(1) = 3 − rg(A − I) = 1 (A not diagonalisable), mg_B(1) = 2 (B diagonalisable): not similar."
+why = "Entrambe hanno p(t) = (t − 1)²(t − 2). mg_A(1) = 3 − rg(A − I) = 1 (A non diagonalizzabile), mg_B(1) = 2 (B diagonalizzabile): non simili."
 
 
 [[item]]
@@ -203,7 +203,7 @@ setup = "Siano v = (1, 1)ᵀ ∈ R², la funzione L: Mat(2, 2) → R², L(A) = A
 text = "a) Dimostrare che L è un'applicazione lineare."
 [item.data]
 solution = """
-L(αA + βB) = (αA + βB)v = αAv + βBv = αL(A) + βL(B), by distributivity of the matrix product."""
+L(αA + βB) = (αA + βB)v = αAv + βBv = αL(A) + βL(B), per la distributività del prodotto di matrici."""
 
 
 [[item]]
@@ -226,7 +226,7 @@ points = 2
 topic = "linear_maps"
 page = 2
 task = "kerim"
-text = "c) Determinare L(H). (H = Span(E11, E12 + E21, E22); the matrix below has columns L(E11), L(E12 + E21), L(E22).)"
+text = "c) Determinare L(H). (H = Span(E11, E12 + E21, E22); la matrice qui sotto ha colonne L(E11), L(E12 + E21), L(E22).)"
 data = { A = [[1, 1, 0], [0, 1, 1]], keep = ["base di Im"] }
 
 
@@ -278,7 +278,7 @@ task = "open"
 text = "c) Determinare autovalori e autovettori di L."
 [item.data]
 solution = """
-Same eigenvalues 0, 1, 4; the eigenvectors are the polynomials with those coordinates: V_0 = Span(1), V_1 = Span(1 + t), V_4 = Span(2 + 2t + 3t²) (check: L(2 + 2t + 3t²) = (t + 1)(2 + 6t) + 6(t² + 1) = 8 + 8t + 12t²)."""
+Stessi autovalori 0, 1, 4; gli autovettori sono i polinomi con quelle coordinate: V_0 = Span(1), V_1 = Span(1 + t), V_4 = Span(2 + 2t + 3t²) (verifica: L(2 + 2t + 3t²) = (t + 1)(2 + 6t) + 6(t² + 1) = 8 + 8t + 12t²)."""
 
 
 [[item]]
@@ -290,7 +290,7 @@ topic = "diagonalization"
 page = 3
 task = "matexpr"
 text = "d) Calcolare L¹⁰(3 + 3t + 3t²) (suggerimento: scrivere 3 + 3t + 3t² come combinazione di autovettori di L). (Coordinates w.r.t. {1, t, t²}, as a column.)"
-data = { matrices = { A = [[0, 1, 2], [0, 1, 2], [0, 0, 4]], v = [[3], [3], [3]] }, exprs = ["A^10*v"], labels = ["coordinates of L¹⁰(3 + 3t + 3t²)"], show = false }
+data = { matrices = { A = [[0, 1, 2], [0, 1, 2], [0, 0, 4]], v = [[3], [3], [3]] }, exprs = ["A^10*v"], labels = ["coordinate di L¹⁰(3 + 3t + 3t²)"], show = false }
 
 
 [[item]]
@@ -305,7 +305,7 @@ setup = "Si consideri la quadrica Q ⊆ R³ di equazione 3x² + 2y² + z² + 2�
 text = "a) Trovare una forma canonica metrica di Q."
 [item.data]
 solution = """
-Quadratic part (3 0 √3; 0 2 0; √3 0 1): eigenvalues 4 (u = (√3/2, 0, 1/2)), 2 (e2), 0 (w = (1/2, 0, −√3/2)). The linear part (−2, 0, 2√3) has components 0 along u and −4 along w. In the coordinates (X, Y, Z) of {u, e2, w} and after translating the vertex to the origin: 4X² + 2Y² − 4Z = 0, i.e. Z = X² + Y²/2: an elliptic paraboloid."""
+Parte quadratica (3 0 √3; 0 2 0; √3 0 1): autovalori 4 (u = (√3/2, 0, 1/2)), 2 (e2), 0 (w = (1/2, 0, −√3/2)). La parte lineare (−2, 0, 2√3) ha componenti 0 lungo u e −4 lungo w. Nelle coordinate (X, Y, Z) di {u, e2, w} e dopo aver traslato il vertice nell'origine: 4X² + 2Y² − 4Z = 0, cioè Z = X² + Y²/2: un paraboloide ellittico."""
 
 
 [[item]]
@@ -319,7 +319,7 @@ task = "open"
 text = "b) Trovare le equazioni cartesiane dei piani di simmetria di Q."
 [item.data]
 solution = """
-The planes X = 0 and Y = 0 through the vertex (1/4, 0, −√3/4): √3x + z = 0 and y = 0."""
+I piani X = 0 e Y = 0 per il vertice (1/4, 0, −√3/4): √3x + z = 0 e y = 0."""
 
 
 [[item]]
@@ -333,4 +333,4 @@ task = "open"
 text = "c) Scrivere il cambio di coordinate che porta l'equazione di Q nella forma canonica metrica."
 [item.data]
 solution = """
-x = (√3X + Z)/2 + 1/4,  y = Y,  z = (X − √3Z)/2 − √3/4 (a rotation by the orthogonal matrix with columns u, e2, w, then the translation to the vertex). Substituting gives 4X² + 2Y² − 4Z = 0."""
+x = (√3X + Z)/2 + 1/4,  y = Y,  z = (X − √3Z)/2 − √3/4 (una rotazione con la matrice ortogonale di colonne u, e2, w, poi la traslazione nel vertice). Sostituendo si ottiene 4X² + 2Y² − 4Z = 0."""

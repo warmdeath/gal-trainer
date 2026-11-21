@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-09 Appello - Parte A.pdf", sha256 = "a17b0ab9aaa3373320aff71cab9ae5c18e4a4353a8ce7dbe86ec04f7bfa9414f", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-09 Appello - Parte B.pdf", sha256 = "5a0a1dcca7c835113f9ab61a60542d691507104edc72a579031b9d080e42d033", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Data una matrice A ∈ Mat_R(2, 2), possiamo sicuramente affermare che"
 [item.data]
 options = ["se det(A) ≠ 0 e tr(A) = 0, allora A è diagonalizzabile.", "se det(A) = 0 e tr(A) ≠ 0, allora A è diagonalizzabile.", "se tr(A) = 0, allora det(A) = 0.", "se det(A) = 0, allora tr(A) = 0."]
 correct = "b"
-why = "p_A(t) = t² − tr(A)t + det(A). With det = 0, tr ≠ 0 the eigenvalues 0 and tr(A) are distinct: diagonalisable. With tr = 0, det > 0 the roots are not real (e.g. a rotation)."
+why = "p_A(t) = t² − tr(A)t + det(A). Con det = 0, tr ≠ 0 gli autovalori 0 e tr(A) sono distinti: diagonalizzabile. Con tr = 0, det > 0 le radici non sono reali (es. una rotazione)."
 
 
 [[item]]
@@ -38,7 +38,7 @@ text = "Sia A ∈ Mat_R(3, 3) una matrice simmetrica tale che rk(A) = 2. Sapendo
 [item.data]
 options = ["(1, −2, 1)", "(0, 0, 1)", "(1, 1, 1)", "(1, 3, 5)"]
 correct = "a"
-why = "ker A = V_0 has dimension 1, so the given 2-dimensional eigenspace belongs to an eigenvalue ≠ 0. A symmetric ⇒ V_0 ⊥ it: V_0 = Span((1,2,3) × (0,1,2)) = Span((1, −2, 1))."
+why = "ker A = V_0 ha dimensione 1, quindi l'autospazio di dimensione 2 dato appartiene a un autovalore ≠ 0. A simmetrica ⇒ V_0 ⊥ ad esso: V_0 = Span((1,2,3) × (0,1,2)) = Span((1, −2, 1))."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "In R³ si consideri la retta r di equazioni x + y = x − y = 1. Il pian
 [item.data]
 options = ["x = 1", "y = 0", "z = 0", "x − 1 = y = 0"]
 correct = "c"
-why = "r: x = 1, y = 0, z free: direction (0, 0, 1). The plane orthogonal to it through (1, 0, 0) is z = 0 (D is a line, not a plane)."
+why = "r: x = 1, y = 0, z libero: direzione (0, 0, 1). Il piano ortogonale per (1, 0, 0) è z = 0 (D è una retta, non un piano)."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "Sia B = {(1, 0, 0), (1, 2, 0), (1, 2, 3)} una base di R³ e sia L: R³ �
 [item.data]
 options = ["L(0, 0, 3) = (3, 4, 3)", "L(0, 0, 3) = (9, 6, 3)", "L(0, 0, 3) = (0, 0, 3)", "nessuna delle altre affermazioni è corretta."]
 correct = "a"
-why = "(0, 0, 3) = b3 − b2 has B-coordinates (0, −1, 1); M(0, −1, 1)ᵀ = (1, 1, 1)ᵀ, so L(0, 0, 3) = b1 + b2 + b3 = (3, 4, 3)."
+why = "(0, 0, 3) = b3 − b2 ha coordinate rispetto a B (0, −1, 1); M(0, −1, 1)ᵀ = (1, 1, 1)ᵀ, quindi L(0, 0, 3) = b1 + b2 + b3 = (3, 4, 3)."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "Data l'applicazione lineare L: R³ → Mat_R(2, 2) definita da L(x, y, z
 [item.data]
 options = ["L è suriettiva e iniettiva", "L è suriettiva ma non iniettiva", "L è un isomorfismo", "nessuna delle precedenti"]
 correct = "d"
-why = "L = O forces x = y = z = 0: injective. But dim Im L = 3 < 4 = dim Mat(2, 2): not surjective, so none of A, B, C."
+why = "L = O impone x = y = z = 0: iniettiva. Ma dim Im L = 3 < 4 = dim Mat(2, 2): non suriettiva, quindi nessuna fra A, B, C."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Il sistema lineare { x + y = 1;  x − 3y = 5;  x − y = 3 }"
 [item.data]
 options = ["non ammette soluzioni", "ammette un'unica soluzione", "ammette due soluzioni", "ammette infinite soluzioni"]
 correct = "b"
-why = "The first two equations give (x, y) = (2, −1), which also satisfies x − y = 3: exactly one solution."
+why = "Le prime due equazioni danno (x, y) = (2, −1), che soddisfa anche x − y = 3: esattamente una soluzione."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "Quale tra le seguenti applicazioni è un'applicazione lineare da R² in 
 [item.data]
 options = ["L(x, y) = x² − 3y", "L(x, y) = x + y + 1", "L(x, y) = |x| − y", "L(x, y) = x + 7y"]
 correct = "d"
-why = "Only x + 7y is a linear combination of the coordinates; B does not send 0 to 0, A and C are not additive."
+why = "Solo x + 7y è una combinazione lineare delle coordinate; B non manda 0 in 0, A e C non sono additive."
 
 
 [[item]]
@@ -143,7 +143,7 @@ text = "In R³ considerare le basi B = {e1 + e2 + e3, e1 + e2, e2 + e3} e C = {e
 [item.data]
 options = ["(1 1 1; 1 0 1; 1 1 0)", "(1 0 1; 1 1 1; 1 1 0)", "(1 1 0; 1 0 1; 1 1 1)", "(0 1 0; 1 0 1; 1 1 0)"]
 correct = "a"
-why = "Columns = C-coordinates (coefficients of e2, e3, e1) of the B vectors: e1 + e2 + e3 → (1, 1, 1), e1 + e2 → (1, 0, 1), e2 + e3 → (1, 1, 0)."
+why = "Colonne = coordinate rispetto a C (coefficienti di e2, e3, e1) dei vettori di B: e1 + e2 + e3 → (1, 1, 1), e1 + e2 → (1, 0, 1), e2 + e3 → (1, 1, 0)."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "Quale delle seguenti matrici è simile alla matrice A = (1 −2; 1 4)?"
 [item.data]
 options = ["(3 1; 1 2)", "(1 −2; −2 4)", "(2 0; 0 3)", "nessuna delle precedenti"]
 correct = "c"
-why = "p_A(t) = t² − 5t + 6 = (t − 2)(t − 3): distinct eigenvalues, A ~ diag(2, 3). A has det 5 and B det 0, not 6."
+why = "p_A(t) = t² − 5t + 6 = (t − 2)(t − 3): autovalori distinti, A ~ diag(2, 3). A ha det 5 e B det 0, non 6."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "La segnatura della forma quadratica q(x, y) = x² − 2xy − 2y²"
 [item.data]
 options = ["è (1, 1, 0)", "è (1, 0, 1)", "è (2, 0, 0)", "è (0, 2, 0)"]
 correct = "a"
-why = "Matrix (1 −1; −1 −2) has det −3 < 0: one positive and one negative eigenvalue, (1, 1, 0)."
+why = "La matrice (1 −1; −1 −2) ha det −3 < 0: un autovalore positivo e uno negativo, (1, 1, 0)."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "La conica C: x² + y² + 2x + 1 = 0"
 [item.data]
 options = ["ha un unico centro", "ha infiniti centri", "è senza centro", "nessuna delle precedenti"]
 correct = "a"
-why = "(x + 1)² + y² = 0: the quadratic part is invertible (I), so there is exactly one centre, (−1, 0) (the conic reduces to that single point)."
+why = "(x + 1)² + y² = 0: la parte quadratica è invertibile (I), quindi c'è esattamente un centro, (−1, 0) (la conica si riduce a quel solo punto)."
 
 
 [[item]]
@@ -203,7 +203,7 @@ setup = "Si consideri l'applicazione T: Mat_R(2, 2) → Mat_R(2, 2) definita da 
 text = "a) Dimostrare che T è un'applicazione lineare."
 [item.data]
 solution = """
-T(αA + βB) = C(αA + βB)C⁻¹ = αCAC⁻¹ + βCBC⁻¹ = αT(A) + βT(B), by distributivity of the matrix product."""
+T(αA + βB) = C(αA + βB)C⁻¹ = αCAC⁻¹ + βCBC⁻¹ = αT(A) + βT(B), per la distributività del prodotto di matrici."""
 
 
 [[item]]
@@ -215,7 +215,7 @@ topic = "linear_maps"
 page = 2
 task = "yesno"
 text = "b) Stabilire se T è iniettiva."
-data = { answer = true, why = "T(A) = O ⇒ CAC⁻¹ = O ⇒ A = C⁻¹OC = O: ker T = {O}. (T is even invertible, with inverse B ↦ C⁻¹BC; here C⁻¹ = C.)" }
+data = { answer = true, why = "T(A) = O ⇒ CAC⁻¹ = O ⇒ A = C⁻¹OC = O: ker T = {O}. (T è addirittura invertibile, con inversa B ↦ C⁻¹BC; qui C⁻¹ = C.)" }
 
 
 [[item]]
@@ -227,7 +227,7 @@ topic = "diagonalization"
 page = 2
 task = "yesno"
 text = "c) Esiste una matrice A ∈ Mat_R(2, 2) tale che rk(A) ≠ rk(T(A))?"
-data = { answer = false, why = "No: multiplying by invertible matrices does not change the rank (A and CAC⁻¹ are similar), so rk(T(A)) = rk(A) for every A." }
+data = { answer = false, why = "No: moltiplicare per matrici invertibili non cambia il rango (A e CAC⁻¹ sono simili), quindi rk(T(A)) = rk(A) per ogni A." }
 
 
 [[item]]
@@ -266,8 +266,8 @@ task = "open"
 text = "c) Scrivere (se possibile) il polinomio p(t) = t come somma di un polinomio in U e di un polinomio in W. Può essere scritto in modo unico? Perché?"
 [item.data]
 solution = """
-U + W = R[t]_≤2, so it is possible: e.g. t = (t − t²) + t², with t − t² ∈ U (p(1) = 0 = 2p(0)) and t² ∈ W.
-Not unique: U ∩ W = Span(−1 + t − 2t²) ≠ {0} (the sum is not direct); adding any element of U ∩ W to the first summand and subtracting it from the second gives another decomposition."""
+U + W = R[t]_≤2, quindi è possibile: es. t = (t − t²) + t², con t − t² ∈ U (p(1) = 0 = 2p(0)) e t² ∈ W.
+Non è unica: U ∩ W = Span(−1 + t − 2t²) ≠ {0} (la somma non è diretta); aggiungendo un qualsiasi elemento di U ∩ W al primo addendo e togliendolo dal secondo si ottiene un'altra scomposizione."""
 
 
 [[item]]
@@ -282,8 +282,8 @@ setup = "In R² considerare il punto F = (5/4, 5/4) e la retta r = {(x, y) ∈ R
 text = "a) Dimostrare che C è una conica di equazione x² + y² − 2xy − 2x − 2y + 4 = 0."
 [item.data]
 solution = """
-d(x, F)² = (x − 5/4)² + (y − 5/4)², d(x, r)² = (x + y − 3/2)²/2. Equating and multiplying by 2:
-2x² + 2y² − 5x − 5y + 25/4 = x² + y² + 2xy − 3x − 3y + 9/4, i.e. x² + y² − 2xy − 2x − 2y + 4 = 0."""
+d(x, F)² = (x − 5/4)² + (y − 5/4)², d(x, r)² = (x + y − 3/2)²/2. Uguagliando e moltiplicando per 2:
+2x² + 2y² − 5x − 5y + 25/4 = x² + y² + 2xy − 3x − 3y + 9/4, cioè x² + y² − 2xy − 2x − 2y + 4 = 0."""
 
 
 [[item]]
@@ -297,7 +297,7 @@ task = "open"
 text = "b) Trovare la forma canonica metrica e classificare la conica C."
 [item.data]
 solution = """
-A = (1 −1; −1 1) has eigenvalues 2 and 0: parabolic type; the complete 3 × 3 matrix is invertible, so C is a non-degenerate parabola. b′ = π_kerA(b) = −(1, 1), ‖b′‖ = √2: canonical form 2z1² + 2√2 z2 = 0, i.e. z1² = −√2 z2 (focus–directrix distance p = d(F, r) = √2/2, y² = 2px)."""
+A = (1 −1; −1 1) ha autovalori 2 e 0: tipo parabolico; la matrice completa 3 × 3 è invertibile, quindi C è una parabola non degenere. b′ = π_kerA(b) = −(1, 1), ‖b′‖ = √2: forma canonica 2z1² + 2√2 z2 = 0, cioè z1² = −√2 z2 (distanza fuoco–direttrice p = d(F, r) = √2/2, y² = 2px)."""
 
 
 [[item]]
@@ -311,4 +311,4 @@ task = "open"
 text = "c) Determinare l'equazione dell'asse di simmetria e del vertice di C."
 [item.data]
 solution = """
-The axis is the line through F orthogonal to r: x − y = 0. The vertex is the midpoint of F and its projection (3/4, 3/4) on r: V = (1, 1) (indeed 1 + 1 − 2 − 2 − 2 + 4 = 0)."""
+L'asse è la retta per F ortogonale a r: x − y = 0. Il vertice è il punto medio fra F e la sua proiezione (3/4, 3/4) su r: V = (1, 1) (infatti 1 + 1 − 2 − 2 − 2 + 4 = 0)."""

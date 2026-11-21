@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/2025-11 Itinere 1 - V2.pdf", sha256 = "2c73a388e4a263400f7b8023d05f4ea1f9ddf0f4c8fc2402d57799dcf3c75f37", pages = 2 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/Soluzioni/2025-11 Itinere 1 - soluzioni.pdf", sha256 = "33a0cd052c41b60950fe9a230346fde9cbc8cfa6e14b121a434c5231997663b4", pages = 6, role = "solutions" },
 ]
-note = "Last year's first itinere: 4 questions (1 point each) + 1 exercise. Keys from the official solutions; the exercise points (12) are split evenly."
+note = "Prima prova in itinere dell'anno scorso: 4 domande (1 punto ciascuna) + 1 esercizio. Risposte dalle soluzioni ufficiali; i punti dell'esercizio (12) sono divisi in parti uguali."
 paper = { format = "itinere", minutes = 60, points = 16, lecturer = "Frapporti", version = "V2", half = 1, points_estimated = true }
 
 [[item]]
@@ -22,7 +22,7 @@ text = "Dati i parametri a, b, c ∈ R, il sistema lineare { −x − 2y + z = a
 [item.data]
 options = ["(−1 −2 1; 1 −1 0; 2 2 −1)(a, b, c)ᵀ", "(1 1 4; 0 −1 −3; 1 1 3)(a, b, c)ᵀ", "(1 0 1; 1 −1 1; 4 −2 3)(a, b, c)ᵀ", "la soluzione non esiste per ogni a, b, c."]
 correct = "c"
-why = "A = (−1 −2 1; 1 −1 0; 2 2 −1) is invertible and A⁻¹ = (1 0 1; 1 −1 1; 4 −2 3): the unique solution is A⁻¹(a, b, c)ᵀ."
+why = "A = (−1 −2 1; 1 −1 0; 2 2 −1) è invertibile e A⁻¹ = (1 0 1; 1 −1 1; 4 −2 3): l'unica soluzione è A⁻¹(a, b, c)ᵀ."
 
 [[item]]
 id = "P2511I1V2-D2"
@@ -50,7 +50,7 @@ text = "Date due matrici A ∈ M_K(3, 2) e B ∈ M_K(3, 4), quale delle seguenti
 [item.data]
 options = ["ABᵀ", "AᵀBᵀ", "BᵀAᵀ", "BᵀA"]
 correct = "d"
-why = "Bᵀ ∈ M(4, 3) and A ∈ M(3, 2): BᵀA ∈ M(4, 2) is the only product with matching sizes."
+why = "Bᵀ ∈ M(4, 3) e A ∈ M(3, 2): BᵀA ∈ M(4, 2) è l'unico prodotto con dimensioni compatibili."
 
 [[item]]
 id = "P2511I1V2-D4"
@@ -64,7 +64,7 @@ text = "Data un'applicazione lineare L: R[t]_≤3 → Mat_R(2, 3) allora sicuram
 [item.data]
 options = ["L è iniettiva", "L non è iniettiva", "L è suriettiva", "L non è suriettiva"]
 correct = "d"
-why = "dim Im L ≤ dim R[t]_≤3 = 4 < 6 = dim Mat_R(2, 3): L can never be surjective (it may or may not be injective)."
+why = "dim Im L ≤ dim R[t]_≤3 = 4 < 6 = dim Mat_R(2, 3): L non può mai essere suriettiva (può essere iniettiva o no)."
 
 # ================================================================ Parte II
 [[item]]
@@ -76,8 +76,8 @@ topic = "linear_maps"
 page = 2
 task = "kerim"
 setup = "Si consideri l'applicazione lineare F: R³ → R[t]_≤2 definita da F(a, b, c)ᵀ = (a + b) + (a + b)t + ct². (Coordinates: canonical on R³, {1, t, t²} on R[t]_≤2.)"
-text = "i) Determinare una base dell'immagine di F e la dimensione del nucleo di F (give a basis of the kernel: its size is the dimension)."
-data = { A = [[1, 1, 0], [1, 1, 0], [0, 0, 1]], keep = ["base di ker", "base di Im"], coords_note = "coordinates: canonical on R³, {1, t, t²} on R[t]_≤2" }
+text = "i) Determinare una base dell'immagine di F e la dimensione del nucleo di F (dai una base del nucleo: il numero dei suoi vettori è la dimensione)."
+data = { A = [[1, 1, 0], [1, 1, 0], [0, 0, 1]], keep = ["base di ker", "base di Im"], coords_note = "coordinate: canoniche su R³, {1, t, t²} su R[t]_≤2" }
 
 [[item]]
 id = "P2511I1V2-E1ii"
@@ -87,7 +87,7 @@ points = 3
 topic = "linear_maps"
 page = 2
 task = "homog"
-text = "ii) Data l'applicazione lineare L: R³ → R[t]_≤2, L(a, b, c)ᵀ = a + ct + (a + b)t², determinare una base del sottospazio U = {(a, b, c)ᵀ ∈ R³ : F(a, b, c)ᵀ = L(a, b, c)ᵀ} ⊆ R³. (U = ker(F − L): the matrix below is M(F) − M(L).)"
+text = "ii) Data l'applicazione lineare L: R³ → R[t]_≤2, L(a, b, c)ᵀ = a + ct + (a + b)t², determinare una base del sottospazio U = {(a, b, c)ᵀ ∈ R³ : F(a, b, c)ᵀ = L(a, b, c)ᵀ} ⊆ R³. (U = ker(F − L): la matrice qui sotto è M(F) − M(L).)"
 data = { A = [[0, 1, 0], [1, 1, -1], [-1, -1, 1]], keep = ["base"] }
 
 [[item]]

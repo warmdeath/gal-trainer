@@ -105,8 +105,8 @@ task = "open"
 text = "Determinare il polinomio caratteristico e lo spettro di E = (2 1 1 0; 0 −3 1 0; 0 0 −2 1; 0 0 0 −π)."
 [item.data]
 solution = """
-E is upper triangular, so tI − E is too and p_E(t) = (t − 2)(t + 3)(t + 2)(t + π).
-Spectrum S(E) = {2, −3, −2, −π} (the diagonal entries)."""
+E è triangolare superiore, quindi lo è anche tI − E e p_E(t) = (t − 2)(t + 3)(t + 2)(t + π).
+Spettro S(E) = {2, −3, −2, −π} (gli elementi diagonali)."""
 
 # ---------------------------------------------------------------- Esercizio 3
 [[item]]
@@ -129,8 +129,8 @@ page = 1
 task = "values"
 text = "A_k = (1 −1; 1 k). ii) Per quale k λ = 3 è un autovalore di A_k? iii) Per quale k v = (4, −1)ᵀ è un autovettore di A_k?"
 [item.data]
-answers = [["k such that 3 is an eigenvalue", "7/2"], ["k such that (4,−1) is an eigenvector", "21/4"]]
-why = "ii) p(3) = 9 − 3(1 + k) + k + 1 = 7 − 2k = 0 ⇔ k = 7/2.  iii) A_k v = (5, 4 − k) must be a multiple of (4, −1): μ = 5/4 and 4 − k = −5/4 ⇔ k = 21/4."
+answers = [["k tale che 3 sia un autovalore", "7/2"], ["k tale che (4,−1) sia un autovettore", "21/4"]]
+why = "ii) p(3) = 9 − 3(1 + k) + k + 1 = 7 − 2k = 0 ⇔ k = 7/2.  iii) A_k v = (5, 4 − k) deve essere un multiplo di (4, −1): μ = 5/4 e 4 − k = −5/4 ⇔ k = 21/4."
 
 [[item]]
 id = "F07-E3bi"
@@ -140,7 +140,7 @@ page = 1
 task = "values"
 text = "Per s ∈ R sia B_s = (s 1 0; 1 3 1; 0 1 s). Per quali s −3 è un autovalore di B_s?"
 [item.data]
-answers = [["values of s", ["-3", "-8/3"]]]
+answers = [["valori di s", ["-3", "-8/3"]]]
 why = "det(−3I − B_s) = (−3 − s)[(−6)(−3 − s) − 1] − (−1)(−1)(−3 − s)·... = −(s + 3)(3s + 8) = 0 ⇔ s ∈ {−3, −8/3}."
 
 [[item]]
@@ -150,7 +150,7 @@ topic = "eigen"
 page = 1
 task = "yesno"
 text = "B_s = (s 1 0; 1 3 1; 0 1 s). È w = (1, 0, −1)ᵀ un autovettore di B_s per ogni s ∈ R?"
-data = { answer = true, why = "B_s w = (s, 1 − 1, −s) = s·w: w is an eigenvector with eigenvalue s, for every s." }
+data = { answer = true, why = "B_s w = (s, 1 − 1, −s) = s·w: w è un autovettore relativo all'autovalore s, per ogni s." }
 
 # ---------------------------------------------------------------- Esercizio 4
 [[item]]
@@ -161,8 +161,8 @@ page = 1
 task = "values"
 text = "D = diag(−1, 2, −1, 2), T ∈ M_R(4) invertibile. a) det(A) per A := TDT⁻¹ − I4.  b) Gli autovalori di A."
 [item.data]
-answers = [["det A", 4], ["eigenvalues of A", ["-2", "1"]]]
-why = "A = T(D − I)T⁻¹ is similar to D − I = diag(−2, 1, −2, 1): same det = (−2)(1)(−2)(1) = 4 and same eigenvalues {−2, 1}."
+answers = [["det A", 4], ["autovalori di A", ["-2", "1"]]]
+why = "A = T(D − I)T⁻¹ è simile a D − I = diag(−2, 1, −2, 1): stesso det = (−2)(1)(−2)(1) = 4 e stessi autovalori {−2, 1}."
 
 # ---------------------------------------------------------------- Esercizio 5
 [[item]]
@@ -199,7 +199,7 @@ ref = "Esercizio 6 (A1)"
 topic = "diagonalization"
 page = 2
 task = "eigen"
-text = "È diagonalizzabile su R (e/o C)? Se lo è, fornire P con P⁻¹A1P diagonale. (Over C: same answer, the only eigenvalue is −1 with mg = 1.)"
+text = "È diagonalizzabile su R (e/o C)? Se lo è, fornire P con P⁻¹A1P diagonale. (Su C: stessa risposta, l'unico autovalore è −1 con mg = 1.)"
 data = { A = [[-1, 1], [0, -1]], name = "A1" }
 
 [[item]]
@@ -208,7 +208,7 @@ ref = "Esercizio 6 (A2)"
 topic = "diagonalization"
 page = 2
 task = "eigen"
-text = "È diagonalizzabile su R (e/o C)? (Over C it IS diagonalisable: eigenvalues ±i√5, simple.)"
+text = "È diagonalizzabile su R (e/o C)? (Su C È diagonalizzabile: autovalori ±i√5, semplici.)"
 data = { A = [[1, -2], [3, -1]], name = "A2" }
 
 [[item]]
@@ -226,7 +226,7 @@ ref = "Esercizio 6 (A4)"
 topic = "diagonalization"
 page = 2
 task = "eigen"
-text = "È diagonalizzabile su R (e/o C)? (Over C it IS diagonalisable: p = (t − 2)(t² + t + 1) has 3 distinct complex roots.)"
+text = "È diagonalizzabile su R (e/o C)? (Su C È diagonalizzabile: p = (t − 2)(t² + t + 1) ha 3 radici complesse distinte.)"
 data = { A = [[1, 1, 0], [0, 1, 3], [1, 0, -1]], name = "A4" }
 
 [[item]]
@@ -235,7 +235,7 @@ ref = "Esercizio 6 (A5)"
 topic = "diagonalization"
 page = 2
 task = "eigen"
-text = "È diagonalizzabile su R (e/o C)? (Eigenvalues −2, 3 ± √2: only p and the verdict are checked.)"
+text = "È diagonalizzabile su R (e/o C)? (Autovalori −2, 3 ± √2: si controllano solo p e la risposta finale.)"
 data = { A = [[1, 1, 3], [1, 2, 1], [3, 0, 1]], name = "A5" }
 
 [[item]]
@@ -264,7 +264,7 @@ topic = "diagonalization"
 page = 2
 task = "yesno"
 text = "A = (2 0 2; 0 2 0; 0 0 0), B = (2 1 0; 0 2 0; 0 0 1). A e B sono simili?"
-data = { answer = false, why = "Similar matrices have the same characteristic polynomial: p_A = t(t − 2)², p_B = (t − 1)(t − 2)²." }
+data = { answer = false, why = "Matrici simili hanno lo stesso polinomio caratteristico: p_A = t(t − 2)², p_B = (t − 1)(t − 2)²." }
 
 [[item]]
 id = "F07-E7bc"
@@ -276,11 +276,11 @@ text = """
 A = (2 0 2; 0 2 0; 0 0 0), C = diag(2, t, 2), D = (2 0 1; 0 t 0; 0 0 2).
 b) Per quali t ∈ R A e C sono simili?  c) Per quali t ∈ R A e D sono simili?"""
 [item.data]
-answers = [["values of t with A ~ C", ["0"]], ["values of t with A ~ D ('none' if never)", []]]
-why = """A is diagonalisable (mg(2) = 3 − rg(A − 2I) = 2 = ma(2)), so A ~ diag(2, 2, 0).
-b) C is diagonal: C ~ A ⇔ same eigenvalues with multiplicity ⇔ t = 0.
-c) Same p forces t = 0, but then D − 2I = (0 0 1; 0 −2 0; 0 0 0) has rank 2, mg(2) = 1: D is not
-diagonalisable while A is ⇒ never similar."""
+answers = [["valori di t con A ~ C", ["0"]], ["valori di t con A ~ D ('nessuno' se mai)", []]]
+why = """A è diagonalizzabile (mg(2) = 3 − rg(A − 2I) = 2 = ma(2)), quindi A ~ diag(2, 2, 0).
+b) C è diagonale: C ~ A ⇔ stessi autovalori con molteplicità ⇔ t = 0.
+c) Lo stesso p impone t = 0, ma allora D − 2I = (0 0 1; 0 −2 0; 0 0 0) ha rango 2, mg(2) = 1: D non è
+diagonalizzabile mentre A lo è ⇒ mai simili."""
 
 # ---------------------------------------------------------------- Esercizio 8
 [[item]]
@@ -312,7 +312,7 @@ ref = "Esercizio 9 (A) diagonalizzabilità"
 topic = "diagonalization"
 page = 2
 task = "eigen"
-text = "La matrice (tutte le entrate uguali a 1) è diagonalizzabile? (Rank 1 ⇒ eigenvalue 0 with mg = 2; the other eigenvalue is the trace.)"
+text = "La matrice (tutte le entrate uguali a 1) è diagonalizzabile? (Rango 1 ⇒ autovalore 0 con mg = 2; l'altro autovalore è la traccia.)"
 data = { A = [[1, 1, 1], [1, 1, 1], [1, 1, 1]] }
 
 [[item]]
@@ -342,11 +342,11 @@ task = "open"
 text = "C = (1 1 1 1; 2 2 2 2; 3 3 3 3; k k k k): base del kernel e dell'immagine; è diagonalizzabile?"
 [item.data]
 solution = """
-All rows are multiples of (1,1,1,1) and the first row is non-zero ⇒ rg(C) = 1 for every k.
-Im C = Span((1, 2, 3, k)) (the first column); ker C = {x1 + x2 + x3 + x4 = 0} = Span((1,−1,0,0), (1,0,−1,0), (1,0,0,−1)).
-Eigenvalue 0 has mg = 3. The remaining eigenvalue is tr(C) = 6 + k (since p_C = t³(t − tr C) for rank 1).
-If k ≠ −6: eigenvalues 0 (ma = mg = 3) and 6 + k (simple) ⇒ diagonalisable.
-If k = −6: p_C = t⁴ but C ≠ O, mg(0) = 3 < 4 ⇒ NOT diagonalisable."""
+Tutte le righe sono multipli di (1,1,1,1) e la prima riga è non nulla ⇒ rg(C) = 1 per ogni k.
+Im C = Span((1, 2, 3, k)) (la prima colonna); ker C = {x1 + x2 + x3 + x4 = 0} = Span((1,−1,0,0), (1,0,−1,0), (1,0,0,−1)).
+L'autovalore 0 ha mg = 3. L'autovalore rimanente è tr(C) = 6 + k (perché p_C = t³(t − tr C) per rango 1).
+Se k ≠ −6: autovalori 0 (ma = mg = 3) e 6 + k (semplice) ⇒ diagonalizzabile.
+Se k = −6: p_C = t⁴ ma C ≠ O, mg(0) = 3 < 4 ⇒ NON diagonalizzabile."""
 
 [[item]]
 id = "F07-E9D-ker"
@@ -376,9 +376,9 @@ task = "open"
 text = "Per quali k ∈ R A = (1 k; 2 −1) è diagonalizzabile (su R, e su C)?"
 [item.data]
 solution = """
-p_A(t) = t² − (1 + 2k). Over R: if 1 + 2k > 0 two distinct real eigenvalues ±√(1 + 2k) ⇒ diagonalisable;
-if 1 + 2k < 0 no real eigenvalues ⇒ not diagonalisable over R; if k = −1/2, p = t² but A ≠ O ⇒ not diagonalisable.
-So over R: diagonalisable ⇔ k > −1/2.  Over C: diagonalisable ⇔ k ≠ −1/2 (distinct roots ±√(1 + 2k))."""
+p_A(t) = t² − (1 + 2k). Su R: se 1 + 2k > 0 due autovalori reali distinti ±√(1 + 2k) ⇒ diagonalizzabile;
+se 1 + 2k < 0 nessun autovalore reale ⇒ non diagonalizzabile su R; se k = −1/2, p = t² ma A ≠ O ⇒ non diagonalizzabile.
+Quindi su R: diagonalizzabile ⇔ k > −1/2.  Su C: diagonalizzabile ⇔ k ≠ −1/2 (radici distinte ±√(1 + 2k))."""
 
 [[item]]
 id = "F07-E10B"
@@ -386,7 +386,7 @@ ref = "Esercizio 10 (B)"
 topic = "diagonalization"
 page = 3
 task = "param_diag"
-text = "Per quali k ∈ R la matrice è diagonalizzabile? (Same answer over C: the eigenvalues 1, k, 2 are real.)"
+text = "Per quali k ∈ R la matrice è diagonalizzabile? (Stessa risposta su C: gli autovalori 1, k, 2 sono reali.)"
 data = { param = "k", A = [[1, 1, 0], [0, "k", 0], [0, 0, 2]], name = "B", candidates = [1, 2] }
 
 [[item]]
@@ -407,11 +407,11 @@ task = "open"
 text = "Per quali k ∈ R D = (k + 2  k; −k  k − 2) è diagonalizzabile (su R, e su C)?"
 [item.data]
 solution = """
-p_D(t) = t² − 2k t + (k² − 4 + k²) = t² − 2kt + 2k² − 4, discriminant/4 = k² − (2k² − 4) = 4 − k².
-|k| < 2: two distinct real eigenvalues k ± √(4 − k²) ⇒ diagonalisable over R.
-|k| > 2: complex eigenvalues ⇒ not over R (but diagonalisable over C).
-k = ±2: double eigenvalue λ = k; D − kI = (2 k; −k −2) ≠ O ⇒ mg = 1 ⇒ not diagonalisable (neither over C).
-So over R: −2 < k < 2;  over C: k ≠ ±2."""
+p_D(t) = t² − 2k t + (k² − 4 + k²) = t² − 2kt + 2k² − 4, discriminante/4 = k² − (2k² − 4) = 4 − k².
+|k| < 2: due autovalori reali distinti k ± √(4 − k²) ⇒ diagonalizzabile su R.
+|k| > 2: autovalori complessi ⇒ non su R (ma diagonalizzabile su C).
+k = ±2: autovalore doppio λ = k; D − kI = (2 k; −k −2) ≠ O ⇒ mg = 1 ⇒ non diagonalizzabile (nemmeno su C).
+Quindi su R: −2 < k < 2;  su C: k ≠ ±2."""
 
 [[item]]
 id = "F07-E10E"
@@ -507,10 +507,10 @@ a) M1 := {X ∈ M_R(2) | 0 è un autovalore di X} è un sottospazio vettoriale d
 b) M2 := {X ∈ M_R(2) | v = (1, 2)ᵀ è un autovettore di X} è un sottospazio vettoriale di M_R(2)."""
 [item.data]
 solution = """
-a) FALSE. 0 is an eigenvalue ⇔ det X = 0. E11 = (1 0; 0 0) and E22 = (0 0; 0 1) are in M1, but E11 + E22 = I is not.
-b) TRUE (if we read it as {X : Xv ∈ Span(v)}, which also contains O): Xv = λv and Yv = μv give (X + Y)v = (λ + μ)v
-   and (cX)v = (cλ)v. Equivalently it is the kernel of the linear map X ↦ (second coordinate of Xv) − 2·(first),
-   one linear condition, so dim M2 = 3."""
+a) FALSO. 0 è un autovalore ⇔ det X = 0. E11 = (1 0; 0 0) ed E22 = (0 0; 0 1) stanno in M1, ma E11 + E22 = I no.
+b) VERO (se lo leggiamo come {X : Xv ∈ Span(v)}, che contiene anche O): Xv = λv e Yv = μv danno (X + Y)v = (λ + μ)v
+   e (cX)v = (cλ)v. Equivalentemente è il nucleo dell'applicazione lineare X ↦ (seconda coordinata di Xv) − 2·(prima),
+   una condizione lineare, quindi dim M2 = 3."""
 
 # ---------------------------------------------------------------- Esercizio 14
 [[item]]

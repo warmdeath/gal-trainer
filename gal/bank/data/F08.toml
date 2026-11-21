@@ -15,7 +15,7 @@ task = "repmat"
 text = """
 [Dal tema d'esame del 07/02/2024] V = {A ∈ M_R(2) | A = Aᵀ}, f: V → V, f(A) = MᵀAM con M = (0 1; −1 0).
 a) Determinare la matrice rappresentativa di f rispetto alla base B = {(1 0; 0 0), (0 1; 1 0), (0 0; 0 1)}.
-(Coordinates (a, b, c) for (a b; b c): compute f of each basis matrix.)"""
+(Coordinate (a, b, c) per (a b; b c): calcola f di ogni matrice della base.)"""
 data = { A = [[0, 0, 1], [0, -1, 0], [1, 0, 0]], hide = true, label = "M^B_B(f)" }
 
 [[item]]
@@ -28,7 +28,7 @@ task = "eigen"
 text = """
 f(A) = MᵀAM su V = matrici simmetriche 2×2 (M = (0 1; −1 0)), con M^B_B(f) qui sotto.
 b) Determinare basi degli autospazi di f.  c) Dimostrare che f è diagonalizzabile."""
-data = { A = [[0, 0, 1], [0, -1, 0], [1, 0, 0]], name = "M^B_B(f)", coords_note = "coordinates (a, b, c) of (a b; b c): f(a b; b c) = (c −b; −b a)" }
+data = { A = [[0, 0, 1], [0, -1, 0], [1, 0, 0]], name = "M^B_B(f)", coords_note = "coordinate (a, b, c) di (a b; b c): f(a b; b c) = (c −b; −b a)" }
 
 # ---------------------------------------------------------------- Esercizio 2
 [[item]]
@@ -64,7 +64,7 @@ ref = "Esercizio 2 D)"
 topic = "scalar_products"
 page = 1
 task = "metric"
-text = "Prodotto scalare standard in R⁴: norme, distanza e angolo (cos θ). (The sheet prints v = (1, −1, 1 − 1): read as (1, −1, 1, −1).)"
+text = "Prodotto scalare standard in R⁴: norme, distanza e angolo (cos θ). (Il foglio stampa v = (1, −1, 1 − 1): leggi (1, −1, 1, −1).)"
 data = { v = [1, -1, 1, -1], w = [-1, -1, 1, -1] }
 
 # ---------------------------------------------------------------- Esercizio 3
@@ -197,13 +197,13 @@ Per k ∈ R siano v1 = (1, k, 0), v2 = (0, 1, 0). Per quali k: i) v1 ⊥ v2; ii)
 Si ripeta con il prodotto scalare di matrice di Gram (1 1 0; 1 2 0; 0 0 3)."""
 [item.data]
 solution = """
-Standard product: ⟨v1,v2⟩ = k, ||v1|| = √(1 + k²), ||v2|| = 1, cos θ = k/√(1 + k²).
- i) k = 0.  ii) k/√(1+k²) = √2/2 ⇔ k > 0 and 2k² = 1 + k² ⇔ k = 1.
- iii) k/√(1+k²) = −1/2 ⇔ k < 0 and 4k² = 1 + k² ⇔ k = −1/√3 = −√3/3.
+Prodotto standard: ⟨v1,v2⟩ = k, ||v1|| = √(1 + k²), ||v2|| = 1, cos θ = k/√(1 + k²).
+ i) k = 0.  ii) k/√(1+k²) = √2/2 ⇔ k > 0 e 2k² = 1 + k² ⇔ k = 1.
+ iii) k/√(1+k²) = −1/2 ⇔ k < 0 e 4k² = 1 + k² ⇔ k = −1/√3 = −√3/3.
 Gram (1 1 0; 1 2 0; 0 0 3): ⟨v1,v2⟩ = 1 + 2k, ||v2||² = 2, ||v1||² = 1 + 2k + 2k².
  i) k = −1/2.
- ii) (1 + 2k)/√(2(1 + 2k + 2k²)) = √2/2 ⇔ 1 + 2k > 0 and (1 + 2k)² = 1 + 2k + 2k² ⇔ 2k² + 2k = 0 ⇒ k = 0 (k = −1 is rejected: 1 + 2k < 0).
- iii) = −1/2 ⇔ 1 + 2k < 0 and 2(1 + 2k)² = 1 + 2k + 2k² ⇔ 6k² + 6k + 1 = 0 ⇒ k = (−3 − √3)/6 (the other root has 1 + 2k > 0)."""
+ ii) (1 + 2k)/√(2(1 + 2k + 2k²)) = √2/2 ⇔ 1 + 2k > 0 e (1 + 2k)² = 1 + 2k + 2k² ⇔ 2k² + 2k = 0 ⇒ k = 0 (k = −1 va scartato: 1 + 2k < 0).
+ iii) = −1/2 ⇔ 1 + 2k < 0 e 2(1 + 2k)² = 1 + 2k + 2k² ⇔ 6k² + 6k + 1 = 0 ⇒ k = (−3 − √3)/6 (l'altra radice ha 1 + 2k > 0)."""
 
 # ---------------------------------------------------------------- Esercizio 5
 [[item]]
@@ -259,9 +259,9 @@ topic = "gram_schmidt"
 page = 2
 task = "gram_schmidt"
 text = """
-Span{(−1, 0, 1), (1, 1, 0), (1, 2, 1)} ◁ R³ con Gram matrix (1 1 0; 1 2 0; 0 0 3).
-Note: (1,2,1) = (−1,0,1) + 2·(1,1,0), so W = Span of the first two (Gram-Schmidt would give c3 = 0):
-apply Gram-Schmidt to the first two vectors."""
+Span{(−1, 0, 1), (1, 1, 0), (1, 2, 1)} ◁ R³ con matrice di Gram (1 1 0; 1 2 0; 0 0 3).
+Nota: (1,2,1) = (−1,0,1) + 2·(1,1,0), quindi W = Span dei primi due (Gram-Schmidt darebbe c3 = 0):
+applica Gram-Schmidt ai primi due vettori."""
 data = { vectors = [[-1, 0, 1], [1, 1, 0]], S = [[1, 1, 0], [1, 2, 0], [0, 0, 3]] }
 
 [[item]]

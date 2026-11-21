@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2021-2022 (altro docente)/2022-02 Appello - Parte A.pdf", sha256 = "1dbfee8a7bc69efad281b70b1fd18d105381a5db781677187fc8715b904d594b", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2021-2022 (altro docente)/2022-02 Appello - Parte B.pdf", sha256 = "88d82f11f77f6e665ae2377003a419f6231a251ee7ad52fbc36a52a90ae89d8a", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Data la matrice A = (1 −1 3; 4 −2 6; 6 −3 9; 8 −4 12)"
 [item.data]
 options = ["dim ker(A) = 0", "dim ker(A) = 1", "dim ker(A) = 2", "dim ker(A) = 3"]
 correct = "b"
-why = "Rows 3 and 4 are multiples of row 2 = (4, −2, 6), which is not a multiple of row 1: rank 2, so dim ker = 3 − 2 = 1."
+why = "Le righe 3 e 4 sono multipli della riga 2 = (4, −2, 6), che non è multipla della riga 1: rango 2, quindi dim ker = 3 − 2 = 1."
 
 
 [[item]]
@@ -38,7 +38,7 @@ text = "Siano A ∈ Mat_R(3, 2) e b ∈ R³. Se il sistema Ax = b ammette un'uni
 [item.data]
 options = ["rk(A) = rk(A|b)", "ker(A) ≠ {0}", "rk(A) = 3", "det(A) ≠ 0"]
 correct = "a"
-why = "Rouché-Capelli: solvable ⇔ rk A = rk(A|b) (= 2 = number of unknowns, so ker A = {0}). A is not square: no det, rank ≤ 2."
+why = "Rouché-Capelli: risolubile ⇔ rk A = rk(A|b) (= 2 = numero di incognite, quindi ker A = {0}). A non è quadrata: niente det, rango ≤ 2."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "Quale delle seguenti funzioni è un'applicazione lineare?"
 [item.data]
 options = ["L: R[t]_≤2 → R[t]_≤1, L(p(t)) = t + p′(t)", "L: R[t]_≤2 → R², L(p(t)) = (p(1), p(2))", "L: Mat_R(2, 2) → R, L(M) = det(M)", "L: Mat_R(2, 2) → Mat_R(2, 2), L(M) = Mᵀ + I2"]
 correct = "b"
-why = "Evaluation at 1 and 2 is linear. A and D add a constant, det is not additive."
+why = "La valutazione in 1 e in 2 è lineare. A e D aggiungono una costante, det non è additivo."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "L'applicazione lineare associata alla matrice A = (1 2 3; 4 5 6)"
 [item.data]
 options = ["è un isomorfismo", "è iniettiva ma non suriettiva", "è suriettiva ma non iniettiva", "nessuna delle altre"]
 correct = "c"
-why = "R³ → R² with rk A = 2: onto R², kernel of dimension 1."
+why = "R³ → R² con rk A = 2: suriettiva su R², nucleo di dimensione 1."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Sia A ∈ Mat_R(3, 3) con χ_A(x) = −x(x + 1)²."
 [item.data]
 options = ["A è diagonalizzabile", "A è invertibile", "−1 è un autovalore di A con molteplicità geometrica g_−1 = 2", "det(A) = 0"]
 correct = "d"
-why = "0 is an eigenvalue, so det A = 0. mg(−1) can be 1 or 2, so A and C are not certain."
+why = "0 è un autovalore, quindi det A = 0. mg(−1) può essere 1 o 2, quindi A e C non sono certe."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Quale delle seguenti matrici è simile a (1 −2; −1 2)?"
 [item.data]
 options = ["(2 −4; −2 4)", "(0 0; 3 3)", "(1 2; −1 2)", "(1 0; 0 2)"]
 correct = "b"
-why = "The given matrix has trace 3, det 0: eigenvalues 0, 3, diagonalisable. (0 0; 3 3) also has eigenvalues 0 and 3. The others have trace 6, det 4, or eigenvalues 1, 2."
+why = "La matrice data ha traccia 3, det 0: autovalori 0, 3, diagonalizzabile. Anche (0 0; 3 3) ha autovalori 0 e 3. Le altre hanno traccia 6, det 4, oppure autovalori 1, 2."
 
 
 [[item]]
@@ -143,7 +143,7 @@ text = "Trovare il complemento ortogonale di U = Span((1, 0, 1, 0), (1, −1, 0,
 [item.data]
 options = ["U⊥ = Span((0, 0, 0, 1), (1, 1, −1, 0))", "U⊥ = Span((1, 0, −1, 0))", "U⊥ = Span((1, 1, −1, 0))", "U⊥ = Span((1, 0, −1, 0), (0, 1, −1, 0), (1, 1, 0, 0))"]
 correct = "a"
-why = "dim U = 2 (third generator = second − first), so dim U⊥ = 2: x + z = 0, x − y = 0, solved by (0, 0, 0, 1) and (1, 1, −1, 0)."
+why = "dim U = 2 (terzo generatore = secondo − primo), quindi dim U⊥ = 2: x + z = 0, x − y = 0, risolto da (0, 0, 0, 1) e (1, 1, −1, 0)."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "Quale delle seguenti forme quadratiche è equivalente a p(x1, x2, x3) = 
 [item.data]
 options = ["x1² + x2²", "x1² − x2²", "x1² + x2² − x3²", "x1² + x2² + x3²"]
 correct = "c"
-why = "x2x3 has eigenvalues ±1/2: p has signature (2, 1, 0), the same as x1² + x2² − x3² (Sylvester)."
+why = "x2x3 ha autovalori ±1/2: p ha segnatura (2, 1, 0), la stessa di x1² + x2² − x3² (Sylvester)."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "Dati la retta L: x = t + 1, y = −t + 1, z = −t + 2 e il piano π: 2x
 [item.data]
 options = ["L ⊆ π", "L e π sono paralleli", "L e π sono perpendicolari", "L e π sono incidenti ma non perpendicolari"]
 correct = "b"
-why = "Direction (1, −1, −1)·(2, −1, 3) = 2 + 1 − 3 = 0: L ∥ π. The point (1, 1, 2) gives 2 − 1 + 6 = 7 ≠ 6: L ⊄ π."
+why = "Direzione (1, −1, −1)·(2, −1, 3) = 2 + 1 − 3 = 0: L ∥ π. Il punto (1, 1, 2) dà 2 − 1 + 6 = 7 ≠ 6: L ⊄ π."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "Classificare la quadrica Q ⊆ R³ di equazione x1x2 + x2x3 = 3."
 [item.data]
 options = ["Q è un cilindro iperbolico", "Q è un cilindro ellittico", "Q è un iperboloide iperbolico", "Q è un iperboloide ellittico"]
 correct = "a"
-why = "Matrix (0 1/2 0; 1/2 0 1/2; 0 1/2 0): eigenvalues ±1/√2 and 0, no linear terms: (1/√2)(X² − Y²) = 3, a hyperbolic cylinder."
+why = "Matrice (0 1/2 0; 1/2 0 1/2; 0 1/2 0): autovalori ±1/√2 e 0, nessun termine lineare: (1/√2)(X² − Y²) = 3, un cilindro iperbolico."
 
 
 [[item]]
@@ -213,7 +213,7 @@ topic = "projections"
 page = 2
 task = "matexpr"
 text = "b) Scrivere la matrice di proiezione sul sottospazio U."
-data = { matrices = { P = [["2/5", "-1/5", "-2/5", "1/5"], ["-1/5", "3/5", "1/5", "2/5"], ["-2/5", "1/5", "2/5", "-1/5"], ["1/5", "2/5", "-1/5", "3/5"]] }, exprs = ["P"], labels = ["matrix of π_U"], show = false }
+data = { matrices = { P = [["2/5", "-1/5", "-2/5", "1/5"], ["-1/5", "3/5", "1/5", "2/5"], ["-2/5", "1/5", "2/5", "-1/5"], ["1/5", "2/5", "-1/5", "3/5"]] }, exprs = ["P"], labels = ["matrice di π_U"], show = false }
 
 
 [[item]]
@@ -262,7 +262,7 @@ topic = "diagonalization"
 page = 3
 task = "yesno"
 text = "c) Stabilire se esiste una base B di R³ tale che M_L^{B,B} = (0 1 1; 0 −1 1; 0 0 −2)."
-data = { answer = true, why = "Both L and the given triangular matrix have the three distinct eigenvalues 0, −1, −2, so both are diagonalisable and similar to diag(0, −1, −2): the given matrix is M^B_B(L) for a suitable basis B." }
+data = { answer = true, why = "Sia L sia la matrice triangolare data hanno i tre autovalori distinti 0, −1, −2, quindi sono entrambe diagonalizzabili e simili a diag(0, −1, −2): la matrice data è M^B_B(L) per un'opportuna base B." }
 
 
 [[item]]
@@ -277,7 +277,7 @@ setup = "Nello spazio R³ si considerino le rette r: {x1 = 0, x2 = x3} e s: {x1 
 text = "a) Verificare che Ω è una quadrica, di equazione x1² − x2² + 2x1x3 − 2x2x3 + 4x2 − 2 = 0."
 [item.data]
 solution = """
-r = Span((0, 1, 1)), s = (0, 1, 0) + Span((1, 0, 1)). d(x, r)² = ‖x‖² − (x2 + x3)²/2, d(x, s)² = ‖x − (0, 1, 0)‖² − (x1 + x3)²/2. Equating, expanding and multiplying by 2 gives x1² − x2² + 2x1x3 − 2x2x3 + 4x2 − 2 = 0."""
+r = Span((0, 1, 1)), s = (0, 1, 0) + Span((1, 0, 1)). d(x, r)² = ‖x‖² − (x2 + x3)²/2, d(x, s)² = ‖x − (0, 1, 0)‖² − (x1 + x3)²/2. Uguagliando, sviluppando e moltiplicando per 2 si ottiene x1² − x2² + 2x1x3 − 2x2x3 + 4x2 − 2 = 0."""
 
 
 [[item]]
@@ -291,4 +291,4 @@ task = "open"
 text = "b) Scrivere una forma canonica di Ω."
 [item.data]
 solution = """
-A = (1 0 1; 0 −1 −1; 1 −1 0): eigenvalues √3, −√3, 0; no centre and det of the 4 × 4 matrix = 4 ≠ 0: a hyperbolic paraboloid. With λ1λ2c² = −det: 3c² = 4, c = 2/√3. Canonical form √3X² − √3Y² = (4/√3)Z, i.e. X² − Y² = (4/3)Z."""
+A = (1 0 1; 0 −1 −1; 1 −1 0): autovalori √3, −√3, 0; nessun centro e det della matrice 4 × 4 = 4 ≠ 0: un paraboloide iperbolico. Con λ1λ2c² = −det: 3c² = 4, c = 2/√3. Forma canonica √3X² − √3Y² = (4/√3)Z, cioè X² − Y² = (4/3)Z."""

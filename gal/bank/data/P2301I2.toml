@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2022-2023 (altro docente)/2023-01 Itinere 2 - Parte A.pdf", sha256 = "7fd9e14545fd1b9922dbd9c0710e6a1769c0fe3e7e0662da2015e35098fa4f62", pages = 5 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2022-2023 (altro docente)/2023-01 Itinere 2 - Parte B.pdf", sha256 = "402ad429d9a10a964c5d03540cfc645e142041f5c0f04c601103c3ad047bb45b", pages = 4 },
 ]
-note = "Previous lecturer's second itinere: 12 questions + exercises worth 20 points (a full written exam on the second half), timed like an appello. No official solutions: keys worked out and checked by the trainer."
+note = "Seconda prova in itinere del docente precedente: 12 domande + esercizi da 20 punti (uno scritto completo sulla seconda metà del corso), a tempo come un appello. Nessuna soluzione ufficiale: le risposte sono state ricavate e verificate dal trainer."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Sia A ∈ M_R(3, 4). Sapendo che Col(A) = Span((1, 2, 3), (1, −1, 1)) 
 [item.data]
 options = ["è impossibile", "ammette un'unica soluzione", "ammette infinite soluzioni che dipendono da un solo parametro", "ammette infinite soluzioni che dipendono da due parametri"]
 correct = "d"
-why = "b = (1, 2, 3) + (1, −1, 1) ∈ Col(A): solvable. rg A = 2 with 4 unknowns: ∞^(4 − 2) = ∞² solutions."
+why = "b = (1, 2, 3) + (1, −1, 1) ∈ Col(A): risolubile. rg A = 2 con 4 incognite: ∞^(4 − 2) = ∞² soluzioni."
 
 
 [[item]]
@@ -38,7 +38,7 @@ text = "Le rette r: (x, y, z) = (1, 0, 1) + t(−1, 1, −1) e s: x + y − 1 = 
 [item.data]
 options = ["parallele coincidenti", "parallele distinte", "incidenti in un solo punto", "sghembe"]
 correct = "a"
-why = "s has direction (1, 1, 0) × (0, 1, 1) = (1, −1, 1) ∥ r, and (1, 0, 1) satisfies both equations of s: the lines coincide."
+why = "s ha direzione (1, 1, 0) × (0, 1, 1) = (1, −1, 1) ∥ r, e (1, 0, 1) soddisfa entrambe le equazioni di s: le rette coincidono."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "Sia U = Span((1, 1, −1, 1), (−1, 1, 1, 1)). Per quale dei seguenti s
 [item.data]
 options = ["Span((1, −1, 1, 1))", "Span((0, 2, 0, 2), (1, −1, 1, 1))", "Span((0, 0, 1, 0), (0, 0, 0, 1))", "Span((1, −1, 1, 1), (1, 1, 1, −1), (1, 1, 1, 1))"]
 correct = "c"
-why = "W must have dimension 2 and meet U only in 0: the first two coordinates of the U-generators, (1, 1) and (−1, 1), are independent, so U + Span(e3, e4) = R⁴. In B, (0, 2, 0, 2) = u1 + u2 ∈ U."
+why = "W deve avere dimensione 2 e incontrare U solo in 0: le prime due coordinate dei generatori di U, (1, 1) e (−1, 1), sono indipendenti, quindi U + Span(e3, e4) = R⁴. In B, (0, 2, 0, 2) = u1 + u2 ∈ U."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "Sia B = {v1, v2, v3} una base di V e L: V → V l'endomorfismo L(v1) = v
 [item.data]
 options = ["Ker(L) = {0}", "Ker(L) = Span(v1 − v2)", "Ker(L) = Span(v1 + v2)", "Ker(L) = Span(v1 + v2 − 2v3)"]
 correct = "d"
-why = "L(v1 + v2 − 2v3) = (v1 + v2) + (v1 − v2) − 2v1 = 0, and rg = 2 (L(v1), L(v2) independent): dim ker = 1."
+why = "L(v1 + v2 − 2v3) = (v1 + v2) + (v1 − v2) − 2v1 = 0, e rg = 2 (L(v1), L(v2) indipendenti): dim ker = 1."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Gli endomorfismi T_k: R² → R² hanno due autovalori distinti 1, 2 con
 [item.data]
 options = ["per nessun k ∈ R", "k = −1/2", "k = 1", "per ogni k ∈ R"]
 correct = "b"
-why = "Orthogonally diagonalisable ⇔ the eigenspaces are orthogonal: k + (k + 1) = 0 ⇔ k = −1/2."
+why = "Diagonalizzabile ortogonalmente ⇔ gli autospazi sono ortogonali: k + (k + 1) = 0 ⇔ k = −1/2."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "La retta ortogonale al piano 2x + y − z = 1 e passante per P = (1, 1, 
 [item.data]
 options = ["x − y = 2x − z = 0", "x − 2y = z + y = 0", "x − z + 1 = x + y − 2 = 0", "x − 2y + 1 = y + z − 3 = 0"]
 correct = "d"
-why = "The line is (1, 1, 2) + t(2, 1, −1). In D both equations hold at P and vanish on the direction (2 − 2 = 0, 1 − 1 = 0). A, C fail on the direction, B at P."
+why = "La retta è (1, 1, 2) + t(2, 1, −1). In D entrambe le equazioni valgono in P e si annullano sulla direzione (2 − 2 = 0, 1 − 1 = 0). A, C falliscono sulla direzione, B in P."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "La segnatura della forma quadratica q(x, y, z) = x² − y² + z² − 2
 [item.data]
 options = ["(2, 1, 0)", "(0, 3, 0)", "(3, 0, 0)", "(1, 2, 0)"]
 correct = "a"
-why = "Matrix (1 0 −1; 0 −1 −1; −1 −1 1): det = −1 ≠ 0 and the eigenvalues are ≈ 2.17, 0.31, −1.48: two positive, one negative."
+why = "Matrice (1 0 −1; 0 −1 −1; −1 −1 1): det = −1 ≠ 0 e gli autovalori sono ≈ 2.17, 0.31, −1.48: due positivi, uno negativo."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "Date due matrici A, B ∈ Mat_R(3, 3), quale delle seguenti affermazioni
 [item.data]
 options = ["det(A²) = (det(A))²", "det(A + B) = det(A) + det(B)", "det(5A) = 5 det(A)", "rk(AB) = rk(A) + rk(B)"]
 correct = "a"
-why = "Binet: det(A·A) = det(A)². det(5A) = 125 det A; det is not additive; rk(AB) ≤ min(rk A, rk B)."
+why = "Binet: det(A·A) = det(A)². det(5A) = 125 det A; det non è additivo; rk(AB) ≤ min(rk A, rk B)."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "La conica di equazione x² + 4xy + y² + 2x + 2y + 1 = 0 è"
 [item.data]
 options = ["un'iperbole di centro (1/3, 1/3)", "un'iperbole di centro (−1/3, −1/3)", "una coppia di rette incidenti in (−1/3, −1/3)", "una coppia di rette incidenti in (1/3, 1/3)"]
 correct = "b"
-why = "det(1 2; 2 1) = −3 < 0 (hyperbolic type); the complete matrix (1 2 1; 2 1 1; 1 1 1) has det −1 ≠ 0 (non-degenerate). Centre: (1 2; 2 1)c = −(1, 1) ⇒ c = (−1/3, −1/3)."
+why = "det(1 2; 2 1) = −3 < 0 (tipo iperbolico); la matrice completa (1 2 1; 2 1 1; 1 1 1) ha det −1 ≠ 0 (non degenere). Centro: (1 2; 2 1)c = −(1, 1) ⇒ c = (−1/3, −1/3)."
 
 
 [[item]]
@@ -227,7 +227,7 @@ task = "open"
 text = "c) Determinare un sottospazio H ⊆ R³ tale che dim L(H) < dim H."
 [item.data]
 solution = """
-Any H containing a nonzero vector of ker L = Span((1, −2, 1)), e.g. H = Span((1, −2, 1)): L(H) = {0}, so dim L(H) = 0 < 1 = dim H."""
+Qualsiasi H che contenga un vettore non nullo di ker L = Span((1, −2, 1)), es. H = Span((1, −2, 1)): L(H) = {0}, quindi dim L(H) = 0 < 1 = dim H."""
 
 
 [[item]]
@@ -240,7 +240,7 @@ page = 3
 task = "yesno"
 setup = "Date le matrici A = (1 −2; 1 4), B = (1 1; 0 4), C = (3 0; 1 2)."
 text = "a) Determinare se A e B sono simili."
-data = { answer = false, why = "p_A(t) = t² − 5t + 6 (eigenvalues 2, 3) while B is triangular with eigenvalues 1, 4: different characteristic polynomials, not similar." }
+data = { answer = false, why = "p_A(t) = t² − 5t + 6 (autovalori 2, 3) mentre B è triangolare con autovalori 1, 4: polinomi caratteristici diversi, non simili." }
 
 
 [[item]]
@@ -278,7 +278,7 @@ task = "open"
 text = "c) Determinare se A e C sono simili, ed in tal caso trovare una matrice invertibile S per cui A = S⁻¹CS."
 [item.data]
 solution = """
-Both are similar to D = diag(2, 3): P_A⁻¹AP_A = D with P_A = (2 1; −1 −1), P_C⁻¹CP_C = D with P_C = (0 1; 1 1). Then A = P_A P_C⁻¹ C P_C P_A⁻¹ = S⁻¹CS with S = P_C P_A⁻¹ = (−1 −2; 0 −1)."""
+Entrambe sono simili a D = diag(2, 3): P_A⁻¹AP_A = D con P_A = (2 1; −1 −1), P_C⁻¹CP_C = D con P_C = (0 1; 1 1). Allora A = P_A P_C⁻¹ C P_C P_A⁻¹ = S⁻¹CS con S = P_C P_A⁻¹ = (−1 −2; 0 −1)."""
 
 
 [[item]]
@@ -293,7 +293,7 @@ setup = "Dato v = (1, 1, 1), si consideri il luogo Q = {x ∈ R³ | cos(v̂x) = 
 text = "a) Dimostrare che Q è una quadrica di equazione x² + y² + z² − 4xy − 4xz − 4yz = 0."
 [item.data]
 solution = """
-cos² = ⟨v, x⟩²/(‖v‖²‖x‖²) = 1/2 ⇔ 2(x + y + z)² = 3(x² + y² + z²) ⇔ x² + y² + z² − 4xy − 4xz − 4yz = 0 (this also contains 0)."""
+cos² = ⟨v, x⟩²/(‖v‖²‖x‖²) = 1/2 ⇔ 2(x + y + z)² = 3(x² + y² + z²) ⇔ x² + y² + z² − 4xy − 4xz − 4yz = 0 (che contiene anche 0)."""
 
 
 [[item]]
@@ -307,7 +307,7 @@ task = "open"
 text = "b) Trovare la forma canonica metrica e classificare la quadrica Q."
 [item.data]
 solution = """
-Matrix (1 −2 −2; −2 1 −2; −2 −2 1): eigenvalue −3 on (1, 1, 1), eigenvalue 3 (double) on its orthogonal plane. Canonical form 3X² + 3Y² − 3Z² = 0, i.e. X² + Y² − Z² = 0: a real (circular) cone with vertex 0."""
+Matrice (1 −2 −2; −2 1 −2; −2 −2 1): autovalore −3 su (1, 1, 1), autovalore 3 (doppio) sul suo piano ortogonale. Forma canonica 3X² + 3Y² − 3Z² = 0, cioè X² + Y² − Z² = 0: un cono reale (circolare) con vertice 0."""
 
 
 [[item]]
@@ -318,5 +318,5 @@ points = 2
 topic = "isometries"
 page = 4
 task = "affine_forms"
-text = "c) Dimostrare che Q è una quadrica di rotazione e determinare l'asse di rotazione (nelle coordinate x, y, z). (The double eigenvalue makes it a surface of rotation; give the axis.)"
+text = "c) Dimostrare che Q è una quadrica di rotazione e determinare l'asse di rotazione (nelle coordinate x, y, z). (L'autovalore doppio la rende una superficie di rotazione; dai l'asse.)"
 data = { point = [0, 0, 0], dirs = [[1, 1, 1]] }

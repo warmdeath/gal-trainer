@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-02 Appello - Parte A.pdf", sha256 = "1f1a6b6da15252e80c2eef1dde28f36058c497cba6419a77ddc1bce590fe115e", pages = 3 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2024-2025 (altro docente)/2025-02 Appello - Parte B.pdf", sha256 = "5986993b3aee1c7940ed58071a758863db5714e33e10c9d6e03e987cd2ba7cb0", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Siano A ∈ Mat(n, n) e b ∈ Rⁿ."
 [item.data]
 options = ["Se A è invertibile allora bA⁻¹ è una soluzione del sistema", "Se il sistema ammette infinite soluzioni, allora det(A) ≠ 0", "Se il sistema ammette soluzioni allora A è invertibile", "Se A è invertibile allora il sistema Ax = b ammette un'unica soluzione"]
 correct = "d"
-why = "A invertible ⇒ x = A⁻¹b is the unique solution (bA⁻¹ is not even defined for a column b). Infinitely many solutions force det A = 0; solvable does not imply invertible."
+why = "A invertibile ⇒ x = A⁻¹b è l'unica soluzione (bA⁻¹ non è nemmeno definito per una colonna b). Infinite soluzioni impongono det A = 0; risolubile non implica invertibile."
 
 
 [[item]]
@@ -38,7 +38,7 @@ text = "Quanti polinomi p(t) ∈ R[t]_2 esistono tali che p(1) = 3, p(2) = 5, p(
 [item.data]
 options = ["infiniti", "nessuno", "uno", "tre"]
 correct = "c"
-why = "p(t) = a + bt + ct²: 3 conditions, a Vandermonde system with nonzero determinant (distinct nodes) → exactly one, p(t) = 2t + 1."
+why = "p(t) = a + bt + ct²: 3 condizioni, un sistema di Vandermonde con determinante non nullo (nodi distinti) → esattamente uno, p(t) = 2t + 1."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "Siano H, K ⊆ R¹⁰ due sottospazi vettoriali, con dim H = dim K = 5."
 [item.data]
 options = ["dim(H ∩ K) > 0", "H = K", "dim(H + K) < 10", "Se dim(H ∩ K) = {0} allora H + K = R¹⁰"]
 correct = "d"
-why = "Grassmann: dim(H + K) = 10 − dim(H ∩ K). If H ∩ K = {0} then dim(H + K) = 10, so H + K = R¹⁰. The intersection can be {0}, so A and C are not forced."
+why = "Grassmann: dim(H + K) = 10 − dim(H ∩ K). Se H ∩ K = {0} allora dim(H + K) = 10, quindi H + K = R¹⁰. L'intersezione può essere {0}, quindi A e C non sono obbligate."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "Siano A, B ∈ Mat(2, 2)."
 [item.data]
 options = ["Se A, B sono simili, allora A, B hanno lo stesso polinomio caratteristico", "Se A, B hanno lo stesso polinomio caratteristico, allora A, B sono simili", "Se A, B hanno lo stesso rango, allora A, B sono simili", "Se A, B sono simili, allora sono invertibili"]
 correct = "a"
-why = "B = P⁻¹AP ⇒ det(tI − B) = det(tI − A). The converse fails: (1 1; 0 1) and I have the same p_A but are not similar."
+why = "B = P⁻¹AP ⇒ det(tI − B) = det(tI − A). Il viceversa è falso: (1 1; 0 1) e I hanno lo stesso p_A ma non sono simili."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "Sia A ∈ Mat(n, n), e sia A′ una sua riduzione a scala. Allora"
 [item.data]
 options = ["det(A) = det(A′)", "rk(A) = rk(A′)", "tr(A) = tr(A′)", "χ_A(x) = χ_A′(x)"]
 correct = "b"
-why = "Elementary row operations preserve the rank; they can change det (swaps, scalings), trace and characteristic polynomial."
+why = "Le operazioni elementari di riga conservano il rango; possono cambiare det (scambi, moltiplicazioni), traccia e polinomio caratteristico."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Siano A, B ∈ Mat(n, n). Allora"
 [item.data]
 options = ["col(AB) ⊆ col(A)", "col(AB) ⊆ col(B)", "col(A) ⊆ col(AB)", "col(B) ⊆ col(AB)"]
 correct = "a"
-why = "Every column of AB is A times a column of B, i.e. a combination of the columns of A."
+why = "Ogni colonna di AB è A per una colonna di B, cioè una combinazione delle colonne di A."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Sia L: V → W un'applicazione lineare, e v1, ..., vn ∈ V dei vettori.
 [item.data]
 options = ["Se L è suriettiva e v1, ..., vn sono linearmente indipendenti, allora L(v1), ..., L(vn) sono linearmente indipendenti", "Se v1, ..., vn sono generatori di V, allora L(v1), ..., L(vn) sono generatori di W", "Se L è iniettiva e v1, ..., vn sono linearmente indipendenti, allora L(v1), ..., L(vn) sono linearmente indipendenti", "Se L(v1), ..., L(vn) sono generatori di W, allora v1, ..., vn sono generatori di V"]
 correct = "c"
-why = "Σ ai L(vi) = 0 ⇒ L(Σ ai vi) = 0 ⇒ (injective) Σ ai vi = 0 ⇒ all ai = 0. Generators of V only generate Im L."
+why = "Σ ai L(vi) = 0 ⇒ L(Σ ai vi) = 0 ⇒ (iniettiva) Σ ai vi = 0 ⇒ tutti gli ai = 0. I generatori di V generano solo Im L."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "Si consideri Rⁿ con un prodotto scalare. Allora"
 [item.data]
 options = ["La funzione p: Rⁿ → R definita da p(v) = ‖v‖ è una forma quadratica", "La funzione L: Rⁿ → R definita da L(v) = ‖v‖² è un'applicazione lineare", "La funzione p: Rⁿ → R definita da p(v) = ‖v‖² è una forma quadratica", "La funzione L: Rⁿ → R definita da L(v) = ‖v‖ è un'applicazione lineare"]
 correct = "c"
-why = "‖v‖² = ⟨v, v⟩ is the quadratic form of the scalar product. ‖v‖ is not quadratic (‖2v‖ = 2‖v‖ ≠ 4‖v‖) and neither is linear."
+why = "‖v‖² = ⟨v, v⟩ è la forma quadratica del prodotto scalare. ‖v‖ non è quadratica (‖2v‖ = 2‖v‖ ≠ 4‖v‖) e nemmeno lineare."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "Sia L: V → V un endomorfismo e siano B e C due basi di V. Allora"
 [item.data]
 options = ["M_L^{B,B} e M_L^{C,C} sono congruenti", "M_L^{B,B} e M_L^{C,C} sono simili", "M_L^{B,C} e M_L^{C,B} sono simili", "nessuna delle precedenti"]
 correct = "b"
-why = "M_L^{C,C} = P⁻¹ M_L^{B,B} P with P the change-of-basis matrix: similar (congruent would need Pᵀ, and only for orthonormal changes the two agree)."
+why = "M_L^{C,C} = P⁻¹ M_L^{B,B} P con P la matrice di cambio di base: simili (congruenti richiederebbe Pᵀ, e le due cose coincidono solo per cambi ortonormali)."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "La matrice (2 1; 3 5)"
 [item.data]
 options = ["è invertibile con inversa (5/7 −1/7; −3/7 2/7)", "è invertibile con inversa (5 −1; −3 2)", "è invertibile con inversa (−5/2 1/2; 3/2 −1)", "non è invertibile"]
 correct = "a"
-why = "det = 10 − 3 = 7: the inverse is (1/7)(5 −1; −3 2)."
+why = "det = 10 − 3 = 7: l'inversa è (1/7)(5 −1; −3 2)."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "Sia A ∈ Mat(3, 3) una matrice diagonalizzabile tale che χ_A(t) = t²(
 [item.data]
 options = ["A è invertibile", "dim(E_0) = 2", "A è ortogonalmente diagonalizzabile", "esiste una base ortonormale di R³ composta da autovettori di A"]
 correct = "b"
-why = "0 is an eigenvalue with ma = 2 and A is diagonalisable, so mg(0) = dim E_0 = 2 (and A is not invertible). Orthogonal diagonalisability needs A symmetric."
+why = "0 è un autovalore con ma = 2 e A è diagonalizzabile, quindi mg(0) = dim E_0 = 2 (e A non è invertibile). La diagonalizzabilità ortogonale richiede A simmetrica."
 
 
 [[item]]
@@ -276,7 +276,7 @@ task = "open"
 text = "d) Stabilire se le matrici del punto a) e del punto c) sono simili. In caso affermativo trovare la matrice invertibile che realizza la similitudine."
 [item.data]
 solution = """
-Yes: they represent the same endomorphism in two bases, M^B_B(T) = P⁻¹ M^E_E(T) P with P = M^B_E(id) = (1 1 1; 2 1 1; 0 1 0), the matrix whose columns are the vectors of B."""
+Sì: rappresentano lo stesso endomorfismo in due basi, M^B_B(T) = P⁻¹ M^E_E(T) P con P = M^B_E(id) = (1 1 1; 2 1 1; 0 1 0), la matrice che ha come colonne i vettori di B."""
 
 
 [[item]]
@@ -287,7 +287,7 @@ points = 2
 topic = "scalar_products"
 page = 4
 task = "gram"
-setup = "Sia V = R[x]_≤1 lo spazio dei polinomi di grado al più 1, con l'operazione ⟨p(x), q(x)⟩ = p(0)q(0) + p(1)q(1). (In coordinates w.r.t. {1, x} its Gram matrix is G = (2 1; 1 1).)"
+setup = "Sia V = R[x]_≤1 lo spazio dei polinomi di grado al più 1, con l'operazione ⟨p(x), q(x)⟩ = p(0)q(0) + p(1)q(1). (In coordinate rispetto a {1, x} la sua matrice di Gram è G = (2 1; 1 1).)"
 text = "a) Dimostrare che l'operazione ⟨·,·⟩ è un prodotto scalare in V."
 data = { G = [[2, 1], [1, 1]], keep = ["è un"] }
 
@@ -327,4 +327,4 @@ task = "open"
 text = "d) Verificare che l'endomorfismo L: V → V definito da L(a + bx) = 3a + 2b − bx è simmetrico rispetto a questo prodotto scalare."
 [item.data]
 solution = """
-In the basis {1, x}: M = M(L) = (3 2; 0 −1) and G = (2 1; 1 1). L is symmetric ⇔ ⟨L(p), q⟩ = ⟨p, L(q)⟩ ⇔ MᵀG = GM. GM = (6 3; 3 1) is symmetric, so MᵀG = (GM)ᵀ = GM: L is symmetric. (Equivalently, check ⟨L(1), x⟩ = ⟨1, L(x)⟩: L(1) = 3, L(x) = 2 − x, ⟨3, x⟩ = 3 = ⟨1, 2 − x⟩.)"""
+Nella base {1, x}: M = M(L) = (3 2; 0 −1) e G = (2 1; 1 1). L è simmetrica ⇔ ⟨L(p), q⟩ = ⟨p, L(q)⟩ ⇔ MᵀG = GM. GM = (6 3; 3 1) è simmetrica, quindi MᵀG = (GM)ᵀ = GM: L è simmetrica. (Equivalentemente, verifica ⟨L(1), x⟩ = ⟨1, L(x)⟩: L(1) = 3, L(x) = 2 − x, ⟨3, x⟩ = 3 = ⟨1, 2 − x⟩.)"""

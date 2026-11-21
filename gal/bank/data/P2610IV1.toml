@@ -7,7 +7,7 @@ files = [
   { path = "Esami_A.A._202627-20261117/2026-10 Itinere  - V1.pdf", sha256 = "60059a60dca905c1e54847005cf4f5cefb4851b9ebfed6e404dec2b0e6358312", pages = 2 },
   { path = "Esami_A.A._202627-20261117/Soluzioni/2026-10 Itinere  - soluzioni.pdf", sha256 = "721b219cc6a75cfdbd10199cbc4b795cb18f113106a8e616a5d0a56bcc722486", pages = 6, role = "solutions" },
 ]
-note = "This year's itinere (5 questions + 1 exercise, 60 minutes, 16 points). Keys checked against the official solutions (which list the right option first); the 11 exercise points are split evenly."
+note = "La prova in itinere di quest'anno (5 domande + 1 esercizio, 60 minuti, 16 punti). Risposte verificate con le soluzioni ufficiali (che elencano per prima l'opzione giusta); gli 11 punti dell'esercizio sono divisi in parti uguali."
 paper = { format = "itinere", minutes = 60, points = 16, lecturer = "Frapporti", version = "V1", half = 1, points_estimated = true }
 
 [[item]]
@@ -22,7 +22,7 @@ text = "Al variare di h ∈ R, si consideri il sistema lineare a coefficienti re
 [item.data]
 options = ["Il sistema non ha soluzioni per h = 1.", "Il sistema ha un'unica soluzione se e solo se h = 1.", "Il sistema è risolubile per ogni h ∈ R.", "Il sistema ha infinite soluzioni se e solo se h = 1."]
 correct = "d"
-why = "MEG on the complete matrix gives (1 1 1 | 1; 0 0 1 | 0; 0 0 0 | h − 1): for h ≠ 1 no solutions, for h = 1 rg = 2 < 3 unknowns: ∞¹ solutions."
+why = "Il MEG sulla matrice completa dà (1 1 1 | 1; 0 0 1 | 0; 0 0 0 | h − 1): per h ≠ 1 nessuna soluzione, per h = 1 rg = 2 < 3 incognite: ∞¹ soluzioni."
 
 [[item]]
 id = "P2610IV1-D2"
@@ -64,7 +64,7 @@ text = "Sia V = M_R(2) e si consideri l'applicazione lineare T: V → V definita
 [item.data]
 options = ["non è né iniettiva né suriettiva.", "è iniettiva, ma non suriettiva.", "è un isomorfismo.", "è suriettiva, ma non iniettiva."]
 correct = "a"
-why = "ker T = {X : Xᵀ = −X} = antisymmetric matrices = Span((0 1; −1 0)) ≠ {0}: not injective, hence (V → V, finite dimension) not surjective either."
+why = "ker T = {X : Xᵀ = −X} = matrici antisimmetriche = Span((0 1; −1 0)) ≠ {0}: non iniettiva, quindi (V → V, dimensione finita) nemmeno suriettiva."
 
 [[item]]
 id = "P2610IV1-D5"
@@ -78,7 +78,7 @@ text = "Nello spazio vettoriale R³ si considerino la retta affine r = {(1, 0, 1
 [item.data]
 options = ["r è contenuta in π.", "r è parallela a π, ma non vi è contenuta.", "r e π sono incidenti.", "r e π sono sghembi."]
 correct = "b"
-why = "The direction (1, −1, 0) satisfies x + y = 0, so r ∥ π; the point (1, 0, 1) has x + y = 1 ≠ 0, so r ⊄ π."
+why = "La direzione (1, −1, 0) soddisfa x + y = 0, quindi r ∥ π; il punto (1, 0, 1) ha x + y = 1 ≠ 0, quindi r ⊄ π."
 
 # ================================================================ Parte II
 [[item]]

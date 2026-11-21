@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2023-2024 (altro docente)/2024-01 Itinere II - Parte A.pdf", sha256 = "7d11451965c9342911c43af9e593d55e2c257114789d87dbff6a5352063ea740", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2023-2024 (altro docente)/2024-01 Itinere II - Parte B.pdf", sha256 = "1372e12cd2a6eb3b36740558e12c022dd2f418bd96641f0831be7e5ec5b863d0", pages = 4 },
 ]
-note = "Previous lecturer's second itinere: 12 questions + exercises worth 20 points (a full written exam on the second half), timed like an appello. No official solutions: keys worked out and checked by the trainer."
+note = "Seconda prova in itinere del docente precedente: 12 domande + esercizi da 20 punti (uno scritto completo sulla seconda metà del corso), a tempo come un appello. Nessuna soluzione ufficiale: le risposte sono state ricavate e verificate dal trainer."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "In R³ si consideri il piano π passante per A(1, 2, 3), B(2, 1, 2), C(1
 [item.data]
 options = ["(1, 3, 2)", "(1, 3, −2)", "(1, −3, 2)", "(1, −3, −2)"]
 correct = "b"
-why = "The direction of r is the normal of π: (B − A) × (C − A) = (1, −1, −1) × (0, −2, −3) = (1, 3, −2)."
+why = "La direzione di r è la normale di π: (B − A) × (C − A) = (1, −1, −1) × (0, −2, −3) = (1, 3, −2)."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "Siano A ∈ Mat_R(5, 4) e b ∈ R⁵. Sapendo che A ha rango massimo, po
 [item.data]
 options = ["se det(A|b) = 0, allora il sistema Ax = b ha un'unica soluzione", "se det(A|b) ≠ 0, allora il sistema Ax = b ha un'unica soluzione", "se det(A|b) = 0, allora il sistema Ax = b ha cinque soluzioni", "se det(A|b) ≠ 0, allora il sistema Ax = b ha infinite soluzioni che dipendono da un unico parametro"]
 correct = "a"
-why = "rg A = 4. det(A|b) = 0 ⇔ rg(A|b) = 4 = rg A = number of unknowns: exactly one solution. det(A|b) ≠ 0 ⇒ rg(A|b) = 5: no solutions."
+why = "rg A = 4. det(A|b) = 0 ⇔ rg(A|b) = 4 = rg A = numero di incognite: esattamente una soluzione. det(A|b) ≠ 0 ⇒ rg(A|b) = 5: nessuna soluzione."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "Nel piano, l'equazione x² + 4xy + 4y² + 2x + 4y = 0 rappresenta:"
 [item.data]
 options = ["due rette parallele distinte", "due rette parallele sovrapposte", "due rette reali distinte incidenti", "due rette complesse coniugate"]
 correct = "a"
-why = "(x + 2y)² + 2(x + 2y) = (x + 2y)(x + 2y + 2) = 0: the parallel lines x + 2y = 0 and x + 2y = −2."
+why = "(x + 2y)² + 2(x + 2y) = (x + 2y)(x + 2y + 2) = 0: le rette parallele x + 2y = 0 e x + 2y = −2."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "Sia C la base canonica di R³ e B = (x², x, 1) una base di R[x]_≤2. L
 [item.data]
 options = ["(2 2 0; 2 0 0; 0 0 3)", "(1 1 0; 0 2 2; 0 0 3)", "(1 0 0; 1 2 0; 0 2 3)", "(2 0 0; 0 4 0; 0 0 3)"]
 correct = "b"
-why = "Columns = B-coordinates (x², x, 1) of L(e1) = x² → (1, 0, 0), L(e2) = x² + 2x → (1, 2, 0), L(e3) = 2x + 3 → (0, 2, 3)."
+why = "Colonne = coordinate rispetto a B (x², x, 1) di L(e1) = x² → (1, 0, 0), L(e2) = x² + 2x → (1, 2, 0), L(e3) = 2x + 3 → (0, 2, 3)."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Nello spazio, l'equazione x² + 2xy + z² + 2x + 2y + 1 = 0 rappresenta:
 [item.data]
 options = ["un cilindro a sezione ellittica", "un cilindro a sezione parabolica", "un cono reale", "un cono immaginario"]
 correct = "c"
-why = "Centre: 2x + 2y + 2 = 0, 2x + 2 = 0, 2z = 0 ⇒ (−1, 0, 0), which lies on the quadric (1 − 2 + 1 = 0): a cone. The quadratic form (1 1 0; 1 0 0; 0 0 1) is indefinite (eigenvalues 1 and (1 ± √5)/2): a real cone."
+why = "Centro: 2x + 2y + 2 = 0, 2x + 2 = 0, 2z = 0 ⇒ (−1, 0, 0), che sta sulla quadrica (1 − 2 + 1 = 0): un cono. La forma quadratica (1 1 0; 1 0 0; 0 0 1) è indefinita (autovalori 1 e (1 ± √5)/2): un cono reale."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Data una matrice quadrata A a coefficienti reali, possiamo affermare che
 [item.data]
 options = ["se A è ortogonale, allora A è simmetrica", "se det A = ±1, allora A è ortogonale", "Se A è ortogonale, allora A è diagonalizzabile nel campo reale", "Nessuna delle precedenti affermazioni è corretta"]
 correct = "d"
-why = "A rotation by 90° is orthogonal, not symmetric and not diagonalisable over R; (2 0; 0 1/2) has det 1 but is not orthogonal."
+why = "Una rotazione di 90° è ortogonale, non simmetrica e non diagonalizzabile su R; (2 0; 0 1/2) ha det 1 ma non è ortogonale."
 
 
 [[item]]
@@ -128,7 +128,7 @@ text = "Se A ∈ Mat_R(2024, 2024) è invertibile, allora:"
 [item.data]
 options = ["det[−(A⁻¹)] = −1/det A", "det[−(A⁻¹)] = −det A", "det[−(A⁻¹)] = +det A", "det[−(A⁻¹)] = +1/det A"]
 correct = "d"
-why = "det(−B) = (−1)ⁿ det B with n = 2024 even, and det(A⁻¹) = 1/det A."
+why = "det(−B) = (−1)ⁿ det B con n = 2024 pari, e det(A⁻¹) = 1/det A."
 
 
 [[item]]
@@ -143,7 +143,7 @@ text = "Siano A, B ∈ Mat_R(n, n), con n ≥ 2. Possiamo affermare che:"
 [item.data]
 options = ["se A e B hanno stesso determinante e stessa traccia, allora A e B sono sicuramente simili", "se A e B hanno lo stesso polinomio caratteristico, ma una sola delle due matrici è diagonalizzabile, allora sicuramente A e B non sono simili", "se A e B hanno lo stesso polinomio caratteristico ed entrambe non sono diagonalizzabili, allora sicuramente A e B sono simili", "se A e B sono simili ed entrambe non sono diagonalizzabili, allora A e B hanno polinomi caratteristici diversi"]
 correct = "b"
-why = "Similar matrices are both diagonalisable or both not (B = P⁻¹AP = P⁻¹QDQ⁻¹P). Same det and trace (or same p_A) do not imply similarity; similar matrices always have the same p_A."
+why = "Matrici simili sono entrambe diagonalizzabili o entrambe no (B = P⁻¹AP = P⁻¹QDQ⁻¹P). Stesso det e stessa traccia (o stesso p_A) non implicano la similitudine; matrici simili hanno sempre lo stesso p_A."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "In R⁴ si considerino U = Span{(1, 0, 0, 0), (1, 1, 0, 0)} e W = Span{(
 [item.data]
 options = ["dim(U ∩ W) = 0", "dim(U ∩ W) = 1", "dim(U ∩ W) = 2", "R⁴ = U + W e U ∩ W = {0}"]
 correct = "b"
-why = "U = {z = w = 0}, W = {x = 0} (dim 3): U ∩ W = Span(e2), dimension 1 (so the sum R⁴ is not direct)."
+why = "U = {z = w = 0}, W = {x = 0} (dim 3): U ∩ W = Span(e2), dimensione 1 (quindi la somma R⁴ non è diretta)."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "Il polinomio caratteristico dell'endomorfismo L: R³ → R³ è p_L(λ) 
 [item.data]
 options = ["L è un isomorfismo", "L è diagonalizzabile", "L non è diagonalizzabile", "L ha un autospazio di dimensione 1"]
 correct = "d"
-why = "p_L = −λ(λ − 1)²: 0 is a simple eigenvalue, so dim V_0 = 1 for sure. L is not invertible; whether mg(1) is 1 or 2 is not determined."
+why = "p_L = −λ(λ − 1)²: 0 è un autovalore semplice, quindi sicuramente dim V_0 = 1. L non è invertibile; se mg(1) sia 1 o 2 non è determinato."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "Sia L_A: R³ → R³, L_A(x) = Ax con A = (1 2 0; 0 1 2; 0 0 1). Allora 
 [item.data]
 options = ["L_A(π) = Span{(1, 0, 0), (2, 1, 0), (0, 2, 1)}", "L_A(π) = Span{(1, 0, 0), (0, 2, 1)}", "L_A(π) = Span{(1, 2, 1), (2, 1, 0)}", "L_A(π) = Span{(1, 2, 1)}"]
 correct = "c"
-why = "π = Span((1, 0, 1), (0, 1, 0)); A(1, 0, 1) = (1, 2, 1), A(0, 1, 0) = (2, 1, 0) (A is invertible, so the image is a plane)."
+why = "π = Span((1, 0, 1), (0, 1, 0)); A(1, 0, 1) = (1, 2, 1), A(0, 1, 0) = (2, 1, 0) (A è invertibile, quindi l'immagine è un piano)."
 
 
 [[item]]
@@ -240,7 +240,7 @@ setup = "Sia V uno spazio vettoriale con base B = {b1, b2, b3}, e sia L: V → V
 text = "a) Determinare la matrice A = M_L^{B,B} che rappresenta L rispetto alla base B."
 [item.data]
 solution = """
-Columns = B-coordinates of L(b1), L(b2), L(b3): A = (k 0 0; 1 −1 2; 0 0 1)."""
+Colonne = coordinate rispetto a B di L(b1), L(b2), L(b3): A = (k 0 0; 1 −1 2; 0 0 1)."""
 
 
 [[item]]
@@ -278,7 +278,7 @@ task = "open"
 text = "d) Posto k = 0, determinare autovalori e autospazi dell'endomorfismo L."
 [item.data]
 solution = """
-Same eigenvalues −1, 0, 1. The eigenvectors are the vectors with the B-coordinates found in c): V_−1 = Span(b2), V_0 = Span(b1 + b2), V_1 = Span(b2 + b3)."""
+Stessi autovalori −1, 0, 1. Gli autovettori sono i vettori con le coordinate rispetto a B trovate in c): V_−1 = Span(b2), V_0 = Span(b1 + b2), V_1 = Span(b2 + b3)."""
 
 
 [[item]]
@@ -319,7 +319,7 @@ task = "open"
 text = "b) Determinare la segnatura e la forma canonica di Sylvester della forma quadratica p(x) = xᵀAx, e dimostrare che ⟨x, y⟩ = xᵀAy definisce un prodotto scalare in R³."
 [item.data]
 solution = """
-p(x) = xᵀSᵀSx = (Sx)ᵀ(Sx) = ‖Sx‖² ≥ 0, with equality only if Sx = 0, i.e. x = 0 (S invertible): p is positive definite. Signature (3, 0, 0), Sylvester form y1² + y2² + y3². ⟨x, y⟩ = xᵀAy is bilinear, symmetric (A = Aᵀ) and positive definite: a scalar product."""
+p(x) = xᵀSᵀSx = (Sx)ᵀ(Sx) = ‖Sx‖² ≥ 0, con uguaglianza solo se Sx = 0, cioè x = 0 (S invertibile): p è definita positiva. Segnatura (3, 0, 0), forma di Sylvester y1² + y2² + y3². ⟨x, y⟩ = xᵀAy è bilineare, simmetrica (A = Aᵀ) e definita positiva: un prodotto scalare."""
 
 
 [[item]]

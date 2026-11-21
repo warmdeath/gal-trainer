@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/2026-09 Appello.pdf", sha256 = "230b984e4d4677bcc03189eb6219bd544b4db45557bc2a0cc846008f0870d022", pages = 3 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2025-2026 (con soluzioni)/Soluzioni/2026-09 Appello - soluzioni.pdf", sha256 = "d5eafef93185e9fac18a498a38eaae0fc5b6e2fe221522e834d8cce24e3c986b", pages = 5, role = "solutions" },
 ]
-note = "Keys of Parte I from the official solutions. Exercise points are not printed: the 22 points are split evenly over the sub-questions."
+note = "Risposte della Parte I dalle soluzioni ufficiali. I punti degli esercizi non sono stampati: i 22 punti sono divisi in parti uguali fra le sotto-domande."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "Frapporti", points_estimated = true }
 
 # ================================================================ Parte I
@@ -51,7 +51,7 @@ text = "In R² con prodotto scalare ⟨(x1, x2)ᵀ, (y1, y2)ᵀ⟩ = x1y1 + 2x2y
 [item.data]
 options = ["3", "√3", "√2", "1"]
 correct = "b"
-why = "‖(1, 1)‖² = 1·1 + 2·1·1 = 3, so the norm is √3."
+why = "‖(1, 1)‖² = 1·1 + 2·1·1 = 3, quindi la norma è √3."
 
 [[item]]
 id = "P2609A-D4"
@@ -65,7 +65,7 @@ text = "Il sistema lineare (1 1; 2 2; 3 3) x = (2, k, 6)ᵀ è risolubile"
 [item.data]
 options = ["se e solo se k = 4", "se e solo se k = 2", "per ogni k ∈ R", "per nessun k ∈ R"]
 correct = "a"
-why = "rg(A) = 1; the complete matrix has rank 1 iff (2, k, 6) is proportional to (1, 2, 3), i.e. k = 4 (Rouché-Capelli)."
+why = "rg(A) = 1; la matrice completa ha rango 1 se e solo se (2, k, 6) è proporzionale a (1, 2, 3), cioè k = 4 (Rouché-Capelli)."
 
 [[item]]
 id = "P2609A-D5"
@@ -79,7 +79,7 @@ text = "Tutti i sottospazi vettoriali U di R⁵ che contengono 3 vettori linearm
 [item.data]
 options = ["dim U ≥ 2", "dim U ≤ 4", "dim U = 3", "dim U ≤ 3"]
 correct = "a"
-why = "3 independent vectors in U give dim U ≥ 3, hence also dim U ≥ 2. dim U can be 3, 4 or 5, so B, C, D can fail."
+why = "3 vettori indipendenti in U danno dim U ≥ 3, quindi anche dim U ≥ 2. dim U può essere 3, 4 o 5, quindi B, C, D possono essere false."
 
 [[item]]
 id = "P2609A-D6"
@@ -93,7 +93,7 @@ text = "L'insieme U = {(x, y, z) ∈ R³ : x + y = 1, y + z = 2} è:"
 [item.data]
 options = ["un sottospazio vettoriale di dimensione 1", "una retta affine", "un piano affine", "vuoto"]
 correct = "b"
-why = "Two independent non-homogeneous equations in R³: a consistent system with ∞¹ solutions, a line not through 0."
+why = "Due equazioni non omogenee indipendenti in R³: un sistema compatibile con ∞¹ soluzioni, una retta che non passa per 0."
 
 [[item]]
 id = "P2609A-D7"
@@ -107,7 +107,7 @@ text = "Siano v1, v2, v3 ∈ R³ tali che det(v1 | v2 | v3) = 3. Allora det(2v1 
 [item.data]
 options = ["24", "6", "3", "0"]
 correct = "a"
-why = "Multilinearity and alternance: the added multiples of earlier columns do not change det, so det = 2·2·2·3 = 24."
+why = "Multilinearità e alternanza: i multipli aggiunti delle colonne precedenti non cambiano det, quindi det = 2·2·2·3 = 24."
 
 [[item]]
 id = "P2609A-D8"
@@ -121,7 +121,7 @@ text = "La forma quadratica φ: R³ → R associata alla matrice A = (1 0 0; 0 0
 [item.data]
 options = ["indefinita", "semidefinita positiva", "definita positiva", "definita negativa"]
 correct = "a"
-why = "Eigenvalues 1, 1, −1 (the block (0 1; 1 0) has ±1): of both signs, so φ is indefinite (φ(0,1,−1) = −2 < 0 < φ(1,0,0))."
+why = "Autovalori 1, 1, −1 (il blocco (0 1; 1 0) ha ±1): di entrambi i segni, quindi φ è indefinita (φ(0,1,−1) = −2 < 0 < φ(1,0,0))."
 
 [[item]]
 id = "P2609A-D9"
@@ -135,7 +135,7 @@ text = "Sia D: R[x]_≤3 → R[x]_≤3 la derivazione D(p) = p′. Allora:"
 [item.data]
 options = ["dim ker(D) = 1", "dim Im(D) = 2", "D è iniettiva", "D è suriettiva"]
 correct = "a"
-why = "ker D = constants (dim 1); Im D = R[x]_≤2 (dim 3): D is neither injective nor surjective."
+why = "ker D = costanti (dim 1); Im D = R[x]_≤2 (dim 3): D non è né iniettiva né suriettiva."
 
 [[item]]
 id = "P2609A-D10"
@@ -149,7 +149,7 @@ text = "Due matrici simili A, B ∈ M_R(5, 5) hanno necessariamente:"
 [item.data]
 options = ["lo stesso polinomio caratteristico e lo stesso rango", "le stesse entrate sulla diagonale", "lo stesso polinomio caratteristico, ma possono avere rango diverso", "gli stessi autovettori"]
 correct = "a"
-why = "B = P⁻¹AP: p_B = p_A and rg B = rg A (P invertible). Diagonals and eigenvectors change in general (only the trace is preserved)."
+why = "B = P⁻¹AP: p_B = p_A e rg B = rg A (P invertibile). Diagonali e autovettori cambiano in generale (si conserva solo la traccia)."
 
 # ================================================================ Parte II
 [[item]]
@@ -221,7 +221,7 @@ text = "i) Dimostrare che f è un'applicazione lineare."
 [item.data]
 solution = """
 f(p + q) = (p + q)(x) − (p + q)(1)·x = p(x) − p(1)x + q(x) − q(1)x = f(p) + f(q);
-f(αp) = αp(x) − αp(1)·x = α(p(x) − p(1)x) = αf(p)  (evaluation at 1 is linear)."""
+f(αp) = αp(x) − αp(1)·x = α(p(x) − p(1)x) = αf(p)  (la valutazione in 1 è lineare)."""
 
 [[item]]
 id = "P2609A-E2ii"
@@ -234,8 +234,8 @@ task = "open"
 text = "ii) Verificare che la matrice rappresentativa di f rispetto alla base E = {1, x, x², x³} sia (1 0 0 0; −1 0 −1 −1; 0 0 1 0; 0 0 0 1)."
 [item.data]
 solution = """
-Columns = coordinates of the images of the basis: f(1) = 1 − x → (1, −1, 0, 0); f(x) = x − x = 0 → (0, 0, 0, 0);
-f(x²) = x² − x → (0, −1, 1, 0); f(x³) = x³ − x → (0, −1, 0, 1). These are exactly the columns of the given matrix."""
+Colonne = coordinate delle immagini della base: f(1) = 1 − x → (1, −1, 0, 0); f(x) = x − x = 0 → (0, 0, 0, 0);
+f(x²) = x² − x → (0, −1, 1, 0); f(x³) = x³ − x → (0, −1, 0, 1). Sono esattamente le colonne della matrice data."""
 
 [[item]]
 id = "P2609A-E2iii"

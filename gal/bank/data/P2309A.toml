@@ -7,7 +7,7 @@ files = [
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2022-2023 (altro docente)/2023-09 Appello - Parte A.pdf", sha256 = "774e1dc77e63fecf3f7328fd43dd5a025f0d59d14ebb984bb4416c90fa6cad3f", pages = 4 },
   { path = "Esami_anni_precedenti-20261117/Anno accademico 2022-2023 (altro docente)/2023-09 Appello - Parte B.pdf", sha256 = "cc310c4217eedf787ccc826900e26167791e6112ef9f2546cce52ebccec38c59", pages = 4 },
 ]
-note = "Paper by a previous lecturer (no official solutions): keys and model answers worked out and checked by the trainer. Parte A (test): 1 point per question; Parte B: the printed points."
+note = "Tema di un docente precedente (senza soluzioni ufficiali): risposte e soluzioni modello ricavate e verificate dal trainer. Parte A (test): 1 punto per domanda; Parte B: i punti stampati."
 paper = { format = "appello", minutes = 105, points = 32, lecturer = "altro docente", half = 2 }
 
 
@@ -23,7 +23,7 @@ text = "Sia {v1, v2, v3} una base di R³. Posto A = [v1|v2|v3] e b = 2v1 + 3v3, 
 [item.data]
 options = ["ammette come unica soluzione (2, 0, 3)ᵀ", "ha infinite soluzioni tra cui (2, 0, 3)ᵀ", "è impossibile", "non ci sono informazioni sufficienti per stabilire se il sistema è determinato, indeterminato o impossibile"]
 correct = "a"
-why = "A(2, 0, 3)ᵀ = 2v1 + 0v2 + 3v3 = b, and A is invertible (its columns are a basis): unique solution."
+why = "A(2, 0, 3)ᵀ = 2v1 + 0v2 + 3v3 = b, e A è invertibile (le sue colonne sono una base): soluzione unica."
 
 
 [[item]]
@@ -38,7 +38,7 @@ text = "Quale dei seguenti sottoinsiemi di Mat_R(2, 2) è un suo sottospazio vet
 [item.data]
 options = ["{A : Tr(A) + 2 = 0}", "{A : det(A) = 0}", "{A : A² + 2A + I2 = O2}", "{A : 2A + Aᵀ = O2}"]
 correct = "d"
-why = "2A + Aᵀ = O is a homogeneous linear condition. A misses O; det = 0 and A² + 2A + I = O are not closed under sum."
+why = "2A + Aᵀ = O è una condizione lineare omogenea. A non contiene O; det = 0 e A² + 2A + I = O non sono chiusi rispetto alla somma."
 
 
 [[item]]
@@ -53,7 +53,7 @@ text = "La dimensione del sottospazio {p(x) ∈ R[x]_≤2 : 2p(1) + p(0) = 0} è
 [item.data]
 options = ["3", "2", "1", "0"]
 correct = "b"
-why = "One nonzero linear condition (3a + 2b + 2c = 0) on a space of dimension 3: dimension 2."
+why = "Una condizione lineare non nulla (3a + 2b + 2c = 0) su uno spazio di dimensione 3: dimensione 2."
 
 
 [[item]]
@@ -68,7 +68,7 @@ text = "Di A, B ∈ Mat_R(3, 3) si sa solo che il loro polinomio caratteristico 
 [item.data]
 options = ["non si può sapere se A e B sono simili", "A e B non sono simili", "A e B sono simili", "A e B sono simili ma non sono diagonalizzabili"]
 correct = "c"
-why = "Three distinct eigenvalues 2, 1, −1: both are diagonalisable and similar to diag(2, 1, −1), hence to each other."
+why = "Tre autovalori distinti 2, 1, −1: entrambe sono diagonalizzabili e simili a diag(2, 1, −1), quindi simili fra loro."
 
 
 [[item]]
@@ -83,7 +83,7 @@ text = "Date A = (1 0; 0 0), B = (0 0; 0 1), C = (0 1; 1 0), L: R³ → Mat_R(2,
 [item.data]
 options = ["è suriettiva ma non è iniettiva.", "è iniettiva ma non è suriettiva.", "è un isomorfismo.", "non è lineare."]
 correct = "b"
-why = "L(α, β, γ) = (α γ; γ β) = O only for α = β = γ = 0: injective. dim Im = 3 < 4: not surjective."
+why = "L(α, β, γ) = (α γ; γ β) = O solo per α = β = γ = 0: iniettiva. dim Im = 3 < 4: non suriettiva."
 
 
 [[item]]
@@ -98,7 +98,7 @@ text = "Sia L(v) = Av con A = (1 2; −1 0) e H = {x + y = 0}. Allora"
 [item.data]
 options = ["L(H) = {(x, y) : x − y = 0}", "L(H) = {(x, y) : x + 3y = 0}", "L(H) = {0}", "L(H) = R²"]
 correct = "a"
-why = "H = Span((1, −1)) and A(1, −1) = (−1, −1): L(H) = Span((1, 1)) = {x − y = 0}."
+why = "H = Span((1, −1)) e A(1, −1) = (−1, −1): L(H) = Span((1, 1)) = {x − y = 0}."
 
 
 [[item]]
@@ -113,7 +113,7 @@ text = "Nello spazio R[x]_≤3 l'insieme {1 − x, x² − x, x³, x³ + x}"
 [item.data]
 options = ["è formato da vettori linearmente indipendenti ma non generatori di R[x]_≤3", "genera R[x]_≤3 ma è formato da vettori linearmente dipendenti", "è una base di R[x]_≤3", "è formato da vettori dipendenti"]
 correct = "c"
-why = "The coordinate matrix has determinant 1 ≠ 0: 4 independent vectors in a space of dimension 4, a basis."
+why = "La matrice delle coordinate ha determinante 1 ≠ 0: 4 vettori indipendenti in uno spazio di dimensione 4, una base."
 
 
 [[item]]
@@ -143,7 +143,7 @@ text = "Dati i piani π1: x + y + z = 1, π2: y + z = 1, π3: x + 2y + 2z = 1 di
 [item.data]
 options = ["I tre piani si intersecano a due a due in tre rette parallele disgiunte", "I tre piani si incontrano in una retta", "I tre piani sono paralleli e disgiunti", "I tre piani si incontrano in un punto"]
 correct = "a"
-why = "No two normals are parallel, but n3 = n1 + n2 while 1 + 1 ≠ 1: rg A = 2 < rg(A|b) = 3. The pairwise intersection lines are all parallel to (0, 1, −1) and have no common point."
+why = "Nessuna coppia di normali è parallela, ma n3 = n1 + n2 mentre 1 + 1 ≠ 1: rg A = 2 < rg(A|b) = 3. Le rette di intersezione a due a due sono tutte parallele a (0, 1, −1) e non hanno punti in comune."
 
 
 [[item]]
@@ -158,7 +158,7 @@ text = "Siano A, B ∈ Mat_R(2, 2) allora"
 [item.data]
 options = ["det(A + B) = det(A) + det(B)", "det(Aᵀ) = −det(A)", "det(3AB) = 9 det(A)det(B)", "nessuna delle precedenti"]
 correct = "c"
-why = "det(3AB) = 3² det(AB) = 9 det A det B for 2 × 2 matrices; det(Aᵀ) = det A."
+why = "det(3AB) = 3² det(AB) = 9 det A det B per matrici 2 × 2; det(Aᵀ) = det A."
 
 
 [[item]]
@@ -173,7 +173,7 @@ text = "Si consideri la forma quadratica associata alla matrice A = (1 1 1; 1 0 
 [item.data]
 options = ["(2, 0, 1)", "(0, 2, 1)", "(1, 1, 1)", "nessuna delle precedenti affermazioni è vera."]
 correct = "c"
-why = "Eigenvalues 2, −1, 0: one positive, one negative, one zero."
+why = "Autovalori 2, −1, 0: uno positivo, uno negativo, uno nullo."
 
 
 [[item]]
@@ -188,7 +188,7 @@ text = "Quale delle seguenti matrici diagonalizza (−7 −10; 2 2)?"
 [item.data]
 options = ["(−2 1; 1 1)", "(−10 −1; 4 1)", "(1 −1; 1 1)", "(−4 −5; 2 2)"]
 correct = "d"
-why = "Eigenvalues −2 (eigenvector (−2, 1)) and −3 (eigenvector (−5, 2)); D's columns (−4, 2), (−5, 2) are eigenvectors: P⁻¹MP = diag(−2, −3)."
+why = "Autovalori −2 (autovettore (−2, 1)) e −3 (autovettore (−5, 2)); le colonne di D (−4, 2), (−5, 2) sono autovettori: P⁻¹MP = diag(−2, −3)."
 
 
 [[item]]
@@ -238,7 +238,7 @@ page = 3
 task = "yesno"
 setup = "Si considerino A = (2 0 0; 0 2 0; 4 0 −2) e B = (0 0 2; 0 2 0; 2 0 0)."
 text = "a) Stabilire se le due matrici sono simili."
-data = { answer = true, why = "Both have eigenvalues 2, 2, −2 and are diagonalisable: mg_A(2) = 3 − rg(A − 2I) = 2, and B is symmetric. Both are similar to diag(2, 2, −2)." }
+data = { answer = true, why = "Entrambe hanno autovalori 2, 2, −2 e sono diagonalizzabili: mg_A(2) = 3 − rg(A − 2I) = 2, e B è simmetrica. Entrambe sono simili a diag(2, 2, −2)." }
 
 
 [[item]]
@@ -252,7 +252,7 @@ task = "open"
 text = "b) Stabilire se A o B sono ortogonalmente diagonalizzabili e, nel caso, determinarne una base di autovettori ortonormali."
 [item.data]
 solution = """
-A is not symmetric, so it is not orthogonally diagonalisable. B is symmetric: orthonormal eigenbasis e2 = (0, 1, 0) and (1, 0, 1)/√2 (eigenvalue 2), (1, 0, −1)/√2 (eigenvalue −2)."""
+A non è simmetrica, quindi non è diagonalizzabile ortogonalmente. B è simmetrica: base ortonormale di autovettori e2 = (0, 1, 0) e (1, 0, 1)/√2 (autovalore 2), (1, 0, −1)/√2 (autovalore −2)."""
 
 
 [[item]]
@@ -266,7 +266,7 @@ task = "open"
 text = "c) Sia v = (1, 0, 1)ᵀ. Dimostrare che x ⊥ v se e solo se Bx ⊥ v. Determinare x ∈ R³ con ⟨x, v⟩ = 0 ma ⟨Ax, v⟩ ≠ 0."
 [item.data]
 solution = """
-B is symmetric and Bv = 2v: ⟨Bx, v⟩ = ⟨x, Bv⟩ = 2⟨x, v⟩, so one vanishes iff the other does. For A: ⟨Ax, v⟩ = ⟨x, Aᵀv⟩ with Aᵀv = (6, 0, −2); x = (1, 0, −1) gives ⟨x, v⟩ = 0 but ⟨Ax, v⟩ = 8 ≠ 0."""
+B è simmetrica e Bv = 2v: ⟨Bx, v⟩ = ⟨x, Bv⟩ = 2⟨x, v⟩, quindi uno si annulla se e solo se si annulla l'altro. Per A: ⟨Ax, v⟩ = ⟨x, Aᵀv⟩ con Aᵀv = (6, 0, −2); x = (1, 0, −1) dà ⟨x, v⟩ = 0 ma ⟨Ax, v⟩ = 8 ≠ 0."""
 
 
 [[item]]
@@ -281,7 +281,7 @@ setup = "Data la quadrica Q ⊆ R³: −2x² + 2y² − z² + 4xy + 2y + 2z − 
 text = "a) Classificare affinemente e metricamente Q."
 [item.data]
 solution = """
-Quadratic part (−2 2 0; 2 2 0; 0 0 −1): eigenvalues 2√2, −2√2, −1 (det = 8 ≠ 0): a centre, c = (−1/4, −1/4, 1), where the constant becomes −1/4. Metric form 2√2X² − 2√2Y² − Z² = 1/4: one positive and two negative coefficients, a hyperboloid of two sheets (affinely too)."""
+Parte quadratica (−2 2 0; 2 2 0; 0 0 −1): autovalori 2√2, −2√2, −1 (det = 8 ≠ 0): un centro, c = (−1/4, −1/4, 1), dove la costante diventa −1/4. Forma metrica 2√2X² − 2√2Y² − Z² = 1/4: un coefficiente positivo e due negativi, un iperboloide a due falde (anche affinemente)."""
 
 
 [[item]]
@@ -295,4 +295,4 @@ task = "open"
 text = "b) Determinare le equazioni (cartesiane o parametriche) degli assi di simmetria di Q."
 [item.data]
 solution = """
-The lines through the centre (−1/4, −1/4, 1) along the eigenvectors: (√2 − 1, 1, 0) (λ = 2√2), (−√2 − 1, 1, 0) (λ = −2√2) and (0, 0, 1) (λ = −1)."""
+Le rette per il centro (−1/4, −1/4, 1) lungo gli autovettori: (√2 − 1, 1, 0) (λ = 2√2), (−√2 − 1, 1, 0) (λ = −2√2) e (0, 0, 1) (λ = −1)."""

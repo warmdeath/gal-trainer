@@ -14,9 +14,9 @@ task = "open"
 text = "Fornire esempi di sistemi lineari senza soluzione, con una soluzione, con infinite soluzioni."
 [item.data]
 solution = """
-No solution: {x + y = 1, x + y = 2} (rg(A) = 1 < rg(A|b) = 2).
-Exactly one: {x + y = 2, x − y = 0} → (1, 1) (rg(A) = rg(A|b) = 2 = n).
-Infinitely many: {x + y = 2, 2x + 2y = 4} → (t, 2 − t) (rg = 1 < n = 2)."""
+Nessuna soluzione: {x + y = 1, x + y = 2} (rg(A) = 1 < rg(A|b) = 2).
+Esattamente una: {x + y = 2, x − y = 0} → (1, 1) (rg(A) = rg(A|b) = 2 = n).
+Infinite: {x + y = 2, 2x + 2y = 4} → (t, 2 − t) (rg = 1 < n = 2)."""
 
 [[item]]
 id = "Q01-C2"
@@ -28,8 +28,8 @@ text = "Fornire esempi di: due matrici il cui prodotto non commuta; due matrici 
 [item.data]
 solution = """
 • A = (1 1; 0 0), B = (1 0; 1 0): AB = (2 0; 0 0), BA = (1 1; 1 1) ≠ AB.
-• A = (1 0; 0 0), B = (0 0; 0 1): A, B ≠ O but AB = O.
-• (1 1; 1 1) ≠ O has det = 0 (rank 1), so it is not invertible."""
+• A = (1 0; 0 0), B = (0 0; 0 1): A, B ≠ O ma AB = O.
+• (1 1; 1 1) ≠ O ha det = 0 (rango 1), quindi non è invertibile."""
 
 [[item]]
 id = "Q01-C3"
@@ -43,10 +43,10 @@ a) se m < n, il sistema non ha mai un'unica soluzione;  b) se m > n, non ha mai 
 c) se m = n, ha sempre un'unica soluzione;  d) se ha un'unica soluzione, allora m = n."""
 [item.data]
 solution = """
-a) TRUE: unique ⇔ rg(A) = rg(A|b) = n, but rg(A) ≤ m < n (Lemma 1.15).
-b) FALSE: {x = 1, 2x = 2} (m = 2 > n = 1) has the unique solution x = 1.
-c) FALSE: 0·x = 0 (m = n = 1) has infinitely many solutions; 0·x = 1 has none.
-d) FALSE: the example in b) has a unique solution with m = 2 ≠ n = 1."""
+a) VERO: unica ⇔ rg(A) = rg(A|b) = n, ma rg(A) ≤ m < n (Lemma 1.15).
+b) FALSO: {x = 1, 2x = 2} (m = 2 > n = 1) ha l'unica soluzione x = 1.
+c) FALSO: 0·x = 0 (m = n = 1) ha infinite soluzioni; 0·x = 1 non ne ha.
+d) FALSO: l'esempio in b) ha una soluzione unica con m = 2 ≠ n = 1."""
 
 [[item]]
 id = "Q01-C4"
@@ -57,9 +57,9 @@ task = "open"
 text = "Sia A ∈ M_K(n) invertibile. Dimostrare o confutare: a) A² è invertibile; b) AAᵀ è invertibile; c) A + Aᵀ è invertibile."
 [item.data]
 solution = """
-a) TRUE: (A⁻¹)² is the inverse (or det(A²) = det(A)² ≠ 0).
-b) TRUE: det(AAᵀ) = det(A)·det(Aᵀ) = det(A)² ≠ 0; inverse (A⁻¹)ᵀA⁻¹.
-c) FALSE: A = (0 1; −1 0) is invertible (det 1) but A + Aᵀ = O."""
+a) VERO: (A⁻¹)² è l'inversa (oppure det(A²) = det(A)² ≠ 0).
+b) VERO: det(AAᵀ) = det(A)·det(Aᵀ) = det(A)² ≠ 0; inversa (A⁻¹)ᵀA⁻¹.
+c) FALSO: A = (0 1; −1 0) è invertibile (det 1) ma A + Aᵀ = O."""
 
 [[item]]
 id = "Q01-C5"
@@ -72,7 +72,7 @@ Fornire esempi di matrici invertibili A, B ∈ M_R(2) tali che: a) (AB)⁻¹ ≠
 c) A + B è invertibile ma (A + B)⁻¹ ≠ A⁻¹ + B⁻¹; d) det(A + B) ≠ det A + det B; e) det(2A) ≠ 2 det A."""
 [item.data]
 solution = """
-a) A = (1 1; 0 1), B = (1 0; 1 1): (AB)⁻¹ = B⁻¹A⁻¹ ≠ A⁻¹B⁻¹ because A⁻¹ and B⁻¹ do not commute.
+a) A = (1 1; 0 1), B = (1 0; 1 1): (AB)⁻¹ = B⁻¹A⁻¹ ≠ A⁻¹B⁻¹ perché A⁻¹ e B⁻¹ non commutano.
 b) A = I, B = −I: A + B = O.
 c) A = B = I: (2I)⁻¹ = ½I ≠ 2I = A⁻¹ + B⁻¹.
 d) A = B = I: det(2I) = 4 ≠ 1 + 1.
@@ -89,7 +89,7 @@ text = "Sia A ∈ M_K(m, n) e sia Ax = b un sistema lineare. Selezionare le 3 af
 [item.data]
 options = ["b ∈ K^m", "b ∈ K^n", "Sol(A|0) ≠ ∅", "Sol(A|b) ⊆ K^n", "Sol(A|b) ⊆ K^m"]
 correct = ["a", "c", "d"]
-why = { a = "b has one entry per equation: m.", b = "b has m entries, not n.", c = "0 is always a solution of Ax = 0.", d = "x has one entry per unknown: n.", e = "Solutions live in K^n." }
+why = { a = "b ha una componente per ogni equazione: m.", b = "b ha m componenti, non n.", c = "0 è sempre una soluzione di Ax = 0.", d = "x ha una componente per ogni incognita: n.", e = "Le soluzioni stanno in K^n." }
 
 [[item]]
 id = "Q01-D2"
@@ -101,7 +101,7 @@ text = "M′ = (1 2 0; 0 1 π; 0 0 1), M″ = (1 2 π; 0 0 1; 0 0 0). Esiste una
 [item.data]
 options = ["Vero", "Falso"]
 correct = "b"
-why = { a = "All echelon forms of M have the same number of pivots (the rank): M′ has 3, M″ has 2.", b = "rg(M′) = 3 ≠ rg(M″) = 2, but the rank does not depend on the reduction." }
+why = { a = "Tutte le forme a scala di M hanno lo stesso numero di pivot (il rango): M′ ne ha 3, M″ ne ha 2.", b = "rg(M′) = 3 ≠ rg(M″) = 2, ma il rango non dipende dalla riduzione." }
 
 [[item]]
 id = "Q01-D3"
@@ -113,7 +113,7 @@ text = "Sia A ∈ M_K(5, 7) e b ∈ K⁵. Selezionare le 2 affermazioni vere:"
 [item.data]
 options = ["Se rk(A) = 5, allora il sistema lineare Ax = b è risolubile.", "Il sistema lineare Ax = b è risolubile se e solo se rk(A) = 5.", "Sol(A|b) ⊂ K⁵.", "Sol(A|b) ⊂ K⁷.", "Se b = 0, allora Sol(A|b) ha una soluzione unica."]
 correct = ["a", "d"]
-why = { a = "5 = rk(A) ≤ rk(A|b) ≤ 5 (only 5 rows): equal ranks ⇒ solvable.", b = "Only 'if': with rk(A) < 5 the system can still be solvable (e.g. b = 0).", c = "x has 7 components.", d = "7 unknowns.", e = "Sol(A|0) has dimension 7 − rk(A) ≥ 2." }
+why = { a = "5 = rk(A) ≤ rk(A|b) ≤ 5 (solo 5 righe): ranghi uguali ⇒ risolubile.", b = "Solo 'se': con rk(A) < 5 il sistema può essere comunque risolubile (es. b = 0).", c = "x ha 7 componenti.", d = "7 unknowns.", e = "Sol(A|0) ha dimensione 7 − rk(A) ≥ 2." }
 
 [[item]]
 id = "Q01-D4"
@@ -125,7 +125,7 @@ text = "Se A è una matrice quadrata invertibile, l'unica soluzione di Ax = b è
 [item.data]
 options = ["Vero", "Falso"]
 correct = "b"
-why = { a = "x = A⁻¹b: multiply Ax = b on the LEFT by A⁻¹. bA⁻¹ is not even defined (b is n×1).", b = "x = A⁻¹b, not bA⁻¹ (which is not defined for a column b)." }
+why = { a = "x = A⁻¹b: moltiplica Ax = b a SINISTRA per A⁻¹. bA⁻¹ non è nemmeno definito (b è n×1).", b = "x = A⁻¹b, non bA⁻¹ (che non è definito per una colonna b)." }
 
 [[item]]
 id = "Q01-D5"
@@ -137,7 +137,7 @@ text = "Sia Ax = b un sistema lineare. Seleziona le 2 affermazioni vere:"
 [item.data]
 options = ["Se Ax = b non ha soluzioni, allora Ax = 0 non ha soluzioni.", "Se Ax = b ha infinite soluzioni, allora Ax = 0 ha infinite soluzioni.", "Se Ax = b ha una soluzione unica, allora Ax = 0 ha una soluzione unica."]
 correct = ["b", "c"]
-why = { a = "Ax = 0 always has the solution 0.", b = "Sol(A|b) = v_P + Sol(A|0) (Teorema di struttura): same 'size'.", c = "Same reason: Sol(A|0) = {0}." }
+why = { a = "Ax = 0 ha sempre la soluzione 0.", b = "Sol(A|b) = v_P + Sol(A|0) (Teorema di struttura): same 'size'.", c = "Stesso motivo: Sol(A|0) = {0}." }
 
 [[item]]
 id = "Q01-D6"
@@ -149,7 +149,7 @@ text = "Sia A ∈ M_K(m, n). Quale affermazione è vera per ogni b ∈ K^m?"
 [item.data]
 options = ["Se Ax = 0 ha infinite soluzioni, allora Ax = b ha infinite soluzioni.", "Se Ax = 0 ha una soluzione unica, allora Ax = b ha una soluzione unica.", "Se A è una matrice quadrata e Ax = 0 ha un'unica soluzione, allora Ax = b ha un'unica soluzione."]
 correct = "c"
-why = { a = "Ax = b may have no solution at all (e.g. x + y = 0, x + y = 1).", b = "With m > n, Ax = b may be impossible (x = 0, x = 1).", c = "Square with Ax = 0 unique ⇒ rg(A) = n ⇒ Cramer: unique solution for every b." }
+why = { a = "Ax = b potrebbe non avere alcuna soluzione (es. x + y = 0, x + y = 1).", b = "Con m > n, Ax = b può essere impossibile (x = 0, x = 1).", c = "Quadrata con Ax = 0 a soluzione unica ⇒ rg(A) = n ⇒ Cramer: soluzione unica per ogni b." }
 
 [[item]]
 id = "Q01-D7"
@@ -161,7 +161,7 @@ text = "Sia A ∈ M_K(n), b ∈ Kⁿ, e v ∈ Kⁿ l'unica soluzione di Ax = b. 
 [item.data]
 options = ["v = A⁻¹b.", "v = bA⁻¹.", "rk(A) > rk(A|b).", "rk(A) = n.", "Sol(A|0) ≠ {0}."]
 correct = ["a", "d"]
-why = { a = "Unique solution with A square ⇒ rk(A) = n ⇒ A invertible.", b = "Not defined.", c = "rk(A) ≤ rk(A|b) always.", d = "Rouché-Capelli: unique ⇔ rk(A) = rk(A|b) = n.", e = "Unique ⇔ Sol(A|0) = {0}." }
+why = { a = "Soluzione unica con A quadrata ⇒ rk(A) = n ⇒ A invertibile.", b = "Non definito.", c = "rk(A) ≤ rk(A|b) always.", d = "Rouché-Capelli: unique ⇔ rk(A) = rk(A|b) = n.", e = "Unique ⇔ Sol(A|0) = {0}." }
 
 [[item]]
 id = "Q01-D8"
@@ -173,7 +173,7 @@ text = "Sia A ∈ M_K(m, n), b ∈ K^m, e v1, v2 ∈ Kⁿ soluzioni distinte di 
 [item.data]
 options = ["m < n.", "m ≥ n.", "rk(A) < n.", "rk(A|b) = m.", "Sol(A|0) ≠ {0}."]
 correct = ["c", "e"]
-why = { a = "Counterexample: 2x = 0, 0 = 0... any m works, e.g. 3 equations 0 = 0 in 1 unknown.", b = "Counterexample: x + y = 0 (m = 1 < n = 2).", c = "Two solutions ⇒ not unique ⇒ rk(A) < n.", d = "rk(A|b) can be smaller than m (redundant equations).", e = "v1 − v2 ≠ 0 solves Ax = 0." }
+why = { a = "Controesempio: 2x = 0, 0 = 0... va bene qualsiasi m, es. 3 equazioni 0 = 0 in 1 incognita.", b = "Counterexample: x + y = 0 (m = 1 < n = 2).", c = "Due soluzioni ⇒ non unica ⇒ rk(A) < n.", d = "rk(A|b) può essere minore di m (equazioni ridondanti).", e = "v1 − v2 ≠ 0 solves Ax = 0." }
 
 [[item]]
 id = "Q01-D9"
@@ -185,7 +185,7 @@ text = "Siano A, B ∈ M_K(3). Allora (selezionare l'affermazione corretta):"
 [item.data]
 options = ["det(A + B) = det A + det B", "det(AB) = det(BA)", "AB = BA", "det(2A) = 2 det(A)."]
 correct = "b"
-why = { a = "False: A = B = I gives 8 ≠ 2.", b = "Binet: det(AB) = det A det B = det B det A = det(BA).", c = "The product is not commutative.", d = "det(2A) = 2³ det A." }
+why = { a = "Falso: A = B = I dà 8 ≠ 2.", b = "Binet: det(AB) = det A det B = det B det A = det(BA).", c = "Il prodotto non è commutativo.", d = "det(2A) = 2³ det A." }
 
 [[item]]
 id = "Q01-D10"
@@ -197,7 +197,7 @@ text = "Sia A ∈ M_R(3) tale che det(A) = 3. Qual è il determinante della matr
 [item.data]
 options = ["3", "6", "9", "18", "24"]
 correct = "e"
-why = { e = "det(λA) = λⁿ det A = 2³·3 = 24.", b = "That would be 2·det A: the factor 2 multiplies all 3 rows." }
+why = { e = "det(λA) = λⁿ det A = 2³·3 = 24.", b = "Questo sarebbe 2·det A: il fattore 2 moltiplica tutte e 3 le righe." }
 
 [[item]]
 id = "Q01-D11"
@@ -209,7 +209,7 @@ text = "Sia A ∈ M_K(4). Se le righe di A soddisfano R1 = 2R2 + 3R3 + 4R4, allo
 [item.data]
 options = ["det A = 10", "det A = 24", "det A = 0", "rk A < 4", "A è invertibile"]
 correct = ["c", "d"]
-why = { c = "Rows linearly dependent ⇒ det = 0.", d = "Dependent rows ⇒ rank < 4.", e = "det = 0 ⇒ not invertible." }
+why = { c = "Righe linearmente dipendenti ⇒ det = 0.", d = "Righe dipendenti ⇒ rango < 4.", e = "det = 0 ⇒ non invertibile." }
 
 [[item]]
 id = "Q01-D12"
@@ -233,7 +233,7 @@ text = "A = (c1, c2, c3, c4) ∈ M_R(4) con det(A) = 1. Qual è il determinante 
 [item.data]
 options = ["2", "−2", "6", "0", "1"]
 correct = "a"
-why = { a = "= 2 det(c2, c3, c1, c4) + 3 det(c2, c3, c4, c4) = 2 det(c2, c3, c1, c4) + 0; (c2, c3, c1) is a 3-cycle = 2 swaps ⇒ sign +1 ⇒ 2.", b = "A 3-cycle is an EVEN permutation (two transpositions): no sign change." }
+why = { a = "= 2 det(c2, c3, c1, c4) + 3 det(c2, c3, c4, c4) = 2 det(c2, c3, c1, c4) + 0; (c2, c3, c1) è un 3-ciclo = 2 scambi ⇒ segno +1 ⇒ 2.", b = "Un 3-ciclo è una permutazione PARI (due trasposizioni): nessun cambio di segno." }
 
 [[item]]
 id = "Q01-D14"
@@ -245,4 +245,4 @@ text = "Sia A ∈ M_K(n) una matrice triangolare superiore. Quale delle seguenti
 [item.data]
 options = ["A è invertibile.", "det(A) = 0.", "rk(A) = n.", "Nessuna delle altre."]
 correct = "d"
-why = { a = "det A = product of the diagonal entries, which may vanish.", b = "I is upper triangular with det 1.", c = "O is upper triangular with rank 0.", d = "det A = a11·a22···ann can be anything." }
+why = { a = "det A = prodotto degli elementi diagonali, che può annullarsi.", b = "I è triangolare superiore con det 1.", c = "O è triangolare superiore con rango 0.", d = "det A = a11·a22···ann può essere qualsiasi cosa." }
