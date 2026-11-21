@@ -114,3 +114,41 @@ def test_sync_commands(tmp_path):
     assert "unito" in buf.getvalue()
     app.command("sync importa /nonexistent.json")
     assert "Non riesco" in buf.getvalue()
+
+
+def test_merge_with_shortened_history_never_double_counts():
+    a = Profile()
+    for h in range(10):
+        a.record("rank", 1.0, now=at(h))
+    short = Profile.from_dict(a.to_dict(history_keep=3))     # e.g. the browser's db copy
+    assert len(short.history) == 3 and short.topics["rank"].attempts == 10
+    short.record("rank", 0.0, now=at(20))                    # one more on that device
+    short.merge(copy(a))          # the full copy's old entries are already in short's statistics
+    assert short.topics["rank"].attempts == 11
+    a.merge(copy(short))          # and the other way round: only the new exercise is replayed
+    assert a.topics["rank"].attempts == 11
+
+
+def test_merge_base_without_history_replays_only_newer():
+    a = Profile()
+    a.record("rank", 1.0, now=at(0))
+    a.record("rank", 1.0, now=at(1))
+    b = copy(a)
+    b.history = []                                           # statistics without their history
+    b.topics["rank"].last = at(5).isoformat(timespec="seconds")
+    a2 = copy(a)
+    a2.record("rank", 0.0, now=at(9))
+    b.merge(a2)
+    assert b.topics["rank"].attempts == 3
+
+
+def test_equal_results_in_the_same_second_are_two_events():
+    a = Profile()
+    a.record("rank", 0.0, now=at(0))
+    a.record("rank", 0.0, now=at(0))             # e.g. two exercises of one mock exam
+    b = Profile()
+    b.record("eigen", 1.0, now=at(1))
+    b.merge(copy(a))
+    assert b.topics["rank"].attempts == 2 and len(b.history) == 3
+    b.merge(copy(a))
+    assert b.topics["rank"].attempts == 2

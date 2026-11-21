@@ -86,6 +86,8 @@ def _apply(st: TopicStats, score: float, weight: float, now: datetime) -> None:
 
 
 def _hkey(e: dict) -> tuple:
+    if e.get("id"):
+        return ("id", e["id"])
     return (e.get("t"), e.get("topic"), e.get("kind"), e.get("score"), e.get("source"), e.get("weight", 1.0))
 
 
@@ -141,9 +143,12 @@ class Profile:
         p.plan_t = raw.get("plan_t", "")
         return p
 
-    def to_dict(self) -> dict:
+    def to_dict(self, history_keep: int = 0) -> dict:
+        """JSON form. `history_keep` shortens the history (the browser keeps a copy small enough
+        for its document store); merges stay correct on shortened histories (see merge)."""
+        keep = history_keep or HISTORY_KEEP
         return {"version": 1, "topics": {k: asdict(v) for k, v in self.topics.items()},
-                "exams": self.exams, "history": self.history[-HISTORY_KEEP:], "exam_date": self.exam_date,
+                "exams": self.exams, "history": self.history[-keep:], "exam_date": self.exam_date,
                 "bank": self.bank, "past_exams": self.past_exams, "plan": self.plan,
                 "exam_date_t": self.exam_date_t, "plan_t": self.plan_t}
 
@@ -171,7 +176,8 @@ class Profile:
         score = max(0.0, min(1.0, float(score)))
         st = self.stats(topic_id)
         _apply(st, score, weight, now)
-        entry = {"t": st.last, "topic": topic_id, "kind": kind, "score": round(score, 3), "source": source}
+        entry = {"t": st.last, "topic": topic_id, "kind": kind, "score": round(score, 3), "source": source,
+                 "id": os.urandom(5).hex()}          # tells apart two equal results in the same second
         if weight != 1.0:
             entry["weight"] = weight
         self.history.append(entry)
@@ -254,6 +260,10 @@ class Profile:
                "simulazioni": 0, "temi passati": 0, "sessioni del piano": 0}
         mine_keys = {_hkey(e) for e in self.history}
         theirs_keys = {_hkey(e) for e in other.history}
+        # a history only reaches back so far (it is shortened when saved): an older entry missing
+        # from it may already be inside that copy's statistics, so it is never replayed there
+        mine_from = min((e.get("t") or "" for e in self.history), default="")
+        theirs_from = min((e.get("t") or "" for e in other.history), default="")
         for tid in sorted(set(self.topics) | set(other.topics)):
             a, b = self.topics.get(tid), other.topics.get(tid)
             if b is None:
@@ -266,7 +276,9 @@ class Profile:
             base_is_mine = (a.last or "") >= (b.last or "")
             base = TopicStats(**asdict(a if base_is_mine else b))
             src, known = (other.history, mine_keys) if base_is_mine else (self.history, theirs_keys)
-            extra = sorted((e for e in src if e.get("topic") == tid and _hkey(e) not in known),
+            horizon = (mine_from if base_is_mine else theirs_from) or (base.last or "")
+            extra = sorted((e for e in src if e.get("topic") == tid and _hkey(e) not in known
+                            and (e.get("t") or "") >= horizon),
                            key=lambda e: e.get("t") or "")
             last = base.last
             for e in extra:

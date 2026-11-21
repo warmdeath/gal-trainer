@@ -1,0 +1,1102 @@
+/* GAL Trainer — browser interface.
+   The engine is the Python package itself, run by Pyodide; every call goes through
+   gal/webapi.py (JSON in, JSON out), so the checking is the terminal's.
+   Storage: this browser (localStorage), plus — when available — the claude.ai document store
+   (synced between your devices) or the terminal's profile (`gal web` on this computer).
+   The .json export/import moves the profile anywhere else. */
+"use strict";
+(() => {
+  const PYO = "pyodide/";
+  const LS_PROFILE = "gal-profile-v1", LS_DRAFT = "gal-paper-draft-v1", LS_DEVICE = "gal-device-v1";
+  const PARAMS = ["t", "s", "u", "v", "w", "r"];
+
+  // ------------------------------------------------------------ small helpers
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch { /* blocked */ } },
+  };
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+      else if (k === "value" || k === "checked" || k === "disabled" || k === "spellcheck") el[k] = v;
+      else el.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid == null || kid === false) continue;
+      el.append(kid instanceof Node ? kid : String(kid));
+    }
+    return el;
+  }
+  const add = (el, ...kids) => el.append(...kids.flat().filter((k) => k != null && k !== false));   // like append, skipping empty slots
+  const pct = (x) => Math.round((x || 0) * 100);
+  const pad = (n) => String(n).padStart(2, "0");
+  const localISO = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseISO = (iso) => { const [y, m, d] = String(iso).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+  const itDate = (iso, opts = { day: "numeric", month: "short", year: "numeric" }) => {
+    try { return parseISO(iso).toLocaleDateString("it-IT", opts); } catch { return iso; }
+  };
+  const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };
+  const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+  function bar(x, ok) { return h("div", { class: "bar" + (ok ? " ok" : ""), role: "img", "aria-label": `${pct(x)}%` }, h("i", { style: `width:${pct(x)}%` })); }
+  function splitTop(s, seps) {
+    const out = []; let depth = 0, cur = "";
+    for (const ch of String(s)) {
+      if ("([{".includes(ch)) depth++;
+      if (")]}".includes(ch)) depth--;
+      if (depth === 0 && seps.includes(ch)) { out.push(cur); cur = ""; } else cur += ch;
+    }
+    out.push(cur);
+    return out.map((x) => x.trim()).filter((x) => x !== "");
+  }
+  const unwrap = (s) => String(s).trim().replace(/^[([]\s*/, "").replace(/\s*[)\]]$/, "");
+
+  let toastTimer = null;
+  function toast(msg, bad) {
+    const t = $("#toast");
+    t.textContent = msg; t.className = bad ? "bad" : ""; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, bad ? 6000 : 3200);
+  }
+
+  // ------------------------------------------------------------ text with matrices
+  const ART = /[⎡⎢⎣⎤⎥⎦⎧⎨⎩⎪]/;
+  const isMath = (l) => ART.test(l) || /^ {3,}\S/.test(l);
+  const ascii = (l) => l.replace(/[⎡⎢⎣]/g, "[").replace(/[⎤⎥⎦]/g, "]").replace(/⎧/g, "/").replace(/⎨/g, "{").replace(/⎩/g, "\\").replace(/⎪/g, "|");
+  function rich(text) {
+    const box = h("div", { class: "prose" });
+    const lines = String(text ?? "").split("\n");
+    for (let i = 0; i < lines.length;) {
+      if (isMath(lines[i])) {
+        const block = [];
+        while (i < lines.length && isMath(lines[i])) block.push(ascii(lines[i++]));
+        box.append(h("pre", { class: "math", tabindex: "0" }, block.join("\n")));
+      } else if (!lines[i].trim()) { i++; }
+      else box.append(h("p", { text: lines[i++] }));
+    }
+    return box;
+  }
+  function steps(list) { return h("div", { class: "steps" }, (list || []).filter((s) => String(s).trim()).map((s) => h("div", { class: "step" }, rich(s)))); }
+
+  // ------------------------------------------------------------ engine
+  let pycall = null;
+  let ov = null;               // last overview
+  function api(name, args = {}) {
+    const res = JSON.parse(pycall(name, JSON.stringify({ ...args, _today: localISO() })));
+    if (res && res.trace) console.error(res.trace);
+    if (res && res.changed) scheduleSave();
+    return res;
+  }
+  async function call(name, args = {}, label) {
+    const b = $("#busy");
+    b.textContent = label || "calcolo…"; b.hidden = false;
+    await nextFrame();
+    try { return api(name, args); } finally { b.hidden = true; }
+  }
+  function loadScript(src) {
+    return new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = ok; s.onerror = () => fail(new Error("non riesco a caricare " + src));
+      document.head.append(s);
+    });
+  }
+  function bootStep(n) {
+    document.querySelectorAll("#bootsteps li").forEach((li) => {
+      const k = Number(li.dataset.step);
+      li.className = k < n ? "done" : k === n ? "on" : "";
+    });
+  }
+  async function boot() {
+    try {
+      bootStep(1);
+      await loadScript(PYO + "stdlib.js");
+      const raw = atob(window.__GAL_STDLIB_B64 || "");
+      const stdlib = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) stdlib[i] = raw.charCodeAt(i);
+      window.__GAL_STDLIB_B64 = null;
+      // Pyodide asks for python_stdlib.zip: answer from memory (artifact hosting serves no .zip)
+      const realFetch = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        const u = String(input && input.url ? input.url : input);
+        if (u.endsWith("/python_stdlib.zip")) return Promise.resolve(new Response(stdlib, { status: 200 }));
+        return realFetch(input, init);
+      };
+      bootStep(2);
+      await loadScript(PYO + "pyodide.js");
+      const base = new URL(PYO, document.baseURI).href;
+      const py = await window.loadPyodide({ indexURL: base, stdLibURL: base + "python_stdlib.zip" });
+      bootStep(3);
+      await loadScript("gal-bundle.js");
+      const root = "/home/pyodide/app/";
+      for (const [path, text] of Object.entries(window.GAL_FILES || {})) {
+        const dir = root + path.split("/").slice(0, -1).join("/");
+        py.FS.mkdirTree(dir);
+        py.FS.writeFile(root + path, text);
+      }
+      window.GAL_FILES = null;
+      py.runPython(`import sys\nsys.path.insert(0, ${JSON.stringify(root)})\nimport gal.webapi`);
+      const mod = py.pyimport("gal.webapi");
+      pycall = mod.call;
+      bootStep(4);
+      ov = JSON.parse(mod.init(store.get(LS_PROFILE) || ""));
+      if (ov.warning) toast(ov.warning, true);
+      bootStep(5);
+      window.addEventListener("hashchange", route);
+      route();
+      connectSinks();
+      window.GAL = { api, ready: true, fillPart, go: (hash) => go(hash), build: window.GAL_BUILD };   // used by the automated tests
+    } catch (e) {
+      const err = $("#booterr");
+      if (err) { err.hidden = false; err.textContent = "Il motore non è partito: " + (e && e.message || e) + ". Ricarica la pagina; se succede ancora, usa la versione da terminale."; }
+      console.error(e);
+    }
+  }
+
+  // ------------------------------------------------------------ storage: this browser, cloud, terminal
+  const sinks = { db: null, server: false, local: true, unsub: null };
+  const device = store.get(LS_DEVICE) || (() => { const d = Math.random().toString(36).slice(2, 10); store.set(LS_DEVICE, d); return d; })();
+  let saveTimer = null, saving = false, again = false, pendingSince = 0;
+  function scheduleSave() {            // after a pause, but never later than 3 s from the first change
+    clearTimeout(saveTimer);
+    if (!pendingSince) pendingSince = Date.now();
+    saveTimer = setTimeout(() => { pendingSince = 0; saveNow(); }, Math.max(0, Math.min(600, 3000 - (Date.now() - pendingSince))));
+  }
+  const flush = () => { if (pendingSince || saveTimer) { clearTimeout(saveTimer); pendingSince = 0; saveNow(); } };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+  window.addEventListener("pagehide", flush);
+  function storeLabel() {
+    const parts = [sinks.local ? "salvato qui" : "non salvato"];
+    if (sinks.db) parts.push("cloud ✓");
+    if (sinks.server) parts.push("terminale ✓");
+    $("#store").textContent = parts.join(" · ");
+  }
+  async function saveNow() {
+    saveTimer = null;
+    if (!pycall) return;
+    if (saving) { again = true; return; }
+    saving = true;
+    try {
+      const full = api("profile_json").json;
+      sinks.local = store.set(LS_PROFILE, full);
+      if (sinks.db) {
+        const body = full.length > 190000 ? api("profile_json", { history: 700 }).json : full;
+        try { await sinks.db.set({ json: body, saved: new Date().toISOString(), device, app: "gal-trainer" }); }
+        catch (e) { if (e && (e.code === "invalid_argument" || e.code === "revoked" || e.code === "not_granted")) { sinks.db = null; } }
+      }
+      if (sinks.server) {
+        try {
+          const r = await fetch("api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: full });
+          if (r.ok) { const j = await r.json(); if (j.browser_missing) mergeIn(j.json, "terminale"); }
+        } catch { /* server stopped: keep local */ }
+      }
+    } finally {
+      saving = false;
+      storeLabel();
+      if (again) { again = false; scheduleSave(); }
+    }
+  }
+  function mergeIn(json, from) {
+    if (!json) return;
+    const r = api("import_profile", { json });
+    if (r.error) return;
+    if (r.changed) {
+      toast(`Progressi uniti da ${from}.`);
+      ov = api("overview");
+      const v = currentView();
+      if (["oggi", "argomenti", "profilo", "temi"].includes(v)) route();
+    }
+  }
+  async function connectSinks() {
+    storeLabel();
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      try {
+        const r = await fetch("api/profile", { cache: "no-store" });
+        if (r.ok && (r.headers.get("content-type") || "").includes("json")) {
+          sinks.server = true;
+          mergeIn(await r.text(), "terminale");
+          document.addEventListener("visibilitychange", async () => {
+            if (document.visibilityState !== "visible" || !sinks.server) return;
+            try { const q = await fetch("api/profile", { cache: "no-store" }); if (q.ok) mergeIn(await q.text(), "terminale"); } catch { /* offline */ }
+          });
+          scheduleSave();
+        }
+      } catch { /* plain static hosting */ }
+    }
+    if (window.claude && typeof window.claude.use === "function") {
+      try {
+        const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+        const id = user ? await user.id() : null;
+        if (db && id) {
+          const ref = db.doc(`data/users/${id}/profile`);
+          sinks.db = ref;
+          sinks.unsub = ref.onSnapshot((snap) => {
+            if (!snap.exists || snap.metadata.hasPendingWrites) return;
+            const d = snap.data() || {};
+            if (d.device !== device) mergeIn(d.json, "un altro dispositivo");
+          }, () => { sinks.db = null; storeLabel(); });
+          scheduleSave();
+        }
+      } catch { sinks.db = null; }
+      storeLabel();
+    }
+  }
+
+  // ------------------------------------------------------------ routing
+  function currentView() { return (location.hash || "#oggi").slice(1).split("-")[0] || "oggi"; }
+  function setTab(name) {
+    document.querySelectorAll("#tabs a").forEach((a) => {
+      if (a.dataset.tab === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  function show(...nodes) {
+    const v = $("#view");
+    v.replaceChildren(...nodes);
+    window.scrollTo(0, 0);
+  }
+  let exam = null;           // running paper / mock exam
+  function route() {
+    if (!pycall) return;
+    if (exam) { renderExam(); return; }
+    document.body.classList.remove("exam-mode");
+    const hash = (location.hash || "#oggi").slice(1);
+    const [name, ...rest] = hash.split("-");
+    const arg = rest.join("-");
+    const tab = { t: "argomenti", f: "ufficiali", tema: "temi" }[name] || name;
+    setTab(tab);
+    if (name === "argomenti") return viewTopics();
+    if (name === "t" && arg) return viewTopic(arg.replace(/-/g, "_"));
+    if (name === "ufficiali") return viewSources();
+    if (name === "f" && arg) return viewSource(arg);
+    if (name === "temi") return viewPapers();
+    if (name === "profilo") return viewProfile();
+    return viewHome();
+  }
+  const go = (hash) => { if (location.hash === "#" + hash) route(); else location.hash = hash; };
+  const topicHash = (id) => "t-" + id.replace(/_/g, "-");
+
+  // ------------------------------------------------------------ home
+  function viewHome() {
+    ov = api("overview");
+    const a = ov.advice;
+    const nodes = [];
+    const days = ov.days_to_exam;
+    nodes.push(h("section", { class: "stack" },
+      h("p", { class: "eyebrow", text: "Esame scritto · " + itDate(ov.exam_date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) }),
+      days != null && days >= 0
+        ? h("div", { class: "countdown" }, h("b", { text: String(days) }), h("span", { class: "muted", text: days === 1 ? "giorno all'esame" : "giorni all'esame" }))
+        : h("h1", { text: "Allenamento" })));
+    const draft = loadDraft();
+    if (draft) {
+      const late = draft.timed && Date.now() > draft.deadline;
+      nodes.push(h("div", { class: "card" },
+        h("p", { class: "eyebrow", text: "Tema in corso" }), h("h2", { text: draft.title }),
+        h("p", { class: "muted", text: late ? "Il tempo è scaduto mentre eri via: consegna le risposte salvate." : (draft.timed ? `Restano ${mmss(draft.deadline - Date.now())}.` : "Senza tempo.") }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: late ? "Consegna" : "Riprendi", onclick: () => resumePaper(draft) }),
+          h("button", { class: "btn quiet", text: "Abbandona", onclick: () => { store.del(LS_DRAFT); route(); } }))));
+    }
+    if (ov.plan_due) {
+      nodes.push(h("div", { class: "card" },
+        h("p", { class: "eyebrow", text: ov.plan_due.today ? "Piano di studio · oggi" : `Piano di studio · dal ${itDate(ov.plan_due.date)}` }),
+        h("h2", { text: ov.plan_due.title }),
+        h("p", { class: "muted", text: "Tema a tempo in condizioni d'esame: niente appunti, timer attivo." }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Apri il tema", onclick: () => paperIntro(ov.plan_due.paper) }))));
+    }
+    nodes.push(h("div", { class: "card" },
+      h("p", { class: "eyebrow", text: "Prossimo passo · " + a.action_it }),
+      a.topic_title ? h("h2", { text: a.topic_title }) : null,
+      h("p", { text: a.reason }),
+      h("div", { class: "row" }, h("button", { class: "btn", text: "Via", onclick: () => followAdvice(a) }),
+        h("a", { class: "btn quiet", href: "#argomenti", text: "Scegli tu" }))));
+    const rev = api("review").topics || [];
+    if (rev.length) {
+      nodes.push(h("div", { class: "card flat" }, h("h3", { text: "Da ripassare oggi" }),
+        h("div", { class: "list" }, rev.map((t) => h("button", { class: "item", onclick: () => practice(t.id) },
+          h("span", { class: "t", text: t.title }), h("span", { class: "m" }, bar(t.mastery), h("span", { class: "num small", text: pct(t.mastery) + "%" })))))));
+    }
+    nodes.push(h("div", { class: "stats" },
+      stat(`${ov.mastered}/${ov.core}`, "argomenti padroneggiati"),
+      stat(`${ov.started}`, "argomenti iniziati"),
+      stat(ov.readiness ? `${ov.readiness.grade}/30` : "—", ov.readiness ? `preparazione (ultimi ${ov.readiness.n})` : "preparazione: fai un tema"),
+      stat(ov.plan_next ? itDate(ov.plan_next.date, { day: "numeric", month: "short" }) : "—", ov.plan_next ? "prossimo tema a tempo" : "nessun tema in piano")));
+    nodes.push(h("div", { class: "row" },
+      h("button", { class: "btn ghost", text: "Simulazione d'esame", onclick: () => mockSetup() }),
+      h("button", { class: "btn ghost", text: "Allenamento quiz", onclick: () => quizDrill() }),
+      h("a", { class: "btn ghost", href: "#ufficiali", text: "Esercizi ufficiali" })));
+    nodes.push(h("div", { class: "card flat" }, h("h3", { text: "Capitoli" }),
+      h("div", { class: "list" }, ov.chapters.map((c) => {
+        const ts = c.topics.filter((t) => !t.extra);
+        const m = ts.length ? ts.reduce((s, t) => s + t.mastery, 0) / ts.length : 0;
+        return h("a", { class: "item", href: "#argomenti" }, h("span", { class: "t", text: c.name }),
+          h("span", { class: "m" }, bar(m), h("span", { class: "num small", text: pct(m) + "%" })));
+      }))));
+    show(...nodes);
+  }
+  function stat(big, small) { return h("div", { class: "stat" }, h("b", { text: big }), h("span", { text: small })); }
+  function followAdvice(a) {
+    if (a.action === "paper") return paperIntro(a.source);
+    if (a.action === "official") return go("f-" + a.source);
+    if (a.action === "exam") return mockSetup();
+    if (a.action === "learn" && a.topic) return go(topicHash(a.topic));
+    if (a.topic) return practice(a.topic);
+    go("argomenti");
+  }
+
+  // ------------------------------------------------------------ topics
+  function statusChip(t) {
+    if (t.mastered) return h("span", { class: "chip ok", text: "✓" });
+    if (t.due_now) return h("span", { class: "chip warn", text: "ripasso" });
+    if (!t.started) return h("span", { class: "chip plain", text: "nuovo" });
+    return null;
+  }
+  function viewTopics() {
+    ov = api("overview");
+    show(h("h1", { text: "Argomenti" }),
+      h("p", { class: "muted", text: "Nell'ordine delle dispense (Note_GAL26). Tocca un argomento per la lezione e gli esercizi." }),
+      ...ov.chapters.map((c) => h("section", { class: "card flat" }, h("h3", { text: c.name }),
+        h("div", { class: "list" }, c.topics.map((t) => h("a", { class: "item", href: "#" + topicHash(t.id) },
+          h("span", { class: "t" }, h("span", { class: "muted num", text: t.ref + "  " }), t.title),
+          h("span", { class: "m" }, statusChip(t), bar(t.mastery, t.mastered), h("span", { class: "num small", text: pct(t.mastery) + "%" })),
+          h("span", { class: "s", text: t.title_en + (t.attempts ? ` · ${t.attempts} esercizi` : "") })))))));
+  }
+  function viewTopic(id) {
+    const les = api("lesson", { topic: id });
+    if (les.error) { toast(les.error, true); return go("argomenti"); }
+    ov = api("overview");
+    const row = ov.chapters.flatMap((c) => c.topics).find((t) => t.id === id) || {};
+    const nodes = [h("button", { class: "back", text: "← Argomenti", onclick: () => go("argomenti") }),
+      h("section", { class: "stack" },
+        h("p", { class: "eyebrow", text: `${les.ref} · ${les.chapter}` }),
+        h("h1", { text: les.title }), h("p", { class: "muted", text: les.title_en }),
+        h("div", { class: "row" }, bar(row.mastery, row.mastered), h("span", { class: "num small", text: `padronanza ${pct(row.mastery)}% · ${row.attempts || 0} esercizi` }), statusChip(row)),
+        les.extra ? h("p", { class: "fb warn", text: "Argomento extra: non ancora nelle dispense ufficiali." }) : null,
+        les.prereqs.length ? h("p", { class: "small muted" }, "Prerequisiti: ", les.prereqs.map((p, i) => [i ? ", " : "", h("a", { href: "#" + topicHash(p.id), text: p.title })])) : null,
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Esercitati", onclick: () => practice(id) }),
+          les.official ? h("button", { class: "btn ghost", text: `Esercizi ufficiali (${les.official})`, onclick: () => officialTopic(id) }) : null))];
+    nodes.push(h("section", { class: "card" }, h("h2", { text: "Lezione" }),
+      les.sections.map((s, i) => h("details", { class: "lesson", open: i === 0 }, h("summary", { text: s.head }), rich(s.body)))));
+    if (les.examples.length) {
+      nodes.push(h("section", { class: "card" }, h("h2", { text: "Esempi svolti" }),
+        les.examples.map((ex, i) => h("div", { class: "stack" }, h("p", { class: "eyebrow", text: `Esempio ${i + 1}` }),
+          h("div", { class: "prompt sheet" }, rich(ex.prompt)),
+          h("details", null, h("summary", { text: "Soluzione" }), steps(ex.solution), h("p", { class: "plabel", text: "Risposta" }), rich(ex.answer))))));
+    }
+    nodes.push(h("section", { class: "card flat" }, h("h3", { text: "Tipi di esercizio" }),
+      h("div", { class: "list" }, les.gens.map((g) => h("button", { class: "item", onclick: () => practice(id, g.key) },
+        h("span", { class: "t", text: g.title }), h("span", { class: "m" }, h("span", { class: "chip plain", text: "prova" })))))));
+    if (id === "ai") nodes.push(aiDemoCard());
+    show(...nodes);
+  }
+  function aiDemoCard() {
+    const out = h("div", { class: "stack" });
+    return h("section", { class: "card" }, h("h2", { text: "La rete XOR, dal vivo" }),
+      h("p", { class: "muted", text: "Una rete 2-4-1 addestrata con la discesa del gradiente, con le formule della lezione (prodotti di matrici e trasposte)." }),
+      h("button", { class: "btn ghost", text: "Addestra la rete", onclick: async (e) => {
+        e.target.disabled = true;
+        const d = await call("ai_demo", {}, "addestramento…");
+        const max = Math.max(...d.log.map((x) => x.loss));
+        const W = 300, H = 70, pts = d.log.map((x, i) => `${(i / Math.max(1, d.log.length - 1)) * W},${H - 4 - (x.loss / max) * (H - 10)}`).join(" ");
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "spark"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "la perdita scende durante l'addestramento");
+        const pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        pl.setAttribute("points", pts); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "var(--blue)"); pl.setAttribute("stroke-width", "2");
+        svg.append(pl);
+        out.replaceChildren(
+          h("table", null, h("thead", null, h("tr", null, h("th", { text: "x" }), h("th", { text: "W1x + b1" }), h("th", { text: "h" }), h("th", { text: "y" }), h("th", { text: "XOR" }))),
+            h("tbody", null, d.exact.map((r) => h("tr", null, h("td", { text: r.x }), h("td", { text: r.z }), h("td", { text: r.h }), h("td", { text: r.y }), h("td", { text: String(r.xor) }))))),
+          svg, h("p", { class: "small muted num", text: `loss: ${d.log[0].loss.toFixed(4)} → ${d.log[d.log.length - 1].loss.toFixed(5)}` }),
+          h("p", { class: "num", text: "Previsioni apprese: " + d.pred.map((p) => `(${p.x.join(",")}) → ${p.p.toFixed(3)}`).join("   ") }));
+      } }), out);
+  }
+
+  // ------------------------------------------------------------ answer widgets
+  function box(label, wide) {
+    return h("input", { class: "box" + (wide ? " wide" : ""), type: "text", inputmode: "text", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: false, "aria-label": label });
+  }
+  function insertAt(input, s) {
+    const a = input.selectionStart ?? input.value.length, b = input.selectionEnd ?? a;
+    input.value = input.value.slice(0, a) + s + input.value.slice(b);
+    const p = a + s.length;
+    input.focus();
+    try { input.setSelectionRange(p, p); } catch { /* not a text input */ }
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function keypad(root, keys) {
+    let last = null;
+    root.addEventListener("focusin", (e) => { if (e.target.matches("input.box")) last = e.target; });
+    return h("div", { class: "keypad", role: "group", "aria-label": "simboli" }, keys.map(([label, ins]) =>
+      h("button", { type: "button", class: "key", text: label, "aria-label": "inserisci " + ins, onpointerdown: (e) => e.preventDefault(),
+        onclick: () => { const t = last || root.querySelector("input.box"); if (t && !t.disabled) insertAt(t, ins); } })));
+  }
+  const NUM_KEYS = [["−", "-"], ["/", "/"], ["√", "sqrt("], ["(", "("], [")", ")"]];
+  function vecRow(n, labelPrefix) {
+    const boxes = Array.from({ length: n }, (_, i) => box(`${labelPrefix} componente ${i + 1}`));
+    const el = h("div", { class: "vec" }, h("span", { class: "paren", text: "(" }), boxes.flatMap((b, i) => i ? [h("span", { class: "sep", text: "," }), b] : [b]), h("span", { class: "paren", text: ")" }));
+    return {
+      el, boxes,
+      get() { const v = boxes.map((b) => b.value.trim().replace(/\s+/g, "")); if (v.every((x) => !x)) return { empty: true }; if (v.some((x) => !x)) return { missing: "completa tutte le componenti" }; return { text: "(" + v.join(", ") + ")" }; },
+      set(t) { const v = splitTop(unwrap(t), ","); boxes.forEach((b, i) => { b.value = v[i] ?? ""; }); },
+    };
+  }
+  /* A widget: {el, get() -> {text} | {missing} | {empty}, set(text), disable()} */
+  function makeWidget(part, mode) {
+    const w = part.widget || { type: "text" };
+    const root = h("div", { class: "stack" });
+    const inputs = () => root.querySelectorAll("input, button, textarea, select");
+    const disable = () => inputs().forEach((x) => { x.disabled = true; });
+    const api0 = { el: root, disable };
+    switch (w.type) {
+      case "number": case "poly": case "set": case "text": {
+        const inp = box(part.label, true);
+        inp.placeholder = { number: "es. -3/2 oppure 2*sqrt(3)", poly: `es. ${w.var || "t"}^2 - 3${w.var || "t"} + 2`, set: "es. -1, 2  (oppure nessuno)", text: "" }[w.type];
+        root.append(inp);
+        const keys = w.type === "poly" ? [[w.var || "t", w.var || "t"], ["^", "^"], ...NUM_KEYS.slice(0, 2), ["(", "("], [")", ")"]]
+          : w.type === "set" ? [[",", ", "], ...NUM_KEYS] : NUM_KEYS;
+        if (w.type !== "text") root.append(keypad(root, keys));
+        let none = null;
+        if (w.type === "set") {
+          none = h("input", { type: "checkbox" });
+          root.append(h("label", { class: "check" }, none, "nessuno (insieme vuoto)"));
+          none.addEventListener("change", () => { inp.disabled = none.checked; });
+        }
+        return { ...api0,
+          get() { if (none && none.checked) return { text: "nessuno" }; const t = inp.value.trim(); return t ? { text: t } : { empty: true }; },
+          set(t) { if (none && /^nessun|^none/i.test(t)) { none.checked = true; inp.disabled = true; } else inp.value = t || ""; } };
+      }
+      case "vector": {
+        const v = vecRow(w.n, part.label);
+        root.append(h("div", { class: "scroll-x" }, v.el), keypad(root, NUM_KEYS));
+        return { ...api0, get: v.get, set: v.set };
+      }
+      case "matrix": {
+        let rows = w.rows, cols = w.cols, undefinedOn = false, grid = [];
+        const holder = h("div", { class: "scroll-x" });
+        const draw = (keep) => {
+          const old = keep ? grid.map((r) => r.map((b) => b.value)) : [];
+          grid = Array.from({ length: rows }, (_, i) => Array.from({ length: cols }, (_, j) => { const b = box(`riga ${i + 1}, colonna ${j + 1}`); b.value = old[i]?.[j] ?? ""; return b; }));
+          const m = h("div", { class: "mat", style: `grid-template-columns: repeat(${cols}, auto)` }, grid.flat());
+          holder.replaceChildren(m);
+          if (sizeLbl) sizeLbl.textContent = `${rows} × ${cols}`;
+        };
+        let sizeLbl = null;
+        root.append(holder);
+        if (w.resizable) {
+          sizeLbl = h("span", { class: "num small muted" });
+          const step = (dr, dc) => { rows = Math.min(6, Math.max(1, rows + dr)); cols = Math.min(6, Math.max(1, cols + dc)); draw(true); };
+          root.append(h("div", { class: "row" }, h("span", { class: "small", text: "righe" }),
+            h("button", { type: "button", class: "btn quiet sm", text: "−", "aria-label": "una riga in meno", onclick: () => step(-1, 0) }),
+            h("button", { type: "button", class: "btn quiet sm", text: "+", "aria-label": "una riga in più", onclick: () => step(1, 0) }),
+            h("span", { class: "small", text: "colonne" }),
+            h("button", { type: "button", class: "btn quiet sm", text: "−", "aria-label": "una colonna in meno", onclick: () => step(0, -1) }),
+            h("button", { type: "button", class: "btn quiet sm", text: "+", "aria-label": "una colonna in più", onclick: () => step(0, 1) }), sizeLbl));
+        }
+        draw(false);
+        let undefBox = null;
+        if (w.undefined) {
+          undefBox = h("input", { type: "checkbox" });
+          undefBox.addEventListener("change", () => { undefinedOn = undefBox.checked; holder.style.opacity = undefinedOn ? ".35" : "1"; });
+          root.append(h("label", { class: "check" }, undefBox, "non definita (operazione impossibile)"));
+        }
+        root.append(keypad(root, NUM_KEYS));
+        return { ...api0,
+          get() {
+            if (undefinedOn) return { text: "non definita" };
+            const v = grid.map((r) => r.map((b) => b.value.trim().replace(/\s+/g, "")));
+            if (v.flat().every((x) => !x)) return { empty: true };
+            if (v.flat().some((x) => !x)) return { missing: "completa tutte le caselle della matrice" };
+            return { text: v.map((r) => r.join(" ")).join("; ") };
+          },
+          set(t) {
+            if (/^non\s+defin|^not\s+defined|^n\.d\./i.test(String(t).trim())) { if (undefBox) { undefBox.checked = true; undefBox.dispatchEvent(new Event("change")); } return; }
+            const r = String(t).split(";").map((x) => x.trim()).filter(Boolean).map((x) => x.split(/\s+/));
+            if (w.resizable && r.length) { rows = r.length; cols = Math.max(...r.map((x) => x.length)); draw(false); }
+            grid.forEach((row, i) => row.forEach((b, j) => { b.value = r[i]?.[j] ?? ""; }));
+          } };
+      }
+      case "vectors": {
+        const list = h("div", { class: "stack" });
+        const rows = [];
+        const add = (focus) => { const v = vecRow(w.n, `vettore ${rows.length + 1},`); const holder = h("div", { class: "row" }, h("span", { class: "num small muted", text: `v${rows.length + 1}` }), h("div", { class: "scroll-x" }, v.el)); rows.push({ ...v, holder }); list.append(holder); if (focus) v.boxes[0].focus(); };
+        const del = () => { if (rows.length > 1) rows.pop().holder.remove(); };
+        const count = w.count || 1;
+        for (let i = 0; i < count; i++) add(false);
+        root.append(list);
+        if (!w.count) root.append(h("div", { class: "row" }, h("button", { type: "button", class: "btn quiet sm", text: "+ vettore", onclick: () => add(true) }), h("button", { type: "button", class: "btn quiet sm", text: "− vettore", onclick: del })));
+        let none = null;
+        if (w.none) { none = h("input", { type: "checkbox" }); none.addEventListener("change", () => { list.style.opacity = none.checked ? ".35" : "1"; }); root.append(h("label", { class: "check" }, none, "nessuno (lo spazio è {0})")); }
+        root.append(keypad(root, NUM_KEYS));
+        return { ...api0,
+          get() {
+            if (none && none.checked) return { text: "nessuno" };
+            const got = rows.map((r) => r.get());
+            if (got.some((g) => g.missing)) return { missing: "completa tutte le componenti dei vettori" };
+            const texts = got.filter((g) => g.text).map((g) => g.text);
+            return texts.length ? { text: texts.join("; ") } : { empty: true };
+          },
+          set(t) {
+            if (none && /^nessun|^none/i.test(String(t).trim())) { none.checked = true; none.dispatchEvent(new Event("change")); return; }
+            const vs = splitTop(t, ";");
+            while (rows.length < vs.length) add(false);
+            rows.forEach((r, i) => r.set(vs[i] || ""));
+          } };
+      }
+      case "affine": {
+        const point = vecRow(w.n, "punto,");
+        const dirs = [];
+        const dirList = h("div", { class: "stack" });
+        const addDir = () => { const k = dirs.length; const v = vecRow(w.n, `direzione ${k + 1},`); const holder = h("div", { class: "row" }, h("span", { class: "num", text: `+ ${PARAMS[k] || "p" + k}` }), h("div", { class: "scroll-x" }, v.el)); dirs.push({ ...v, holder }); dirList.append(holder); };
+        const delDir = () => { if (dirs.length) dirs.pop().holder.remove(); };
+        const body = h("div", { class: "stack" }, h("div", { class: "row" }, h("span", { class: "small muted", text: "punto" }), h("div", { class: "scroll-x" }, point.el)), dirList,
+          h("div", { class: "row" }, h("button", { type: "button", class: "btn quiet sm", text: "+ direzione", onclick: addDir }), h("button", { type: "button", class: "btn quiet sm", text: "− direzione", onclick: delDir })));
+        const none = h("input", { type: "checkbox" });
+        none.addEventListener("change", () => { body.style.opacity = none.checked ? ".35" : "1"; });
+        root.append(body, h("label", { class: "check" }, none, "nessuna soluzione (insieme vuoto)"), keypad(root, NUM_KEYS));
+        return { ...api0,
+          get() {
+            if (none.checked) return { text: "nessuna" };
+            const p = point.get();
+            const ds = dirs.map((d) => d.get());
+            if (p.missing) return { missing: "completa il punto (la soluzione particolare)" };
+            if (ds.some((d) => d.missing)) return { missing: "completa le direzioni (o toglile)" };
+            const dt = ds.filter((d) => d.text).map((d, i) => `${PARAMS[i]}${d.text}`);
+            if (p.empty && !dt.length) return { missing: "scrivi il punto (la soluzione particolare)" };
+            return { text: [p.empty ? null : p.text, ...dt].filter(Boolean).join(" + ") };   // empty point = origin
+          },
+          set(t) {
+            const s = String(t).trim();
+            if (/^nessun|^none/i.test(s)) { none.checked = true; none.dispatchEvent(new Event("change")); return; }
+            const terms = splitTop(s, "+");
+            const named = terms.filter((x) => /^[A-Za-z]/.test(x)).map((x) => x.replace(/^[A-Za-z]\w*\s*\*?\s*/, ""));
+            point.set(terms.find((x) => !/^[A-Za-z]/.test(x)) || "");
+            while (dirs.length < named.length) addDir();
+            dirs.forEach((d, i) => d.set(named[i] || ""));
+          } };
+      }
+      case "equations": {
+        const list = h("div", { class: "stack" });
+        const lines = [];
+        const add = () => { const b = box(`equazione ${lines.length + 1}`, true); b.placeholder = "es. " + (w.vars || ["x", "y", "z"]).slice(0, 2).join(" + ") + " = 1"; lines.push(b); list.append(b); };
+        add();
+        root.append(list, h("div", { class: "row" }, h("button", { type: "button", class: "btn quiet sm", text: "+ equazione", onclick: () => { add(); lines[lines.length - 1].focus(); } }),
+          h("button", { type: "button", class: "btn quiet sm", text: "− equazione", onclick: () => { if (lines.length > 1) lines.pop().remove(); } })),
+        keypad(root, [...(w.vars || []).map((v) => [v, v]), ["=", " = "], ...NUM_KEYS.slice(0, 2)]));
+        return { ...api0,
+          get() { const v = lines.map((b) => b.value.trim()).filter(Boolean); return v.length ? { text: v.join("; ") } : { empty: true }; },
+          set(t) { const v = splitTop(t, ";"); while (lines.length < v.length) add(); lines.forEach((b, i) => { b.value = v[i] || ""; }); } };
+      }
+      case "choice": {
+        const name = "c" + Math.random().toString(36).slice(2, 8);
+        const opts = w.options.map((o, i) => {
+          const inp = h("input", { type: w.multi ? "checkbox" : "radio", name, value: String.fromCharCode(97 + i), "aria-label": "opzione " + String.fromCharCode(97 + i) });
+          const lab = h("label", { class: "opt" }, inp, h("div", { class: "stack" }, h("b", { text: String.fromCharCode(97 + i) + ")" }), rich(o)));
+          inp.addEventListener("change", () => root.querySelectorAll(".opt").forEach((l) => l.classList.toggle("sel", l.querySelector("input").checked)));
+          return { inp, lab };
+        });
+        if (w.multi) root.append(h("p", { class: "hint", text: part.hint }));
+        root.append(...opts.map((o) => o.lab));
+        return { ...api0,
+          get() { const v = opts.filter((o) => o.inp.checked).map((o) => o.inp.value); return v.length ? { text: v.join(" ") } : { empty: true }; },
+          set(t) { const ls = String(t).toLowerCase().match(/[a-z]/g) || []; opts.forEach((o) => { o.inp.checked = ls.includes(o.inp.value); o.inp.dispatchEvent(new Event("change")); }); } };
+      }
+      case "yesno": {
+        let val = null;
+        const yes = h("button", { type: "button", text: "Sì", "aria-pressed": "false" }), no = h("button", { type: "button", text: "No", "aria-pressed": "false" });
+        const pick = (v) => { val = v; yes.setAttribute("aria-pressed", String(v === "sì")); no.setAttribute("aria-pressed", String(v === "no")); };
+        yes.addEventListener("click", () => pick("sì")); no.addEventListener("click", () => pick("no"));
+        root.append(h("div", { class: "seg", role: "group", "aria-label": part.label }, yes, no));
+        return { ...api0, get: () => (val ? { text: val } : { empty: true }), set: (t) => pick(/^(s|y)/i.test(String(t).trim()) ? "sì" : "no") };
+      }
+      case "open": {
+        const ta = h("textarea", { class: "box", "aria-label": "appunti", placeholder: mode === "exam" ? "Scrivila su carta (qui puoi prendere appunti): la valuterai alla consegna con la risposta modello." : "Scrivila su carta o qui sotto; poi confrontala con la risposta modello." });
+        root.append(ta);
+        return { ...api0, get: () => ({ text: ta.value.trim() || "(su carta)" }), set: (t) => { ta.value = t && t !== "(su carta)" ? t : ""; } };
+      }
+      default: {
+        const inp = box(part.label, true);
+        root.append(inp);
+        return { ...api0, get: () => (inp.value.trim() ? { text: inp.value.trim() } : { empty: true }), set: (t) => { inp.value = t || ""; } };
+      }
+    }
+  }
+  const widgets = new WeakMap();      // part element -> widget (tests fill parts through it)
+  function fillPart(index, text) {        // test hook: type an answer into part `index` of the current view
+    const el = document.querySelectorAll("[data-part]")[index];
+    const w = el && widgets.get(el);
+    if (w) w.set(text);
+    return !!w;
+  }
+
+  // ------------------------------------------------------------ exercises
+  let session = null;                 // {queue, pos, title, back, topic, gen}
+  async function practice(topic, gen) {
+    session = { topic, gen, title: null, back: topicHash(topic) };
+    const ex = await call("exercise", { topic, gen });
+    if (ex.error) return toast(ex.error, true);
+    showExercise(ex);
+  }
+  async function runQueue(items, title, back) {
+    if (!items.length) return toast("Qui non c'è niente da fare.");
+    session = { queue: items, pos: 0, title, back };
+    nextInQueue();
+  }
+  async function nextInQueue() {
+    while (session.pos < session.queue.length) {
+      const ex = await call("item", { id: session.queue[session.pos] });
+      if (!ex.error) return showExercise(ex);
+      toast(ex.error, true);
+      session.pos++;
+    }
+    toast("Fatto! Sequenza completata.");
+    go(session.back || "ufficiali");
+  }
+  function showExercise(ex) {
+    document.body.classList.remove("exam-mode");
+    if (window.GAL) window.GAL.current = ex;
+    const s = session || {};
+    const head = h("div", { class: "row between" },
+      h("button", { class: "back", text: "← Indietro", onclick: () => go(s.back || "oggi") }),
+      s.queue ? h("span", { class: "chip plain num", text: `${s.pos + 1}/${s.queue.length}` }) : h("span", { class: "chip plain", text: ex.kind.replace(/^bank:/, "ufficiale · ") }));
+    const card = h("section", { class: "card" },
+      h("p", { class: "eyebrow", text: (s.title ? s.title + " · " : "") + ex.topic_title }),
+      h("div", { class: "prompt sheet" }, rich(ex.prompt)));
+    const result = h("div", { class: "stack" });
+    const parts = ex.parts.map((p) => partCard(ex, p, result));
+    card.append(...parts);
+    show(head, card, result);
+  }
+  function partCard(ex, p, result) {
+    const many = ex.parts.length > 1 || p.label.toLowerCase() !== "risposta";
+    const el = h("div", { class: "part", "data-part": String(p.index) });
+    const w = makeWidget(p, "practice");
+    widgets.set(el, w);
+    const fb = h("div", { class: "stack" });
+    const hint = h("p", { class: "hint", text: "Formato: " + p.hint, hidden: true });
+    const finish = (r) => { if (r && r.finish) showFinish(ex, r.finish, result); };
+    const answer = async (text) => {
+      const r = await call("answer", { token: ex.token, part: p.index, text });
+      if (r.error) return toast(r.error, true);
+      if (r.parse_error) { fb.replaceChildren(h("p", { class: "fb warn", text: `Non riesco a leggerla: ${r.parse_error}. Formato: ${r.hint}` })); return; }
+      w.disable(); actions.remove();
+      const res = r.result;
+      fb.replaceChildren(h("p", { class: "fb " + (res.ok ? "ok" : "bad"), text: res.ok ? "✓ Giusto" + (res.msg ? " — " + res.msg : "") : (res.score > 0 ? `In parte (${pct(res.score)}%)` : "✗ Non è corretto") + (res.msg ? ". " + res.msg : "") }));
+      finish(r);
+    };
+    let actions;
+    if (p.self_assessed) {
+      const model = h("div", { class: "stack" });
+      actions = h("div", { class: "row" }, h("button", { class: "btn ghost", text: "Mostra la risposta modello", onclick: async (e) => {
+        const r = await call("reveal", { token: ex.token, part: p.index });
+        e.target.remove();
+        model.replaceChildren(h("p", { class: "plabel", text: "Risposta modello" }), h("div", { class: "step" }, rich(r.model)),
+          h("p", { class: "small", text: "Com'era la tua?" }),
+          h("div", { class: "row" }, [["Giusta", "s"], ["In parte", "p"], ["Sbagliata", "n"]].map(([lab, g]) => h("button", { class: "btn quiet", text: lab, onclick: () => { model.querySelectorAll("button").forEach((b) => { b.disabled = true; }); answer(g); } }))));
+      } }));
+      add(el, many ? h("p", { class: "plabel", text: p.label }) : null, w.el, actions, model, fb);
+      return el;
+    }
+    actions = h("div", { class: "row" },
+      h("button", { class: "btn", text: "Controlla", onclick: () => {
+        const g = w.get();
+        if (g.missing) return fb.replaceChildren(h("p", { class: "fb warn", text: g.missing }));
+        if (g.empty) return fb.replaceChildren(h("p", { class: "fb warn", text: "Scrivi una risposta (oppure Salta per vedere la soluzione)." }));
+        answer(g.text);
+      } }),
+      h("button", { class: "btn quiet", text: "Salta", onclick: async () => {
+        const r = await call("skip", { token: ex.token, part: p.index });
+        w.disable(); actions.remove();
+        fb.replaceChildren(h("p", { class: "fb bad", text: r.result.msg }));
+        finish(r);
+      } }),
+      h("button", { class: "btn quiet sm", text: "?", "aria-label": "formato della risposta", onclick: () => { hint.hidden = !hint.hidden; } }));
+    add(el, many ? h("p", { class: "plabel", text: p.label }) : null, w.el, hint, actions, fb);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input.box")) { e.preventDefault(); actions.querySelector(".btn").click(); } });
+    return el;
+  }
+  function showFinish(ex, f, result) {
+    const s = session || {};
+    const good = f.score >= 0.999;
+    const nextBtn = h("button", { class: "btn", text: s.queue ? (s.pos + 1 < s.queue.length ? "Prossimo" : "Fine") : "Prossimo esercizio", onclick: () => {
+      if (s.queue) { s.pos++; nextInQueue(); } else practice(s.topic || ex.topic, s.gen);
+    } });
+    result.replaceChildren(h("section", { class: "card" },
+      h("div", { class: "row between" }, h("h2", { text: f.self_assessed ? "Autovalutazione registrata" : good ? "Tutto giusto" : `Punteggio ${pct(f.score)}%` }),
+        h("span", { class: "chip " + (good ? "ok" : f.score > 0 ? "warn" : "bad"), text: pct(f.score) + "%" })),
+      h("div", { class: "row" }, h("span", { class: "small", text: f.topic_title }), bar(f.mastery, f.mastered), h("span", { class: "num small", text: `padronanza ${pct(f.mastery)}%` + (f.mastered ? " · ✓ padroneggiato" : "") })),
+      f.self_assessed ? null : h("details", { open: f.open_solution }, h("summary", { text: "Soluzione passo per passo" }), steps(f.solution)),
+      f.self_assessed ? null : h("div", { class: "stack" }, h("p", { class: "plabel", text: "Risposta corretta" }), rich(f.answer_text)),
+      h("div", { class: "row" }, nextBtn, h("button", { class: "btn quiet", text: "Torna", onclick: () => go(s.back || "oggi") }))));
+    result.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ------------------------------------------------------------ official material
+  function viewSources() {
+    const r = api("sources");
+    const sheets = r.sources.filter((s) => s.kind !== "esercitazione");
+    const ese = r.sources.filter((s) => s.kind === "esercitazione");
+    show(h("h1", { text: "Materiale ufficiale" }),
+      h("p", { class: "muted", text: "Fogli di esercizi, quiz e soluzioni scritte a mano del corso, corretti automaticamente dove possibile; dimostrazioni e domande aperte sono autovalutate con la risposta modello." }),
+      h("div", { class: "row" }, h("button", { class: "btn", text: "Allenamento quiz (10 domande)", onclick: () => quizDrill() })),
+      h("section", { class: "card flat" }, h("h3", { text: "Fogli e quiz" }),
+        h("div", { class: "list" }, sheets.map((s) => h("a", { class: "item", href: "#f-" + s.id },
+          h("span", { class: "t", text: s.title }),
+          h("span", { class: "m" }, bar(s.items ? s.done / s.items : 0, s.items && s.done === s.items), h("span", { class: "num small", text: `${s.done}/${s.items}` })),
+          h("span", { class: "s", text: `${s.auto} corretti in automatico` + (s.status === "skeleton" ? " · da trascrivere" : "") }))))),
+      ese.length ? h("section", { class: "card flat" }, h("h3", { text: "Esercitazioni (scritte a mano)" }),
+        h("p", { class: "small muted", text: "Collegate pagina per pagina agli esercizi dei fogli che risolvono: le trovi indicate nella soluzione di ogni esercizio." }),
+        h("div", { class: "list" }, ese.map((s) => h("div", { class: "item" }, h("span", { class: "t", text: s.title }),
+          h("span", { class: "m" }, h("span", { class: "chip plain", text: `${s.solutions.length} pagine collegate` })))))) : null);
+  }
+  function viewSource(id) {
+    const s = api("source", { id });
+    if (s.error) { toast(s.error, true); return go("ufficiali"); }
+    show(h("button", { class: "back", text: "← Materiale ufficiale", onclick: () => go("ufficiali") }),
+      h("h1", { text: s.title }), s.note ? h("p", { class: "muted", text: s.note }) : null,
+      h("div", { class: "row" }, h("button", { class: "btn", text: s.todo.length ? `Svolgi in ordine (${s.todo.length} da fare)` : "Rifai tutto", disabled: !s.items.length,
+        onclick: () => runQueue(s.todo.length ? s.todo : s.items.map((i) => i.id), s.title, "f-" + s.id) })),
+      h("section", { class: "card flat" }, h("div", { class: "list" }, s.items.map((it) => h("button", { class: "item", onclick: () => runQueue([it.id], s.title, "f-" + s.id) },
+        h("span", { class: "t", text: it.ref }),
+        h("span", { class: "m" }, it.done ? h("span", { class: "chip ok", text: "✓" }) : it.best != null ? h("span", { class: "chip warn num", text: pct(it.best) + "%" }) : h("span", { class: "chip plain", text: it.auto ? "da fare" : "autovalutato" })),
+        h("span", { class: "s", text: it.preview }))))));
+  }
+  async function quizDrill() { const r = await call("quiz_drill", { n: 10 }); runQueue(r.items || [], "Allenamento quiz", "ufficiali"); }
+  async function officialTopic(id) { const r = await call("official", { topic: id }); runQueue(r.items || [], "Esercizi ufficiali", topicHash(id)); }
+
+  // ------------------------------------------------------------ papers, plan, mock exams
+  function viewPapers() {
+    const pl = api("plan");
+    const ps = api("papers").papers || [];
+    const info = api("exam_info").lines || [];
+    const planCard = h("section", { class: "card" }, h("h2", { text: "Piano di studio" }));
+    if (pl.error) planCard.append(h("p", { class: "fb warn", text: pl.error }));
+    else if (!pl.sessions.length) {
+      planCard.append(h("p", { class: "muted", text: `Temi d'esame a tempo fino all'esame del ${itDate(pl.exam_date)}: due a settimana, poi a giorni alterni nelle ultime due settimane. Prima le prove in itinere da 60 minuti, alla fine gli appelli di quest'anno come prove generali.` }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Crea il piano", onclick: async () => { const r = await call("plan", { create: true }); if (r.message) toast(r.message); viewPapers(); } })));
+    } else {
+      planCard.append(h("div", { class: "scroll-x" }, h("table", null,
+        h("thead", null, h("tr", null, h("th", { text: "data" }), h("th", { text: "tema" }), h("th", { text: "formato" }), h("th", { text: "stato" }))),
+        h("tbody", null, pl.sessions.map((s) => h("tr", null,
+          h("td", { class: "num", text: `${s.weekday} ${itDate(s.date, { day: "numeric", month: "short" })}` }),
+          h("td", null, s.done ? h("span", { text: s.title }) : h("a", { href: "#tema", text: s.title, onclick: (e) => { e.preventDefault(); paperIntro(s.paper); } })),
+          h("td", { class: "small", text: s.format }),
+          h("td", null, s.done ? h("span", { class: "chip ok num", text: "✓ " + (s.result || "") }) : s.status === "in ritardo" ? h("span", { class: "chip bad", text: "in ritardo" }) : s.status === "oggi" ? h("span", { class: "chip warn", text: "oggi" }) : null)))))),
+      h("div", { class: "row" }, h("button", { class: "btn quiet sm", text: "Ricalcola dal giorno di oggi", onclick: async () => { const r = await call("plan", { rebuild: true }); if (r.message) toast(r.message); viewPapers(); } })));
+    }
+    show(h("h1", { text: "Temi d'esame" }),
+      h("p", { class: "muted", text: "Temi veri degli anni passati, con le regole vere: tempo, punteggio /32 (appello) o /16 (itinere), nessun riscontro fino alla consegna." }),
+      planCard,
+      h("section", { class: "card" }, h("h2", { text: "Simulazione d'esame" }),
+        h("p", { class: "muted", text: "Esercizi generati sugli argomenti del programma (più deboli più probabili), a tempo, voto in trentesimi." }),
+        h("div", { class: "row" }, h("button", { class: "btn ghost", text: "Prepara una simulazione", onclick: () => mockSetup() }))),
+      h("section", { class: "card flat" }, h("h3", { text: `Tutti i temi (${ps.length})` }),
+        h("div", { class: "list" }, ps.map((p) => h("button", { class: "item", onclick: () => paperIntro(p.id) },
+          h("span", { class: "t", text: p.title }),
+          h("span", { class: "m" }, p.best ? h("span", { class: "chip ok num", text: p.best }) : null, h("span", { class: "chip plain", text: `${p.format} ${p.minutes}'` })),
+          h("span", { class: "s", text: `${p.questions} domande · ${p.auto} corrette in automatico · docente: ${p.lecturer}` + (p.planned ? " · nel piano" : "") }))))),
+      h("section", { class: "card flat" }, h("h3", { text: "Regole dell'esame" }), info.map((l) => h("p", { class: "small", text: l }))));
+  }
+  function paperIntro(id) {
+    const list = api("papers").papers || [];
+    const p = list.find((x) => x.id === id);
+    if (!p) return toast("Tema non trovato.", true);
+    const timed = h("input", { type: "checkbox", checked: true });
+    document.body.classList.remove("exam-mode");
+    setTab("temi");
+    show(h("button", { class: "back", text: "← Temi", onclick: () => go("temi") }),
+      h("section", { class: "card" }, h("p", { class: "eyebrow", text: `${p.format} · ${p.minutes} minuti · ${p.points} punti` }), h("h1", { text: p.title }),
+        h("p", { text: "Come all'esame vero: nessun riscontro fino alla consegna, niente appunti. Dimostrazioni e spiegazioni vanno scritte su carta: le valuterai alla fine con la risposta modello." }),
+        h("p", { class: "small muted", text: `${p.questions} domande · docente: ${p.lecturer}` + (p.best ? ` · tuo migliore: ${p.best}` : "") }),
+        h("label", { class: "check" }, timed, `A tempo (${p.minutes} minuti)`),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Inizia", onclick: () => startPaper(id, timed.checked) }))));
+  }
+  async function startPaper(id, timed, restore) {
+    const d = await call("paper_start", { id, timed }, "preparo il tema…");
+    if (d.error) return toast(d.error, true);
+    exam = { kind: "paper", data: d, q: 0, answers: {}, timed, deadline: timed ? Date.now() + d.minutes * 60000 : null, startedAt: Date.now(), widgets: {} };
+    if (restore) { exam.answers = restore.answers || {}; exam.deadline = restore.deadline; exam.startedAt = restore.startedAt; }
+    saveDraft();
+    renderExam();          // an expired restored paper is handed in by the clock at once
+  }
+  function resumePaper(dr) { startPaper(dr.id, dr.timed, dr); }
+  function saveDraft() {
+    if (!exam || exam.kind !== "paper") return;
+    store.set(LS_DRAFT, JSON.stringify({ id: exam.data.id, title: exam.data.title, timed: exam.timed, deadline: exam.deadline, startedAt: exam.startedAt, answers: exam.answers }));
+  }
+  function loadDraft() { try { const d = JSON.parse(store.get(LS_DRAFT) || "null"); return d && d.id ? d : null; } catch { return null; } }
+  function mockSetup() {
+    document.body.classList.remove("exam-mode");
+    setTab("temi");
+    const n = h("select", { "aria-label": "numero di esercizi" }, [4, 6, 8, 10].map((k) => h("option", { value: String(k), text: `${k} esercizi`, selected: k === 6 })));
+    const only = h("input", { type: "checkbox" });
+    show(h("button", { class: "back", text: "← Temi", onclick: () => go("temi") }),
+      h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Simulazione d'esame" }), h("h1", { text: "Esercizi a tempo, voto in trentesimi" }),
+        h("p", { class: "muted", text: "10 minuti per esercizio. Uno degli esercizi può venire da un tema d'esame vero dei fogli." }),
+        h("div", { class: "row" }, n, h("label", { class: "check" }, only, "solo argomenti già iniziati")),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Inizia", onclick: async () => {
+          const k = Number(n.value);
+          const d = await call("mock_start", { n: k, minutes: 10 * k, only_started: only.checked }, "preparo gli esercizi…");
+          if (d.error) return toast(d.error, true);
+          exam = { kind: "mock", data: { title: "Simulazione d'esame", minutes: d.minutes, questions: d.questions }, q: 0, answers: {}, timed: true, deadline: Date.now() + d.minutes * 60000, startedAt: Date.now(), widgets: {} };
+          renderExam();
+        } }))));
+  }
+  let tick = null;
+  function collect() {
+    if (!exam) return;
+    const q = exam.data.questions[exam.q];
+    const ws = exam.widgets[exam.q] || [];
+    if (!q || !ws.length) return;
+    exam.answers[String(q.index)] = ws.map((w) => { const g = w.get(); return g.text && g.text !== "(su carta)" ? g.text : null; });
+    saveDraft();
+  }
+  function renderExam() {
+    document.body.classList.add("exam-mode");
+    const d = exam.data, qs = d.questions;
+    const clock = h("span", { class: "clock", "aria-live": "off" });
+    const update = () => {
+      if (!exam) return clearInterval(tick);
+      if (!exam.timed) { clock.textContent = "senza tempo"; return; }
+      const left = exam.deadline - Date.now();
+      clock.textContent = mmss(left);
+      clock.classList.toggle("low", left < 5 * 60000);
+      if (left <= 0) { clearInterval(tick); toast("⏰ Tempo scaduto! Penne giù."); submitExam(true); }
+    };
+    clearInterval(tick);
+    tick = setInterval(update, 1000);
+    update();
+    const confirmBox = h("div", { hidden: true });
+    const bar0 = h("div", { class: "timer" }, h("span", { class: "grow small", text: d.title }), clock,
+      h("button", { class: "btn sm", text: "Consegna", onclick: () => {
+        collect();
+        const blank = qs.filter((q) => (q.parts || []).length && !(exam.answers[String(q.index)] || []).some((x) => x)).length;
+        confirmBox.hidden = false;
+        confirmBox.replaceChildren(h("div", { class: "confirm" }, h("p", { text: `Consegnare adesso?${blank ? ` ${blank} domande senza risposta.` : ""}${exam.timed ? ` Restano ${mmss(exam.deadline - Date.now())}.` : ""}` }),
+          h("div", { class: "row" }, h("button", { class: "btn danger", text: "Consegna", onclick: () => submitExam(false) }), h("button", { class: "btn quiet", text: "Continua", onclick: () => { confirmBox.hidden = true; } }))));
+      } }));
+    const nav = h("div", { class: "qnav", role: "navigation", "aria-label": "domande" }, qs.map((q, i) => h("button", {
+      type: "button", text: String(i + 1), class: (exam.answers[String(q.index)] || []).some((x) => x) ? "done" : "", "aria-current": i === exam.q ? "true" : "false",
+      "aria-label": `domanda ${i + 1}`, onclick: () => { collect(); exam.q = i; renderExam(); } })));
+    const q = qs[exam.q];
+    const card = h("section", { class: "card" });
+    const sec = q.section === "I" ? "Parte I · test" : q.section === "II" ? "Parte II · esercizi" : exam.kind === "mock" ? q.topic_title : "";
+    card.append(h("div", { class: "row between" }, h("p", { class: "eyebrow", text: [sec, q.ref].filter(Boolean).join(" · ") }),
+      q.points ? h("span", { class: "chip plain num", text: `${q.points} pt` }) : null));
+    if (q.setup) card.append(h("div", { class: "prompt sheet" }, rich(q.setup)));
+    card.append(h("div", { class: "prompt sheet" }, rich(q.prompt)));
+    exam.widgets[exam.q] = [];
+    if (q.unavailable) card.append(h("p", { class: "fb warn", text: "Questa domanda non si può correggere qui: " + q.unavailable }));
+    const given = exam.answers[String(q.index)] || [];
+    (q.parts || []).forEach((p, j) => {
+      const el = h("div", { class: "part", "data-part": String(j) });
+      const w = makeWidget(p, "exam");
+      widgets.set(el, w);
+      exam.widgets[exam.q].push(w);
+      if (given[j]) w.set(given[j]);
+      const msg = h("div");
+      if (!p.self_assessed) {
+        el.addEventListener("focusout", () => setTimeout(() => {
+          if (!exam || exam.q !== qs.indexOf(q)) return;
+          const g = w.get();
+          if (g.text) { const v = api("validate", { mode: exam.kind, q: q.index, part: j, text: g.text }); msg.replaceChildren(v.ok ? "" : h("p", { class: "fb warn", text: "Non riesco a leggerla: " + v.error })); }
+          else if (g.missing) msg.replaceChildren(h("p", { class: "fb warn", text: g.missing }));
+          collect();
+        }, 0));
+        el.addEventListener("change", () => collect());
+        el.addEventListener("click", () => setTimeout(collect, 0));
+      }
+      add(el, (q.parts.length > 1 || p.label.toLowerCase() !== "risposta") ? h("p", { class: "plabel", text: p.label }) : null, w.el,
+        h("p", { class: "hint", text: p.self_assessed ? "Autovalutata alla consegna." : "Formato: " + p.hint }), msg);
+      card.append(el);
+    });
+    const move = h("div", { class: "row between" },
+      h("button", { class: "btn quiet", text: "← Precedente", disabled: exam.q === 0, onclick: () => { collect(); exam.q--; renderExam(); } }),
+      h("button", { class: "btn", text: exam.q === qs.length - 1 ? "Rivedi e consegna" : "Successiva →", onclick: () => {
+        collect();
+        if (exam.q < qs.length - 1) { exam.q++; renderExam(); } else bar0.querySelector(".btn").click();
+      } }));
+    show(bar0, confirmBox, nav, card, move);
+  }
+  async function submitExam(auto) {
+    if (!exam || exam.submitting) return;
+    exam.submitting = true;
+    collect();
+    clearInterval(tick);
+    const minutes = Math.round((Date.now() - exam.startedAt) / 6000) / 10;
+    if (exam.kind === "mock") {
+      const r = await call("mock_submit", { answers: exam.answers, minutes_used: minutes }, "correggo…");
+      exam = null;
+      document.body.classList.remove("exam-mode");
+      if (r.error) { toast(r.error, true); return go("temi"); }
+      return showMockReport(r.report);
+    }
+    const r = await call("paper_submit", { answers: exam.answers, minutes_used: minutes }, "correggo…");
+    const title = exam.data.title;
+    exam = null;
+    store.del(LS_DRAFT);
+    document.body.classList.remove("exam-mode");
+    if (r.error) { toast(r.error, true); return go("temi"); }
+    if (r.open) return selfGrade(r.open, title, auto);
+    showPaperReport(r.report);
+  }
+  function selfGrade(open, title, auto) {
+    setTab("temi");
+    const grades = new Map();
+    const done = h("button", { class: "btn", text: "Calcola il voto", disabled: true, onclick: async () => {
+      const r = await call("paper_grade", { grades: open.map((o) => ({ q: o.q, part: o.part, grade: grades.get(o.q + ":" + o.part) })) }, "calcolo il voto…");
+      if (r.error) return toast(r.error, true);
+      showPaperReport(r.report);
+    } });
+    show(h("section", { class: "stack" }, h("p", { class: "eyebrow", text: title }), h("h1", { text: "Autovalutazione" }),
+      h("p", { class: "muted", text: (auto ? "Tempo scaduto. " : "") + "Valuta quello che hai scritto su carta confrontandolo con la risposta modello. Sii severo come chi corregge: anche la chiarezza conta." })),
+    ...open.map((o) => {
+      const key = o.q + ":" + o.part;
+      const custom = box("punti ottenuti", false);
+      custom.placeholder = "es. 3/4";
+      const btns = [["Giusta", "s"], ["In parte", "p"], ["Sbagliata", "n"]].map(([lab, g]) => h("button", { class: "btn quiet sm", text: lab, onclick: (e) => {
+        grades.set(key, g); e.target.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.target)));
+        e.target.parentNode.querySelectorAll("button").forEach((b) => { b.className = "btn sm " + (b === e.target ? "" : "quiet"); });
+        done.disabled = grades.size < open.length;
+      } }));
+      custom.addEventListener("input", () => { if (custom.value.trim()) grades.set(key, custom.value.trim()); else grades.delete(key); done.disabled = grades.size < open.length; });
+      return h("section", { class: "card" }, h("div", { class: "row between" }, h("p", { class: "eyebrow", text: o.ref }), h("span", { class: "chip plain num", text: `${o.points} pt` })),
+        h("div", { class: "prompt sheet" }, rich(o.text)), h("details", { open: true }, h("summary", { text: "Risposta modello" }), h("div", { class: "step" }, rich(o.model))),
+        h("div", { class: "row" }, btns, custom));
+    }), h("div", { class: "row" }, done));
+  }
+  function reviewRow(r) {
+    return h("details", null, h("summary", { text: "Rivedi" }),
+      h("p", { class: "plabel", text: "Le tue risposte" }), h("p", { class: "num", text: (r.given || []).map((x) => x || "(in bianco)").join("  ·  ") || "(in bianco)" }),
+      h("p", { class: "plabel", text: "Risposta corretta" }), rich(r.answer || "—"), steps(r.solution));
+  }
+  function showPaperReport(rep) {
+    setTab("temi");
+    ov = api("overview");
+    show(h("button", { class: "back", text: "← Temi", onclick: () => go("temi") }),
+      h("section", { class: "card" }, h("p", { class: "eyebrow", text: rep.title }),
+        h("div", { class: "row" }, h("span", { class: "big", text: `${rep.scaled}/${rep.full_points}` }), h("span", { class: "muted num", text: `${rep.points}/${rep.max} punti` })),
+        h("p", { text: rep.verdict }),
+        rep.sections.I[1] ? h("p", { class: "num", text: `Parte I (test): ${rep.sections.I[0]}/${rep.sections.I[1]} · Parte II (esercizi): ${rep.sections.II[0]}/${rep.sections.II[1]}` }) : null,
+        h("p", { class: "small muted", text: `Tempo usato: ${rep.minutes_used} min` + (rep.timed ? "" : " (senza tempo)") + ". Registrato come tema passato (peso 2× sulla padronanza)." })),
+      h("section", { class: "card flat" }, h("h3", { text: "Domanda per domanda" }),
+        h("div", { class: "list" }, rep.rows.map((r) => h("div", { class: "item" }, h("span", { class: "t", text: r.ref }),
+          h("span", { class: "m" }, h("span", { class: "chip num " + (r.points >= r.max && r.max ? "ok" : r.points > 0 ? "warn" : "bad"), text: `${r.points}/${r.max}` })),
+          h("span", { class: "s" }, r.note ? r.note + " · " : "", reviewRow(r)))))));
+  }
+  function showMockReport(rep) {
+    setTab("temi");
+    show(h("button", { class: "back", text: "← Temi", onclick: () => go("temi") }),
+      h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Simulazione d'esame" }),
+        h("span", { class: "big", text: `${rep.grade}/30` }), h("p", { text: rep.verdict }),
+        h("p", { class: "small muted", text: `Tempo usato: ${rep.minutes_used} min su ${rep.minutes}.` })),
+      h("section", { class: "card flat" }, h("div", { class: "list" }, rep.rows.map((r, i) => h("div", { class: "item" },
+        h("span", { class: "t", text: `${i + 1}. ${r.topic_title}` }),
+        h("span", { class: "m" }, h("span", { class: "chip num " + (r.score >= r.max ? "ok" : r.score > 0 ? "warn" : "bad"), text: `${r.score}/${r.max}` })),
+        h("span", { class: "s" }, r.notes ? r.notes + " · " : "", reviewRow(r)))))));
+  }
+
+  // ------------------------------------------------------------ profile, sync
+  function viewProfile() {
+    const st = api("stats");
+    const dateIn = h("input", { type: "date", class: "box wide", value: st.exam_date, "aria-label": "data dell'esame", style: "max-width: 14em" });
+    const fileIn = h("input", { type: "file", accept: ".json,application/json", hidden: true });
+    const paste = h("textarea", { class: "box", placeholder: "…oppure incolla qui il contenuto del file .json", "aria-label": "profilo da importare" });
+    fileIn.addEventListener("change", () => {
+      const f = fileIn.files && fileIn.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => importText(String(rd.result || ""));
+      rd.readAsText(f);
+      fileIn.value = "";
+    });
+    const dangerBox = h("div");
+    const pastForm = pastFormCard();
+    show(h("h1", { text: "Profilo" }),
+      h("section", { class: "card" }, h("h2", { text: "Data dell'esame" }),
+        h("div", { class: "row" }, dateIn, h("button", { class: "btn", text: "Salva", onclick: () => {
+          const r = api("set_exam_date", { date: dateIn.value });
+          if (r.error) return toast(r.error, true);
+          toast(`Data dell'esame: ${itDate(r.exam_date)} (${r.days_to_exam} giorni). Ricalcola il piano nella sezione Temi.`);
+        } }))),
+      h("section", { class: "card" }, h("h2", { text: "Progressi" }),
+        h("div", { class: "stats" }, stat(`${st.mastered}/${st.core}`, "padroneggiati"), stat(String(st.exercises), "esercizi svolti"),
+          stat(st.exercises ? pct(st.correct / st.exercises) + "%" : "—", "completamente giusti"),
+          stat(`${st.official_done}/${st.official_total}`, "esercizi ufficiali"),
+          stat(st.readiness ? `${st.readiness.grade}/30` : "—", "preparazione")),
+        st.weak.length ? h("p", { class: "small" }, "Più deboli: ", st.weak.map((w, i) => [i ? ", " : "", h("a", { href: "#" + topicHash(w.id), text: `${w.title} (${pct(w.mastery)}%)` })])) : null,
+        st.per_source.length ? h("p", { class: "small muted num", text: st.per_source.map((s) => `${s.id} ${s.done}/${s.items}`).join(" · ") }) : null),
+      h("section", { class: "card" }, h("h2", { text: "Sincronizza con il terminale" }),
+        h("p", { class: "muted", text: "I progressi restano in questo browser" + (sinks.db ? " e nel tuo spazio claude.ai (sincronizzato fra i tuoi dispositivi)" : "") + (sinks.server ? " e nel profilo del terminale su questo computer" : "") + ". Per portarli altrove usa il file .json: l'unione tiene il meglio delle due copie e non conta mai due volte lo stesso esercizio." }),
+        h("p", { class: "small muted", text: "Nel terminale: sync esporta  /  sync importa <file>." }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Esporta profilo (.json)", onclick: exportProfile }),
+          h("button", { class: "btn ghost", text: "Importa profilo…", onclick: () => fileIn.click() }), fileIn),
+        paste, h("div", { class: "row" }, h("button", { class: "btn quiet sm", text: "Importa il testo incollato", onclick: () => importText(paste.value) }))),
+      pastForm,
+      st.exams.length ? h("section", { class: "card flat" }, h("h3", { text: "Simulazioni d'esame" }), h("div", { class: "scroll-x" }, h("table", null,
+        h("thead", null, h("tr", null, h("th", { text: "data" }), h("th", { class: "num", text: "esercizi" }), h("th", { class: "num", text: "voto" }), h("th", { class: "num", text: "minuti" }))),
+        h("tbody", null, st.exams.slice().reverse().map((e) => h("tr", null, h("td", { text: itDate(e.date) }), h("td", { class: "num", text: String(e.n) }), h("td", { class: "num", text: `${e.grade}/30` }), h("td", { class: "num", text: String(e.minutes_used ?? "") }))))))) : null,
+      h("section", { class: "card flat" }, h("h3", { text: "Ricomincia da zero" }), h("p", { class: "small muted", text: "Cancella tutti i progressi da questo browser" + (sinks.db ? " e dal tuo spazio claude.ai" : "") + ". Esporta prima il profilo se vuoi tenerne una copia." }),
+        dangerBox, h("div", { class: "row" }, h("button", { class: "btn quiet", text: "Cancella i progressi…", onclick: () => {
+          dangerBox.replaceChildren(h("div", { class: "confirm" }, h("p", { text: "Sicuro? Non si può annullare." }), h("div", { class: "row" },
+            h("button", { class: "btn danger", text: "Cancella tutto", onclick: () => { api("reset"); store.del(LS_DRAFT); toast("Progressi cancellati."); viewProfile(); } }),
+            h("button", { class: "btn quiet", text: "Annulla", onclick: () => dangerBox.replaceChildren() }))));
+        } }))),
+      h("p", { class: "small muted", text: `Motore: Pyodide ${window.GAL_PYODIDE || ""} · build ${window.GAL_BUILD || ""}` }));
+  }
+  function importText(text) {
+    if (!text.trim()) return toast("Niente da importare.", true);
+    const r = api("import_profile", { json: text });
+    if (r.error) return toast(r.error, true);
+    const ch = Object.entries(r.report).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ");
+    toast(ch ? "Profilo unito — " + ch + "." : "Niente di nuovo: avevi già tutto.");
+    viewProfile();
+  }
+  async function exportProfile() {
+    const r = api("export_profile");
+    let downloads = null;
+    if (window.claude && typeof window.claude.use === "function") {
+      try { downloads = await window.claude.use("downloads"); } catch { downloads = null; }
+    }
+    if (downloads) {
+      try { await downloads.save({ filename: r.filename, data: r.json }); toast("Profilo esportato."); return; }
+      catch (e) { if (e && e.code === "declined") return; }
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([r.json], { type: "application/json" }));
+      const a = h("a", { href: url, download: r.filename, hidden: true });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch { /* blocked */ }
+    try { await navigator.clipboard.writeText(r.json); toast("Profilo copiato anche negli appunti: incollalo in un file .json se il download non parte."); }
+    catch { /* clipboard refused */ }
+  }
+  function pastFormCard() {
+    const label = box("nome del tema", true); label.placeholder = "es. tema 07/02/2024";
+    const taken = h("input", { type: "date", class: "box wide", "aria-label": "data in cui l'hai svolto", style: "max-width: 14em", value: localISO() });
+    const total = box("punteggio", false); total.placeholder = "24/30";
+    const grader = box("corretto da", false); grader.placeholder = "self";
+    const st = api("stats");
+    const list = h("div", { class: "list" }, st.past.map((e) => h("div", { class: "item" }, h("span", { class: "t", text: e.paper }),
+      h("span", { class: "m" }, h("span", { class: "chip num", text: e.scaled != null ? `${e.scaled}/${e.scale}` : `${e.grade}/30` }),
+        h("button", { class: "btn quiet sm", text: "Elimina", onclick: (ev) => {
+          if (ev.target.dataset.armed !== "1") { ev.target.dataset.armed = "1"; ev.target.textContent = "Conferma"; ev.target.className = "btn danger sm"; return; }
+          const r = api("past_remove", { index: e.index }); if (r.error) toast(r.error, true); else { toast(`Eliminato “${r.removed}”.`); viewProfile(); } } })),
+      h("span", { class: "s num", text: `${itDate(e.taken)} · ${e.points}/${e.max} punti · ${e.grader}` }))));
+    return h("section", { class: "card" }, h("h2", { text: "Temi d'esame registrati" }),
+      h("p", { class: "muted", text: `I temi svolti qui e quelli fatti su carta: contano ${st.past_weight}× nella preparazione. Per registrarne uno fatto su carta scrivi nome, data e punteggio; per aggiornare anche la padronanza per argomento usa il terminale (passati aggiungi), che chiede i punti esercizio per esercizio.` }),
+      st.past.length ? list : null,
+      h("div", { class: "stack" }, label, h("div", { class: "row" }, taken, total, grader),
+        h("div", { class: "row" }, h("button", { class: "btn ghost", text: "Registra", onclick: () => {
+          const r = api("past_add", { label: label.value, taken: taken.value, total: total.value, grader: grader.value || "self" });
+          if (r.error) return toast(r.error, true);
+          toast(`Registrato: ${r.record.grade}/30.`);
+          viewProfile();
+        } }))));
+  }
+
+  // ------------------------------------------------------------ start
+  document.addEventListener("DOMContentLoaded", () => { if (!pycall) boot(); });
+  if (document.readyState !== "loading") boot();
+})();

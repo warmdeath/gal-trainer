@@ -10,24 +10,11 @@ from rich.text import Text
 from ..core.fmt import fm, fv
 from ..core.matrix import Matrix
 from ..topics import BY_ID
+from .exact import exact_xor_network  # noqa: F401  (re-exported)
 from .nn import XOR_X, train_xor
 
 
 from ..core.fmt import reflow
-
-
-def exact_xor_network():
-    """The hand-made ReLU network of the lesson, evaluated EXACTLY with Matrix."""
-    W1 = Matrix([[1, 1], [1, 1]])
-    b1 = [Fraction(0), Fraction(-1)]
-    w2 = Matrix([[1, -2]])
-    out = []
-    for x in ([0, 0], [1, 0], [0, 1], [1, 1]):
-        z = [a + b for a, b in zip(W1.apply(x), b1)]
-        h = [max(v, Fraction(0)) for v in z]
-        y = w2.apply(h)[0]
-        out.append((x, z, h, y))
-    return out
 
 
 def run_chapter(app) -> None:

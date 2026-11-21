@@ -49,6 +49,7 @@ Comandi (tra parentesi il nome inglese, che funziona ugualmente)
   dataesame AAAA-MM-GG (examdate)  imposta la data del tuo esame
   ia (ai)                  capitolo bonus: perché serve all'IA (una piccola rete neurale)
   sync esporta [file] / sync importa <file>   sincronizza i progressi con la versione browser
+  (dalla shell) gal web    apre la versione browser su questo computer, con i progressi in comune
   reset                    cancella i tuoi progressi
   esci (quit)
 <arg> può essere il suo numero in 'argomenti', il suo id (es. det, rank) o un prefisso dell'id.
@@ -242,6 +243,9 @@ class App:
             self.run_ingest(rehash="--rehash" in arg)
         elif cmd == "sync":
             self.sync_command(arg)
+        elif cmd in ("web", "browser"):
+            self.out("La versione browser si avvia dalla shell: gal web  (apre il browser e unisce i "
+                     "progressi a questo profilo).", "yellow")
         elif cmd == "reset":
             if self.ask("Cancellare TUTTI i progressi? scrivi 'sì' per confermare: ").strip().lower() in ("yes", "sì", "si"):
                 path = self.prof.path
@@ -1230,6 +1234,10 @@ def _mmss(sec: float) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else list(argv)
+    if args and args[0] == "web":            # browser version: build the site and serve it locally
+        from .web import main as web_main
+        return web_main(args[1:])
     ap = argparse.ArgumentParser(prog="gal", description="GAL trainer (Politecnico di Milano)")
     ap.add_argument("command", nargs="*", help="comando facoltativo da eseguire subito, es. 'prossimo' o 'esercizi det'")
     ap.add_argument("--seed", type=int, default=None, help="seme casuale (esercizi riproducibili)")

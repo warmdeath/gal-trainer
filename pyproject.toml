@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gal-trainer"
 version = "1.0.0"
-description = "Terminal trainer for Geometria e Algebra Lineare (Politecnico di Milano)"
+description = "Allenatore per Geometria e Algebra Lineare (Politecnico di Milano): terminale e browser"
 requires-python = ">=3.10"
 dependencies = ["rich>=13", "prompt_toolkit>=3", "tomli>=2; python_version < '3.11'"]
 
@@ -21,6 +21,7 @@ include = ["gal*"]
 
 [tool.setuptools.package-data]
 "gal.bank" = ["data/*.toml"]
+"gal.web" = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
