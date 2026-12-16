@@ -262,3 +262,39 @@ def test_changed_flag_reaches_the_top(fresh):
     assert call("paper_submit", answers={}, minutes_used=1)["changed"]
     call("mock_start", n=1)
     assert call("mock_submit", answers={})["changed"]
+
+
+def test_guided_path_series_and_review(fresh):
+    from datetime import date
+    fresh.today = date(2026, 12, 16)
+    tp = call("today_path")
+    assert tp["next"]["kind"] == "lesson" and tp["next"]["topic"] == "vectors"
+    assert call("path_topic", topic="determinant")["unlocked"] is False
+    assert call("path_open", topic="determinant")["changed"]
+    assert call("path_start", topic="vectors")["stage"] == "series"
+    ex = call("series_next", topic="vectors")
+    again = call("series_next", topic="vectors")
+    assert again["prompt"] == ex["prompt"], "the current exercise stays until answered"
+    fin = None
+    for _ in range(20):
+        r = call("series_next", topic="vectors")
+        if "token" not in r:
+            break
+        fin = solve(r)
+        assert fin["guided"]["kind"] == "series" and fin["changed"]
+    assert fin["guided"]["finished"] and r["stage"] == "spaced"
+    assert call("today_path")["next"]["topic"] == "lines_planes"
+    fresh.today = date(2026, 12, 17)
+    assert [x["id"] for x in call("today_path")["next"]["reviews"]] == ["vectors"]
+    n = 0
+    while True:
+        r = call("review_next")
+        if r.get("done"):
+            break
+        fin = solve(r)
+        n += 1
+    assert n == 3 and fin["guided"]["done_topic"] and fin["guided"]["box"] == 1
+    row = call("path_topic", topic="vectors")
+    assert row["stage"] == "spaced" and row["reviews"] == 1 and all(m["passed"] for m in row["micros"])
+    exported = call("export_profile")["json"]
+    assert json.loads(exported)["guided"]["vectors"]["box"] == 1

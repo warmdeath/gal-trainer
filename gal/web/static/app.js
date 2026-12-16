@@ -458,6 +458,7 @@
         h("div", { class: "row" }, h("button", { class: "btn", text: late ? "Consegna" : "Riprendi", onclick: () => resumePaper(draft) }),
           h("button", { class: "btn quiet", text: "Abbandona", onclick: () => { store.del(LS_DRAFT); route(); } }))));
     }
+    nodes.push(...pathCards());
     if (ov.plan_due) {
       nodes.push(h("div", { class: "card" },
         h("p", { class: "eyebrow", text: ov.plan_due.today ? "Piano di studio · oggi" : `Piano di studio · dal ${itDate(ov.plan_due.date)}` }),
@@ -465,18 +466,12 @@
         h("p", { class: "muted", text: "Tema a tempo in condizioni d'esame: niente appunti, timer attivo." }),
         h("div", { class: "row" }, h("button", { class: "btn", text: "Apri il tema", onclick: () => paperIntro(ov.plan_due.paper) }))));
     }
-    nodes.push(h("div", { class: "card" },
-      h("p", { class: "eyebrow", text: "Prossimo passo · " + a.action_it }),
+    nodes.push(h("div", { class: "card flat" },
+      h("p", { class: "eyebrow", text: "Fuori dal percorso · " + a.action_it }),
       a.topic_title ? h("h2", { text: a.topic_title }) : null,
       h("p", { text: a.reason }),
-      h("div", { class: "row" }, h("button", { class: "btn", text: "Via", onclick: () => followAdvice(a) }),
+      h("div", { class: "row" }, h("button", { class: "btn ghost", text: "Via", onclick: () => followAdvice(a) }),
         h("a", { class: "btn quiet", href: "#argomenti", text: "Scegli tu" }))));
-    const rev = api("review").topics || [];
-    if (rev.length) {
-      nodes.push(h("div", { class: "card flat" }, h("h3", { text: "Da ripassare oggi" }),
-        h("div", { class: "list" }, rev.map((t) => h("button", { class: "item", onclick: () => practice(t.id) },
-          h("span", { class: "t", text: t.title }), h("span", { class: "m" }, bar(t.mastery), h("span", { class: "num small", text: pct(t.mastery) + "%" })))))));
-    }
     nodes.push(h("div", { class: "stats" },
       stat(`${ov.mastered}/${ov.core}`, "argomenti padroneggiati"),
       stat(`${ov.started}`, "argomenti iniziati"),
@@ -495,6 +490,79 @@
       }))));
     show(...nodes);
   }
+  // ------------------------------------------------------------ guided path: «Oggi» resumes where you were
+  function pathCards() {
+    const tp = api("today_path");
+    if (tp.error) return [];
+    const n = tp.next, out = [];
+    if (tp.review_active || n.reviews.length) {
+      const what = tp.review_active ? `${tp.review_active.done}/${tp.review_active.total} esercizi fatti` : n.reviews.map((r) => r.title).join(", ");
+      out.push(h("div", { class: "card" },
+        h("p", { class: "eyebrow", text: "Ripasso a intervalli (spaced review) · oggi" }),
+        h("h2", { text: tp.review_active ? "Ripasso in corso" : (n.reviews.length === 1 ? "1 argomento da ripassare" : `${n.reviews.length} argomenti da ripassare`) }),
+        h("p", { class: "muted", text: what }),
+        h("p", { class: "small muted", text: "Pochi esercizi mescolati dalle tecniche più deboli. Se va bene il prossimo ripasso si allontana (1, 3, 7, 14, 30, 60 giorni), altrimenti torna domani." }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: tp.review_active ? "Riprendi il ripasso" : "Inizia il ripasso", onclick: () => reviewRun() }))));
+    }
+    if (n.kind === "done") {
+      out.push(h("div", { class: "card" }, h("p", { class: "eyebrow", text: "Il tuo percorso" }),
+        h("h2", { text: "Percorso completato" }),
+        h("p", { class: "muted", text: "Hai finito la serie di ogni argomento del programma: restano i ripassi, i temi d'esame e il materiale ufficiale." })));
+      return out;
+    }
+    const eyebrow = `Il tuo percorso · argomento ${n.no}/${n.of} · ${n.ref}`;
+    if (n.kind === "lesson") {
+      out.push(h("div", { class: "card" }, h("p", { class: "eyebrow", text: eyebrow + " · lezione" }),
+        h("h2", { text: n.title }),
+        h("p", { class: "muted", text: "Leggi la lezione e gli esempi svolti, poi parte la serie di esercizi per tecnica (micro-argomento)." }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Apri la lezione", onclick: () => go(topicHash(n.topic)) }),
+          h("button", { class: "btn quiet", text: "Lo so già: vai alla serie", onclick: () => startSeries(n.topic) }))));
+    } else {
+      out.push(h("div", { class: "card" }, h("p", { class: "eyebrow", text: eyebrow + " · serie di esercizi" }),
+        h("h2", { text: n.title }),
+        h("div", { class: "row" }, bar(n.progress), h("span", { class: "num small", text: `${n.passed}/${n.total} tecniche superate` })),
+        h("p", { class: "small muted", text: "Ogni tecnica chiede 1–3 risposte giuste di fila, secondo la difficoltà; le tecniche si alternano e una risposta sbagliata azzera la sua serie." }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Continua la serie", onclick: () => seriesRun(n.topic) }),
+          h("a", { class: "btn quiet", href: "#" + topicHash(n.topic), text: "Rivedi la lezione" }))));
+    }
+    return out;
+  }
+  async function startSeries(topic) {
+    const r = await call("path_start", { topic });
+    if (r.error) return toast(r.error, true);
+    seriesRun(topic);
+  }
+  async function seriesRun(topic) {
+    session = { series: topic, back: "oggi", title: "Serie" };
+    const ex = await call("series_next", { topic });
+    if (ex.error) return toast(ex.error, true);
+    if (!ex.token) { toast(ex.stage === "spaced" ? "Serie completata: l'argomento è in ripasso." : "Prima la lezione."); return go("oggi"); }
+    showExercise(ex);
+  }
+  async function reviewRun() {
+    session = { review: true, back: "oggi", title: "Ripasso" };
+    const ex = await call("review_next", {});
+    if (ex.error) return toast(ex.error, true);
+    if (ex.done) { toast("Ripasso di oggi finito."); return go("oggi"); }
+    showExercise(ex);
+  }
+  function guidedNote(g) {
+    if (!g || g.stale) return null;
+    if (g.kind === "series") {
+      let t;
+      if (g.finished) t = `Serie completata! L'argomento entra nel ripasso a intervalli: il primo è il ${itDate(g.due)}, e si apre la lezione successiva.`;
+      else if (g.passed_micro) t = `Tecnica superata ✓ — ${g.micro_title}.`;
+      else if (g.right) t = `Giusta: ${g.streak}/${g.need} di fila per «${g.micro_title}». La ritroverai più avanti nella serie.`;
+      else t = `Per «${g.micro_title}» la serie di risposte giuste riparte da zero: tornerà un esercizio nuovo di questa tecnica.`;
+      return h("div", { class: "stack" }, h("p", { class: "fb " + (g.right ? "ok" : "warn"), text: t }),
+        h("div", { class: "row" }, bar(g.progress, g.finished), h("span", { class: "num small", text: `serie ${pct(g.progress)}%` })));
+    }
+    if (g.done_topic) {
+      const t = g.avg >= 0.75 ? `Ripasso riuscito (${pct(g.avg)}%): il prossimo è il ${itDate(g.due)}.` : `Ripasso da rifare (${pct(g.avg)}%): torna domani.`;
+      return h("p", { class: "fb " + (g.avg >= 0.75 ? "ok" : "warn"), text: t });
+    }
+    return h("p", { class: "small muted", text: g.left ? `Restano ${g.left} esercizi nel ripasso di oggi.` : "" });
+  }
   function stat(big, small) { return h("div", { class: "stat" }, h("b", { text: big }), h("span", { text: small })); }
   function followAdvice(a) {
     if (a.action === "paper") return paperIntro(a.source);
@@ -507,6 +575,7 @@
 
   // ------------------------------------------------------------ topics
   function statusChip(t) {
+    if (t.stage === "series") return h("span", { class: "chip", text: "serie" });
     if (t.mastered) return h("span", { class: "chip ok", text: "✓" });
     if (t.due_now) return h("span", { class: "chip warn", text: "ripasso" });
     if (!t.started) return h("span", { class: "chip plain", text: "nuovo" });
@@ -522,7 +591,38 @@
           h("span", { class: "m" }, statusChip(t), bar(t.mastery, t.mastered), h("span", { class: "num small", text: pct(t.mastery) + "%" })),
           h("span", { class: "s", text: t.title_en + (t.attempts ? ` · ${t.attempts} esercizi` : "") })))))));
   }
+  function pathCard(id) {
+    const pt = api("path_topic", { topic: id });
+    if (pt.error) return { card: null, locked: false };
+    if (!pt.unlocked) {
+      return { locked: true, card: h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Percorso guidato" }),
+        h("h2", { text: "Lezione ancora chiusa" }),
+        h("p", { class: "muted", text: "Si apre quando hai finito la serie di esercizi degli argomenti precedenti: così ogni lezione poggia su qualcosa di già allenato." }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Vai a dove eri", onclick: () => go("oggi") }),
+          h("button", { class: "btn quiet", text: "Apri comunque", onclick: async () => { await call("path_open", { topic: id }); route(); } }))) };
+    }
+    const micros = h("div", { class: "list" }, pt.micros.map((m) => h("div", { class: "item" },
+      h("span", { class: "t", text: m.title }),
+      h("span", { class: "m" }, m.passed ? h("span", { class: "chip ok", text: "✓" }) : h("span", { class: "chip plain num", text: `${m.streak}/${m.level} di fila` })))));
+    let head, actions;
+    if (pt.stage === "lesson") {
+      head = "Leggi la lezione e gli esempi, poi parte la serie di esercizi per tecnica.";
+      actions = h("div", { class: "row" }, h("button", { class: "btn quiet", text: "Lo so già: vai alla serie", onclick: () => startSeries(id) }));
+    } else if (pt.stage === "series") {
+      head = `Serie in corso: ${pt.passed}/${pt.total} tecniche superate.`;
+      actions = h("div", { class: "row" }, bar(pt.progress), h("button", { class: "btn", text: "Continua la serie", onclick: () => seriesRun(id) }));
+    } else {
+      head = `In ripasso a intervalli: ${pt.reviews} ripassi fatti, il prossimo ${pt.due_now ? "è oggi" : "il " + itDate(pt.due)}.`;
+      actions = pt.due_now ? h("div", { class: "row" }, h("button", { class: "btn", text: "Ripassa ora", onclick: () => reviewRun() })) : null;
+    }
+    return { locked: false, stage: pt.stage, card: h("section", { class: "card flat" },
+      h("p", { class: "eyebrow", text: "Percorso guidato · progresso (separato dalla padronanza)" }), h("p", { text: head }), actions, micros) };
+  }
   function viewTopic(id) {
+    const pc = pathCard(id);
+    if (pc.locked) {
+      return show(h("button", { class: "back", text: "← Argomenti", onclick: () => go("argomenti") }), pc.card);
+    }
     const les = api("lesson", { topic: id });
     if (les.error) { toast(les.error, true); return go("argomenti"); }
     ov = api("overview");
@@ -536,6 +636,7 @@
         les.prereqs.length ? h("p", { class: "small muted" }, "Prerequisiti: ", les.prereqs.map((p, i) => [i ? ", " : "", h("a", { href: "#" + topicHash(p.id), text: p.title })])) : null,
         h("div", { class: "row" }, h("button", { class: "btn", text: "Esercitati", onclick: () => practice(id) }),
           les.official ? h("button", { class: "btn ghost", text: `Esercizi ufficiali (${les.official})`, onclick: () => officialTopic(id) }) : null))];
+    if (pc.card) nodes.push(pc.card);
     nodes.push(h("section", { class: "card" }, h("h2", { text: "Lezione" }),
       les.sections.map((s, i) => h("details", { class: "lesson", open: i === 0 }, h("summary", { text: s.head }), rich(s.body)))));
     if (les.examples.length) {
@@ -544,9 +645,14 @@
           h("div", { class: "prompt sheet" }, rich(ex.prompt)),
           h("details", null, h("summary", { text: "Soluzione" }), steps(ex.solution), h("p", { class: "plabel", text: "Risposta" }), rich(ex.answer))))));
     }
-    nodes.push(h("section", { class: "card flat" }, h("h3", { text: "Tipi di esercizio" }),
+    nodes.push(h("section", { class: "card flat gens" }, h("h3", { text: "Tipi di esercizio" }),
       h("div", { class: "list" }, les.gens.map((g) => h("button", { class: "item", onclick: () => practice(id, g.key) },
         h("span", { class: "t", text: g.title }), h("span", { class: "m" }, h("span", { class: "chip plain", text: "prova" })))))));
+    if (pc.stage === "lesson") {
+      nodes.push(h("section", { class: "card" }, h("h3", { text: "Finito di leggere?" }),
+        h("p", { class: "muted", text: "La serie di esercizi parte da qui: una tecnica alla volta, mescolate." }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Ho finito la lezione: inizia la serie", onclick: () => startSeries(id) }))));
+    }
     if (id === "ai") nodes.push(aiDemoCard());
     show(...nodes);
   }
@@ -818,9 +924,12 @@
     const s = session || {};
     const head = h("div", { class: "row between" },
       h("button", { class: "back", text: "← Indietro", onclick: () => go(s.back || "oggi") }),
-      s.queue ? h("span", { class: "chip plain num", text: `${s.pos + 1}/${s.queue.length}` }) : h("span", { class: "chip plain", text: ex.kind.replace(/^bank:/, "ufficiale · ") }));
+      s.queue ? h("span", { class: "chip plain num", text: `${s.pos + 1}/${s.queue.length}` })
+        : ex.series ? h("span", { class: "chip plain num", text: `di fila ${ex.series.streak}/${ex.series.level}` })
+        : ex.review ? h("span", { class: "chip plain num", text: `${ex.review.done + 1}/${ex.review.total}` })
+        : h("span", { class: "chip plain", text: ex.kind.replace(/^bank:/, "ufficiale · ") }));
     const card = h("section", { class: "card" },
-      h("p", { class: "eyebrow", text: (s.title ? s.title + " · " : "") + ex.topic_title }),
+      h("p", { class: "eyebrow", text: (s.title ? s.title + " · " : "") + ex.topic_title + (ex.series ? " · " + ex.series.micro_title : ex.review ? " · " + ex.review.micro_title : "") }),
       h("div", { class: "prompt sheet" }, rich(ex.prompt)));
     const result = h("div", { class: "stack" });
     const parts = ex.parts.map((p) => partCard(ex, p, result));
@@ -878,12 +987,18 @@
   function showFinish(ex, f, result) {
     const s = session || {};
     const good = f.score >= 0.999;
-    const nextBtn = h("button", { class: "btn", text: s.queue ? (s.pos + 1 < s.queue.length ? "Prossimo" : "Fine") : "Prossimo esercizio", onclick: () => {
-      if (s.queue) { s.pos++; nextInQueue(); } else practice(s.topic || ex.topic, s.gen);
+    const g = f.guided;
+    const guidedEnd = g && ((g.kind === "series" && g.finished) || (g.kind === "review" && !g.left));
+    const nextBtn = h("button", { class: "btn", text: guidedEnd ? "Torna a Oggi" : s.queue ? (s.pos + 1 < s.queue.length ? "Prossimo" : "Fine") : "Prossimo esercizio", onclick: () => {
+      if (guidedEnd) go("oggi");
+      else if (s.series) seriesRun(s.series);
+      else if (s.review) reviewRun();
+      else if (s.queue) { s.pos++; nextInQueue(); } else practice(s.topic || ex.topic, s.gen);
     } });
     result.replaceChildren(h("section", { class: "card" },
       h("div", { class: "row between" }, h("h2", { text: f.self_assessed ? "Autovalutazione registrata" : good ? "Tutto giusto" : `Punteggio ${pct(f.score)}%` }),
         h("span", { class: "chip " + (good ? "ok" : f.score > 0 ? "warn" : "bad"), text: pct(f.score) + "%" })),
+      guidedNote(g),
       h("div", { class: "row" }, h("span", { class: "small", text: f.topic_title }), bar(f.mastery, f.mastered), h("span", { class: "num small", text: `padronanza ${pct(f.mastery)}%` + (f.mastered ? " · ✓ padroneggiato" : "") })),
       f.self_assessed ? null : h("details", { open: f.open_solution }, h("summary", { text: "Soluzione passo per passo" }), steps(f.solution)),
       f.self_assessed ? null : h("div", { class: "stack" }, h("p", { class: "plabel", text: "Risposta corretta" }), rich(f.answer_text)),

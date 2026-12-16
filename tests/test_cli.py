@@ -267,3 +267,52 @@ def test_proofs_list(tmp_path):
     app.command("proofs 7")
     out = buf.getvalue()
     assert "F07-E13" in out and "50%" in out
+
+
+class PathScript:
+    """Answers the series exercises correctly by looking at the stored current exercise."""
+
+    def __init__(self, app_ref, head):
+        self.app_ref, self.head, self.part = app_ref, list(head), 0
+
+    def __call__(self, label):
+        from gal import study
+        if self.head:
+            return self.head.pop(0)
+        app = self.app_ref[0]
+        if label.startswith("Invio: prossimo esercizio della serie"):
+            self.part = 0
+            return ""
+        if label.startswith("Iniziare") or label.startswith("Hai finito"):
+            return ""
+        for tid, rec in app.prof.guided.items():
+            cur = isinstance(rec, dict) and (rec.get("series") or {}).get("current")
+            if cur:
+                ex = study.build(cur)
+                p = ex.parts[min(self.part, len(ex.parts) - 1)]
+                self.part = (self.part + 1) % len(ex.parts)
+                return p.answer.typed()
+        return "quit"
+
+
+def test_today_runs_the_guided_path(tmp_path):
+    from gal import study
+    buf = io.StringIO()
+    con = Console(file=buf, width=120, color_system=None)
+    ref = []
+    s = PathScript(ref, ["oggi", "so"])
+    app = App(Profile.load(tmp_path / "p.json"), console=con, ask=s, rng=random.Random(0))
+    ref.append(app)
+    app.run()
+    out = buf.getvalue()
+    assert "Argomento 1/" in out and "Serie completata!" in out
+    assert study.stage(app.prof, "vectors") == "spaced"
+    again = Profile.load(tmp_path / "p.json")
+    assert study.stage(again, "vectors") == "spaced"
+
+
+def test_path_table(tmp_path):
+    app, buf, _ = make_app(["percorso", "quit"], tmp_path)
+    app.run()
+    out = buf.getvalue()
+    assert "▶ lezione" in out and "chiusa" in out

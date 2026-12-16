@@ -28,15 +28,32 @@ const URL = process.env.SITE_URL;
       if (!/\bok\b/.test(await part.locator('.fb').first().getAttribute('class'))) fails.push(label + ' ' + p.widget.type);
     }
   }
+  // the guided path: «Oggi» → "Lo so già" → the series of the first topic until it is finished
+  const path = {};
+  await page.locator('button', { hasText: 'Lo so già' }).first().click();
+  for (let k = 0; k < 12; k++) {
+    await page.waitForSelector('[data-part]');
+    await answerOnScreen('serie');
+    await page.locator('.card .fb').last().waitFor();
+    if (await page.locator('button', { hasText: 'Torna a Oggi' }).count()) { path.finished = (await page.locator('text=Serie completata').count()) > 0; break; }
+    const tok = await page.evaluate(() => window.GAL.current.token);
+    await page.locator('button', { hasText: 'Prossimo esercizio' }).click();
+    await page.waitForFunction((t) => window.GAL.current && window.GAL.current.token !== t, tok);
+  }
+  await page.locator('button', { hasText: 'Torna a Oggi' }).click();
+  await page.waitForSelector('text=Il tuo percorso');
+  path.next = await page.locator('.card', { hasText: 'Il tuo percorso' }).first().innerText();
+  await page.screenshot({ path: (process.env.OUT_DIR || '.') + '/oggi.png' });
   // one exercise of each kind of answer widget, from the generators
   for (const [t, g] of [['determinant', 'det'], ['inverse', 'inverse'], ['systems', 'solve'], ['bases', 'dim_span'],
                         ['cart_param', 'param_to_cart'], ['eigen', 'charpoly'], ['eigen', 'eigenvalues'], ['affine', 'line_line'],
                         ['orthogonality', 'unit'], ['gram_schmidt', 'gs'], ['inverse', 'invertible']]) {
     await page.evaluate(() => window.GAL.go('oggi'));
     await page.evaluate((h) => window.GAL.go(h), 't-' + t.replace(/_/g, '-'));
+    if (await page.locator('button', { hasText: 'Apri comunque' }).count()) await page.locator('button', { hasText: 'Apri comunque' }).click();
     await page.waitForSelector('text=Tipi di esercizio');
     const gens = await page.evaluate((t) => window.GAL.api('lesson', { topic: t }).gens.map(x => x.key), t);
-    await page.locator('section.card.flat .list .item').nth(gens.indexOf(g)).click();
+    await page.locator('section.gens .list .item').nth(gens.indexOf(g)).click();
     await page.waitForSelector('[data-part]');
     await answerOnScreen(t + '/' + g);
   }
@@ -88,6 +105,6 @@ const URL = process.env.SITE_URL;
   await page.waitForSelector('#toast:not([hidden])');
   const toast = await page.locator('#toast').innerText();
   await page.waitForTimeout(3500);          // the debounced save reaches the terminal's profile
-  console.log(JSON.stringify({ fails, errors, paper, mock, toast, file }));
+  console.log(JSON.stringify({ fails, errors, paper, mock, toast, file, path }));
   await browser.close();
 })().catch((e) => { console.log(JSON.stringify({ crash: String(e).slice(0, 800) })); process.exit(1); });

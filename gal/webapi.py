@@ -98,7 +98,12 @@ def _topic_row(prof: Profile, t, today: date) -> dict:
     return {"id": t.id, "ref": t.ref, "title": t.title_it, "title_en": t.title, "chapter": t.chapter,
             "extra": t.extra, "mastery": st.mastery, "attempts": st.attempts, "correct": st.correct,
             "mastered": st.mastered, "started": st.started, "lesson_seen": st.lesson_seen,
-            "due": st.due, "due_now": st.is_due(today)}
+            "due": st.due, "due_now": st.is_due(today), "stage": _stage(prof, t.id)}
+
+
+def _stage(prof: Profile, tid: str) -> str:
+    from .study import stage
+    return stage(prof, tid)
 
 
 class _Run:
@@ -108,6 +113,7 @@ class _Run:
         self.ex, self.topic, self.source, self.item_id = ex, topic, source, item_id
         self.results: list[dict | None] = [None] * len(ex.parts)
         self.finished: dict | None = None
+        self.guided: dict | None = None     # {"kind": "series", "topic", "cur"} | {"kind": "review", "k", "cur"}
 
 
 # ------------------------------------------------------------------ session
@@ -296,13 +302,106 @@ class Session:
                         "mastery": st.mastery, "mastered": st.mastered,
                         "topic": run.topic, "topic_title": BY_ID[run.topic].title_it if run.topic in BY_ID else "",
                         "changed": True}
+        if run.guided:
+            run.finished["guided"] = self._guided_result(run.guided, score)
         return run.finished
+
+    def _guided_result(self, g: dict, score: float) -> dict:
+        from . import study
+        from .micro import BY_MICRO
+        today = self.day()
+        if g["kind"] == "series":
+            out = study.series_answer(self.prof, g["topic"], score, today, g["cur"])
+            m = BY_MICRO.get(out.get("micro") or "")
+            out.update(kind="series", topic=g["topic"], micro_title=m.title if m else "", right=score >= study.PASS)
+            return out
+        out = study.review_answer(self.prof, g["k"], score, today, g["cur"])
+        out.update(kind="review", right=score >= study.PASS)
+        return out
 
     def review(self, args=None) -> dict:
         today = self.day()
         due = sorted((t for t in TOPICS if self.prof.stats(t.id).is_due(today)),
                      key=lambda t: self.prof.stats(t.id).mastery)
         return {"topics": [{"id": t.id, "title": t.title_it, "mastery": self.prof.stats(t.id).mastery} for t in due]}
+
+    # ---------------------------------------------------------- guided path (gal/study.py)
+    def today_path(self, args=None) -> dict:
+        """«Oggi»: where to resume, today's reviews, and the path topic by topic (progress and
+        mastery side by side, never mixed)."""
+        from . import study
+        today = self.day()
+        sess = self.prof.guided.get("_review")
+        active = None
+        if isinstance(sess, dict) and sess.get("date") == today.isoformat() and study.review_next(sess) is not None:
+            active = {"done": sum(1 for i in sess["items"] if i.get("score") is not None), "total": len(sess["items"])}
+        nxt = study.path_next(self.prof, today)
+        nxt["reviews"] = [{"id": t, "title": BY_ID[t].title_it} for t in nxt["reviews"]]
+        return {"next": nxt, "review_active": active, "topics": study.overview(self.prof, today),
+                "pass": study.PASS, "review_days": study.REVIEW_DAYS}
+
+    def path_topic(self, args) -> dict:
+        from . import study
+        tid = args.get("topic", "")
+        if tid not in BY_ID:
+            raise ApiError("argomento sconosciuto")
+        row = next(r for r in study.overview(self.prof, self.day()) if r["topic"] == tid)
+        return {**row, "micros": study.micro_rows(self.prof, tid)}
+
+    def path_start(self, args) -> dict:
+        """Lesson finished, or "Lo so già": the topic's series starts."""
+        from . import study
+        tid = args.get("topic", "")
+        if tid not in BY_ID:
+            raise ApiError("argomento sconosciuto")
+        study.start_series(self.prof, tid, self.day())
+        return {"topic": tid, "stage": study.stage(self.prof, tid), "changed": True}
+
+    def path_open(self, args) -> dict:
+        """«Apri comunque»: a lesson still locked by the path is opened on purpose."""
+        from . import study
+        tid = args.get("topic", "")
+        if tid not in BY_ID:
+            raise ApiError("argomento sconosciuto")
+        study.open_anyway(self.prof, tid)
+        return {"topic": tid, "changed": True}
+
+    def series_next(self, args) -> dict:
+        """The current exercise of a topic's series (the same one after a reload)."""
+        from . import study
+        from .micro import BY_MICRO, MICROS
+        tid = args.get("topic", "")
+        if tid not in BY_ID:
+            raise ApiError("argomento sconosciuto")
+        cur = study.series_current(self.prof, tid, self.rng)
+        if cur is None:
+            return {"stage": study.stage(self.prof, tid), "topic": tid}
+        out = self._start(study.build(cur), tid, "series")
+        self.runs[out["token"]].guided = {"kind": "series", "topic": tid, "cur": dict(cur)}
+        s = self.prof.guided[tid]["series"]
+        m = BY_MICRO[cur["micro"]]
+        out["series"] = {"micro": m.id, "micro_title": m.title, "level": m.level,
+                         "streak": min(s["streak"].get(m.id, 0), m.level), "progress": study.series_progress(s, tid),
+                         "passed": len(s["passed"]), "total": len(MICROS.get(tid, []))}
+        out["changed"] = True
+        return out
+
+    def review_next(self, args=None) -> dict:
+        """The next exercise of today's spaced review ({"done": true} when there is none)."""
+        from . import study
+        from .micro import BY_MICRO
+        sess = study.review_session(self.prof, self.day(), self.rng)
+        k = study.review_next(sess) if sess else None
+        if k is None:
+            return {"done": True, "changed": bool(sess)}
+        it = sess["items"][k]
+        cur = {f: it[f] for f in ("micro", "gen", "seed")}
+        out = self._start(study.build(cur), it["topic"], "review")
+        self.runs[out["token"]].guided = {"kind": "review", "k": k, "cur": cur}
+        out["review"] = {"pos": k + 1, "total": len(sess["items"]), "micro_title": BY_MICRO[it["micro"]].title,
+                         "done": sum(1 for i in sess["items"] if i.get("score") is not None)}
+        out["changed"] = True
+        return out
 
     # ---------------------------------------------------------- official material
     def sources(self, args=None) -> dict:
@@ -771,7 +870,8 @@ def _points(txt: str) -> tuple[float, float]:
 
 # ------------------------------------------------------------------ entry points for the page
 SESSION: Session | None = None
-PUBLIC = {"overview", "lesson", "exercise", "item", "answer", "skip", "reveal", "typed", "review",
+PUBLIC = {"today_path", "path_topic", "path_start", "path_open", "series_next", "review_next",
+          "overview", "lesson", "exercise", "item", "answer", "skip", "reveal", "typed", "review",
           "sources", "source", "official", "quiz_drill", "proofs", "papers", "exam_info", "paper_start",
           "validate", "paper_submit", "paper_grade", "mock_start", "mock_submit", "plan", "set_exam_date",
           "stats", "past_add", "past_remove", "ai_demo", "profile_json", "export_profile",

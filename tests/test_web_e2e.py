@@ -47,6 +47,7 @@ def test_site_in_a_real_browser(tmp_path, monkeypatch):
     assert not res["fails"] and not res["errors"], res
     assert "/16" in res["paper"] or "/32" in res["paper"]
     assert res["mock"].endswith("/30") and "Niente di nuovo" in res["toast"]
+    assert res["path"]["finished"] and "Rette e piani" in res["path"]["next"], res["path"]
     exported = json.loads(Path(res["file"]).read_text(encoding="utf-8"))
     assert exported["app"] == "gal-trainer" and len(exported["past_exams"]) == 1 and len(exported["exams"]) == 1
     terminal = Profile.load(ppath)                    # the browser's progress reached the terminal profile

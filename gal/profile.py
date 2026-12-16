@@ -106,6 +106,8 @@ class Profile:
     plan: list[dict] = field(default_factory=list)        # scheduled timed papers [{date, paper, done}]
     exam_date_t: str = ""      # when exam_date was last set (ISO datetime), for sync merges
     plan_t: str = ""           # when the plan was last (re)built
+    guided: dict = field(default_factory=dict)            # guided path (gal/study.py): progress, not mastery
+    guided_t: str = ""         # when the guided path last changed
     path: Path | None = None
 
     # ------------------------------------------------------------ persistence
@@ -141,6 +143,8 @@ class Profile:
         p.plan = list(raw.get("plan", []))
         p.exam_date_t = raw.get("exam_date_t", "")
         p.plan_t = raw.get("plan_t", "")
+        p.guided = dict(raw.get("guided", {})) if isinstance(raw.get("guided", {}), dict) else {}
+        p.guided_t = raw.get("guided_t", "")
         return p
 
     def to_dict(self, history_keep: int = 0) -> dict:
@@ -150,7 +154,8 @@ class Profile:
         return {"version": 1, "topics": {k: asdict(v) for k, v in self.topics.items()},
                 "exams": self.exams, "history": self.history[-keep:], "exam_date": self.exam_date,
                 "bank": self.bank, "past_exams": self.past_exams, "plan": self.plan,
-                "exam_date_t": self.exam_date_t, "plan_t": self.plan_t}
+                "exam_date_t": self.exam_date_t, "plan_t": self.plan_t,
+                "guided": self.guided, "guided_t": self.guided_t}
 
     def save(self) -> None:
         if self.path is None:
@@ -255,9 +260,10 @@ class Profile:
         • official items: best score = max, attempts = max, last = latest;
         • history, mock exams, past papers: union without duplicates;
         • plan: the more recently built plan, plus every session done on either side;
-        • exam date: the one set most recently."""
+        • exam date: the one set most recently;
+        • guided path: progress only moves forward (study.merge_path)."""
         rep = {"argomenti aggiornati": 0, "esercizi aggiunti": 0, "esercizi ufficiali": 0,
-               "simulazioni": 0, "temi passati": 0, "sessioni del piano": 0}
+               "simulazioni": 0, "temi passati": 0, "sessioni del piano": 0, "percorso": 0}
         mine_keys = {_hkey(e) for e in self.history}
         theirs_keys = {_hkey(e) for e in other.history}
         # a history only reaches back so far (it is shortened when saved): an older entry missing
@@ -321,6 +327,9 @@ class Profile:
                     rep[what] += 1
             mine.sort(key=lambda e: e.get("recorded") or e.get("taken") or e.get("date") or "")
         rep["sessioni del piano"] = self._merge_plan(other)
+        from .study import merge_path
+        rep["percorso"] = merge_path(self.guided, other.guided, self.guided_t, other.guided_t)
+        self.guided_t = max(self.guided_t, other.guided_t)
         if other.exam_date_t > self.exam_date_t or (not self.exam_date_t and not other.exam_date_t
                                                      and self.exam_date == DEFAULT_EXAM_DATE):
             if other.exam_date != self.exam_date:

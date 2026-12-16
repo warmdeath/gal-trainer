@@ -35,10 +35,14 @@ OFFICIAL_SHARE = 0.3   # in 'practice', share of exercises taken from the offici
 BANNER = """\
 GAL trainer — Geometria e Algebra Lineare (Politecnico di Milano)
 Dispense del corso: Note_GAL26.pdf. Aritmetica esatta: scrivi frazioni come -3/2, radici come sqrt(2).
-Scrivi 'aiuto' per i comandi, 'prossimo' per lasciar scegliere al trainer."""
+Scrivi 'oggi' per riprendere il percorso da dove eri, 'aiuto' per tutti i comandi."""
 
 HELP = """\
 Comandi (tra parentesi il nome inglese, che funziona ugualmente)
+  oggi (today)             riprendi il percorso guidato da dove eri: ripasso del giorno, poi
+                           lezione → serie di esercizi per tecnica → ripasso a 1/3/7/14/30/60 giorni
+  percorso (path)          il percorso argomento per argomento: progresso e, a parte, padronanza
+  serie <arg> (series)     la serie di esercizi di un argomento ('lo so già': salta la lezione)
   prossimo (next)          il trainer sceglie cosa studiare (ripasso a intervalli + ordine del corso)
   argomenti (topics)       tutti gli argomenti con la tua padronanza (mastery)
   impara <arg> (learn)     lezione + esempi svolti, poi esercizi
@@ -179,6 +183,18 @@ class App:
             return False
         if cmd in ("help", "h", "?", "aiuto", "comandi"):
             self.out(HELP)
+        elif cmd in ("oggi", "today"):
+            self.today()
+        elif cmd in ("percorso", "path"):
+            self.show_path()
+        elif cmd in ("serie", "series"):
+            t = self._topic_arg(arg)
+            if t:
+                from . import study
+                if study.stage(self.prof, t.id) == "lesson":
+                    study.start_series(self.prof, t.id, date.today())
+                    self.prof.save()
+                self.series(t)
         elif cmd in ("topics", "list", "ls", "argomenti"):
             self.show_topics()
         elif cmd in ("learn", "lesson", "l", "impara", "lezione"):
@@ -358,8 +374,135 @@ class App:
                            title="Soluzione", border_style="green"))
         self.prof.mark_lesson(t.id)
         self.prof.save()
+        from . import study
+        if study.stage(self.prof, t.id) == "lesson":
+            if self.ask("Hai finito la lezione: iniziare la serie di esercizi del percorso? [S/n] ").strip().lower() \
+                    not in NO_WORDS | QUIT:
+                study.start_series(self.prof, t.id, date.today())
+                self.prof.save()
+                self.series(t)
+            return
         if self.ask("Iniziare gli esercizi su questo argomento? [S/n] ").strip().lower() not in NO_WORDS | QUIT:
             self.practice(t)
+
+    # ------------------------------------------------------------ guided path (gal/study.py)
+    def today(self) -> None:
+        """«Oggi»: today's spaced review first, then the path from where the student left."""
+        from . import study
+        d = date.today()
+        nxt = study.path_next(self.prof, d)
+        sess = self.prof.guided.get("_review")
+        active = isinstance(sess, dict) and sess.get("date") == d.isoformat() and study.review_next(sess) is not None
+        if nxt["reviews"] or active:
+            names = ", ".join(BY_ID[t].title_it for t in nxt["reviews"]) or "in corso"
+            self.out(Panel(Text(f"Da ripassare oggi: {names}.\nPochi esercizi mescolati dalle tecniche più deboli: "
+                                "se vanno bene il prossimo ripasso si allontana (1, 3, 7, 14, 30, 60 giorni), "
+                                "altrimenti torna domani."), title="Ripasso a intervalli (spaced review)",
+                           border_style="cyan"))
+            if self.ask("Iniziare il ripasso? [S/n] ").strip().lower() in NO_WORDS | QUIT:
+                return
+            if not self.path_review():
+                return
+            nxt = study.path_next(self.prof, d)
+        if nxt["kind"] == "done":
+            self.out("Percorso completato: hai finito la serie di ogni argomento. Restano i ripassi, i temi "
+                     "d'esame ('piano') e il materiale ufficiale ('fogli').", "green")
+            return
+        t = BY_ID[nxt["topic"]]
+        head = f"Argomento {nxt['no']}/{nxt['of']} · {t.ref} {t.title_it}"
+        if nxt["kind"] == "lesson":
+            self.out(Panel(Text("Prima la lezione con gli esempi svolti, poi la serie di esercizi per tecnica "
+                                "(micro-argomento)."), title=head + " · lezione", border_style="cyan"))
+            a = self.ask("Invio: apri la lezione · 'so': lo so già, vai alla serie · q: esci ").strip().lower()
+            if a in QUIT:
+                return
+            if a in ("so", "lo so", "lo so già", "skip", "salta"):
+                study.start_series(self.prof, t.id, d)
+                self.prof.save()
+                self.series(t)
+            else:
+                self.learn(t)
+            return
+        self.out(Panel(Text(f"{bar(nxt['progress'])} {nxt['passed']}/{nxt['total']} tecniche superate.\n"
+                            "Ogni tecnica chiede 1–3 risposte giuste di fila, secondo la difficoltà; le tecniche "
+                            "si alternano e una risposta sbagliata azzera la sua serie."),
+                       title=head + " · serie di esercizi", border_style="cyan"))
+        self.series(t)
+
+    def series(self, t: Topic) -> None:
+        from . import study
+        from .micro import BY_MICRO
+        d = date.today()
+        n = 0
+        while study.stage(self.prof, t.id) == "series":
+            cur = study.series_current(self.prof, t.id, self.rng)
+            m = BY_MICRO[cur["micro"]]
+            s = self.prof.guided[t.id]["series"]
+            n += 1
+            self.out(f"Serie · {m.title} · di fila {min(s['streak'].get(m.id, 0), m.level)}/{m.level}", "dim")
+            score = self.solve_exercise(study.build(cur), t, number=n)
+            if score is None:
+                self.prof.save()
+                return
+            r = study.series_answer(self.prof, t.id, score, d, cur)
+            self.prof.save()
+            if r.get("finished"):
+                self.out(f"Serie completata! '{t.title_it}' entra nel ripasso a intervalli (primo ripasso il "
+                         f"{r['due']}) e si apre l'argomento successivo: scrivi 'oggi'.", "green")
+                return
+            if r.get("passed_micro"):
+                self.out(f"Tecnica superata ✓ — {m.title}.", "green")
+            elif score >= study.PASS:
+                self.out(f"Giusta: {r['streak']}/{r['need']} di fila per '{m.title}'.", "cyan")
+            else:
+                self.out(f"Per '{m.title}' la serie riparte da zero: tornerà un esercizio nuovo.", "yellow")
+            self.out(f"Serie {bar(r['progress'])} {r['progress']:.0%}", "cyan")
+            if self.ask("Invio: prossimo esercizio della serie, q: esci ").strip().lower() in QUIT:
+                return
+
+    def path_review(self) -> bool:
+        """Today's review session; False if the student quit."""
+        from . import study
+        d = date.today()
+        sess = study.review_session(self.prof, d, self.rng)
+        self.prof.save()
+        while sess is not None:
+            k = study.review_next(sess)
+            if k is None:
+                self.out("Ripasso di oggi finito.", "green")
+                return True
+            it = sess["items"][k]
+            cur = {f: it[f] for f in ("micro", "gen", "seed")}
+            t = BY_ID[it["topic"]]
+            score = self.solve_exercise(study.build(cur), t, number=k + 1)
+            if score is None:
+                return False
+            r = study.review_answer(self.prof, k, score, d, cur)
+            self.prof.save()
+            if r.get("done_topic"):
+                if r["avg"] >= study.PASS:
+                    self.out(f"Ripasso di '{t.title_it}' riuscito ({r['avg']:.0%}): il prossimo è il {r['due']}.", "green")
+                else:
+                    self.out(f"Ripasso di '{t.title_it}' da rifare ({r['avg']:.0%}): torna domani.", "yellow")
+        return True
+
+    def show_path(self) -> None:
+        from . import study
+        tab = Table(title="Percorso guidato: progresso (lezione → serie → ripasso) e, a parte, padronanza")
+        for c in ("#", "argomento", "fase", "serie", "prossimo ripasso", "padronanza"):
+            tab.add_column(c, no_wrap=c != "argomento")
+        names = {"lesson": "lezione", "series": "serie", "spaced": "ripasso"}
+        nxt = study.path_next(self.prof, date.today())
+        for k, r in enumerate(study.overview(self.prof, date.today()), 1):
+            fase = names[r["stage"]] if r["unlocked"] else "chiusa"
+            if r["topic"] == nxt.get("topic"):
+                fase = "▶ " + fase
+            serie = f"{r['passed']}/{r['total']}" if r["stage"] != "lesson" else ""
+            due = (r["due"] or "") + (" (oggi)" if r["due_now"] else "")
+            tab.add_row(str(k), f"{r['ref']} {r['title']}" + (" (extra)" if r["extra"] else ""), fase, serie, due,
+                        f"{bar(r['mastery'], 8)} {r['mastery']:4.0%}")
+        self.out(tab)
+        self.out("Il progresso avanza solo finendo lezioni e serie; la padronanza misura come vanno gli esercizi.", "dim")
 
     def _pause(self, label="Invio: continua, q: esci ") -> bool:
         return self.ask(label).strip().lower() in QUIT
