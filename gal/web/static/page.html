@@ -3,7 +3,7 @@
 <meta name="description" content="Allenatore per Geometria e Algebra Lineare (Politecnico di Milano): lezioni, esercizi corretti, temi d'esame a tempo, piano di studio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+Math&display=swap">
 <style>
 /* Layout: a squared-paper notebook (quaderno a quadretti). Calm chrome, one reading column,
    the exercise itself on squared paper; blue pencil for actions, red pencil for mistakes;
@@ -144,6 +144,12 @@ body.exam-mode .tabs, .tabs[hidden], [hidden] { display: none !important; }
 .steps { display: grid; gap: 10px; }
 .step { border-left: 3px solid var(--blue-soft); padding-left: 10px; min-width: 0; }
 details > summary { cursor: pointer; font-weight: 700; color: var(--blue); padding: 4px 0; }
+.tex.block { display: block; overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 6px 0; }
+/* a font with an OpenType MATH table: brackets and braces stretch around matrices and systems */
+.tex math { font-family: "Noto Sans Math", math; font-size: 1.08em; }
+.tex.block math { font-size: 1.12em; }
+.texline { overflow-x: auto; overflow-y: hidden; }
+.fb .texline { display: block; margin: 4px 0; }
 details.effort > summary { color: var(--ink); font-weight: 400; }
 details.effort > summary b { font-family: var(--f-display); font-size: 1.15rem; }
 details.effort ul { margin: 0; padding-left: 20px; }

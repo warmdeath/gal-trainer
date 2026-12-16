@@ -68,10 +68,39 @@
   const ART = /[⎡⎢⎣⎤⎥⎦⎧⎨⎩⎪]/;
   const isMath = (l) => ART.test(l) || /^ {3,}\S/.test(l);
   const ascii = (l) => l.replace(/[⎡⎢⎣]/g, "[").replace(/[⎤⎥⎦]/g, "]").replace(/⎧/g, "/").replace(/⎨/g, "{").replace(/⎩/g, "\\").replace(/⎪/g, "|");
+  // formulas: the engine sends LaTeX between \( \) and \[ \] once KaTeX is loaded (set_math)
+  const TEX = /\\\((.+?)\\\)|\\\[(.+?)\\\]/g;
+  const hasTex = (l) => /\\[(\[]/.test(l);
+  function texEl(src, display) {
+    const el = h(display ? "div" : "span", { class: display ? "tex block" : "tex" });
+    try { window.katex.render(src, el, { output: "mathml", displayMode: display, throwOnError: true, strict: "ignore" }); }
+    catch { el.replaceChildren(h("code", { text: src })); }
+    return el;
+  }
+  function texLine(line, tag = "p") {          // one line: text and \( \) / \[ \] segments
+    const t = line.trim();
+    const whole = /^\\\[(.+)\\\]$/.exec(t);
+    if (whole && !t.slice(2, -2).includes("\\]")) return texEl(whole[1], true);
+    const el = h(tag, { class: "texline" });
+    let last = 0;
+    for (const m of t.matchAll(TEX)) {
+      if (m.index > last) el.append(t.slice(last, m.index));
+      el.append(texEl(m[1] ?? m[2], m[2] != null));
+      last = m.index + m[0].length;
+    }
+    if (last < t.length) el.append(t.slice(last));
+    return el;
+  }
+  function inline(text) {                      // a short message (feedback): text with formulas
+    const s = String(text ?? "");
+    if (!window.katex || !hasTex(s)) return s;
+    return s.split("\n").filter((l) => l.trim()).map((l) => texLine(l, "span"));
+  }
   function rich(text) {
     const box = h("div", { class: "prose" });
     const lines = String(text ?? "").split("\n");
     for (let i = 0; i < lines.length;) {
+      if (window.katex && hasTex(lines[i])) { box.append(texLine(lines[i++])); continue; }
       if (isMath(lines[i])) {
         const block = [];
         while (i < lines.length && isMath(lines[i])) block.push(ascii(lines[i++]));
@@ -98,9 +127,10 @@
     await nextFrame();
     try { return api(name, args); } finally { b.hidden = true; }
   }
-  function loadScript(src) {
+  function loadScript(src, integrity) {
     return new Promise((ok, fail) => {
       const s = document.createElement("script");
+      if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; }
       s.src = src; s.onload = ok; s.onerror = () => fail(new Error("non riesco a caricare " + src));
       document.head.append(s);
     });
@@ -255,6 +285,7 @@
       bootStep(1);
       await loadScript("gal-bundle.js");
       const RT = window.GAL_RUNTIME || { mode: "bundled" };
+      const katexReady = RT.katex ? loadScript(RT.katex.src, RT.katex.integrity).then(() => !!window.katex, () => false) : Promise.resolve(false);
       let base;
       bootStep(2);
       if (RT.mode === "device") {
@@ -283,6 +314,8 @@
       bootStep(4);
       ov = JSON.parse(mod.init(store.get(LS_PROFILE) || ""));
       if (ov.warning) toast(ov.warning, true);
+      // formulas typeset by KaTeX when it arrives within a few seconds; otherwise they stay as text
+      if (await Promise.race([katexReady, new Promise((ok) => setTimeout(() => ok(false), 8000))])) api("set_math", { on: true });
       bootStep(5);
       $("#tabs").hidden = false;
       window.addEventListener("hashchange", route);
@@ -967,7 +1000,7 @@
       if (r.parse_error) { fb.replaceChildren(h("p", { class: "fb warn", text: `Non riesco a leggerla: ${r.parse_error}. Formato: ${r.hint}` })); return; }
       w.disable(); actions.remove();
       const res = r.result;
-      fb.replaceChildren(h("p", { class: "fb " + (res.ok ? "ok" : "bad"), text: res.ok ? "✓ Giusto" + (res.msg ? " — " + res.msg : "") : (res.score > 0 ? `In parte (${pct(res.score)}%)` : "✗ Non è corretto") + (res.msg ? ". " + res.msg : "") }));
+      fb.replaceChildren(h("div", { class: "fb " + (res.ok ? "ok" : "bad") }, inline(res.ok ? "✓ Giusto" + (res.msg ? " — " + res.msg : "") : (res.score > 0 ? `In parte (${pct(res.score)}%)` : "✗ Non è corretto") + (res.msg ? ". " + res.msg : ""))));
       finish(r);
     };
     let actions;
@@ -993,7 +1026,7 @@
       h("button", { class: "btn quiet", text: "Salta", onclick: async () => {
         const r = await call("skip", { token: ex.token, part: p.index });
         w.disable(); actions.remove();
-        fb.replaceChildren(h("p", { class: "fb bad", text: r.result.msg }));
+        fb.replaceChildren(h("div", { class: "fb bad" }, inline(r.result.msg)));
         finish(r);
       } }),
       h("button", { class: "btn quiet sm", text: "?", "aria-label": "formato della risposta", onclick: () => { hint.hidden = !hint.hidden; } }));

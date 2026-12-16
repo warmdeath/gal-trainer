@@ -127,6 +127,7 @@ class Session:
         self.paper: dict | None = None
         self.mock: dict | None = None
         self.official_share = OFFICIAL_SHARE
+        self.math = False      # the page typesets LaTeX (KaTeX loaded): formulas come as \( \) / \[ \]
 
     # ---------------------------------------------------------- helpers
     def day(self) -> date:
@@ -324,6 +325,12 @@ class Session:
         due = sorted((t for t in TOPICS if self.prof.stats(t.id).is_due(today)),
                      key=lambda t: self.prof.stats(t.id).mastery)
         return {"topics": [{"id": t.id, "title": t.title_it, "mastery": self.prof.stats(t.id).mastery} for t in due]}
+
+    def set_math(self, args) -> dict:
+        """The page says whether it can typeset LaTeX; without KaTeX the formulas stay as text."""
+        self.math = bool(args.get("on"))
+        self.runs.clear()                  # exercises already built keep their old rendering: drop them
+        return {"math": self.math}
 
     # ---------------------------------------------------------- guided path (gal/study.py)
     def today_path(self, args=None) -> dict:
@@ -876,7 +883,7 @@ def _points(txt: str) -> tuple[float, float]:
 
 # ------------------------------------------------------------------ entry points for the page
 SESSION: Session | None = None
-PUBLIC = {"today_path", "path_topic", "path_start", "path_open", "series_next", "review_next",
+PUBLIC = {"set_math", "today_path", "path_topic", "path_start", "path_open", "series_next", "review_next",
           "overview", "lesson", "exercise", "item", "answer", "skip", "reveal", "typed", "review",
           "sources", "source", "official", "quiz_drill", "proofs", "papers", "exam_info", "paper_start",
           "validate", "paper_submit", "paper_grade", "mock_start", "mock_submit", "plan", "set_exam_date",
@@ -924,7 +931,9 @@ def call(name: str, args_json: str = "{}") -> str:
                 pass
         if name not in PUBLIC:
             raise ApiError(f"funzione sconosciuta '{name}'")
-        out = getattr(SESSION, name)(args)
+        from .core.fmt import latex_mode
+        with latex_mode(SESSION.math):
+            out = getattr(SESSION, name)(args)
         if _changed(out):              # the page saves the profile whenever this flag is set
             out["changed"] = True
     except ApiError as e:

@@ -98,8 +98,11 @@ def generic_value(bad: Sequence[Fraction]) -> Fraction:
 
 
 def fmt_pmatrix(pm: PMatrix, name: str = "A") -> str:
-    from .fmt import hcat
+    from .fmt import hcat, is_latex, tex_name, tex_text
     cells = [[pm.entry_text(i, j) for j in range(pm.n)] for i in range(pm.m)]
+    if is_latex():
+        body = r" \\ ".join(" & ".join(tex_text(c) for c in row) for row in cells)
+        return f"\\[{tex_name(name)} = \\begin{{bmatrix}}{body}\\end{{bmatrix}}\\]"
     w = [max(len(cells[i][j]) for i in range(pm.m)) for j in range(pm.n)]
     lines = []
     for i in range(pm.m):

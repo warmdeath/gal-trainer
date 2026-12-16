@@ -27,6 +27,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 import shutil
 import tarfile
 import urllib.request
@@ -39,6 +40,14 @@ PYODIDE_INTEGRITY = "sha512-TkYrUv9m8QmfImADKRmpwZulL48E0uUaBSO+dvRQKyAJc0qh9gu7
 PYODIDE_CDN = f"https://cdn.jsdelivr.net/npm/pyodide@{PYODIDE_VERSION}/"
 PYODIDE_FILES = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "pyodide-lock.json", "python_stdlib.zip"]
 DEVICE_FILES = ["pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]    # what the device supplies
+# KaTeX typesets the formulas (MathML output: no fonts or stylesheet needed). The local site ships
+# katex.min.js taken from the npm tarball (checked like Pyodide's); the claude.ai page loads the same
+# file from jsdelivr, pinned, with Subresource Integrity. Without it the page shows the text formulas.
+KATEX_VERSION = "0.19.1"
+KATEX_TARBALL = f"https://registry.npmjs.org/katex/-/katex-{KATEX_VERSION}.tgz"
+KATEX_INTEGRITY = "sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA=="
+KATEX_SRI = "sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE"   # of dist/katex.min.js
+KATEX_CDN = f"https://cdn.jsdelivr.net/npm/katex@{KATEX_VERSION}/dist/katex.min.js"
 STATIC = Path(__file__).resolve().parent / "static"
 PACKAGE = Path(__file__).resolve().parent.parent
 # not needed in the browser (terminal UI, PDF ingestion, this builder)
@@ -96,6 +105,34 @@ def fetch_pyodide(tarball: Path | None = None) -> Path:
     return cache
 
 
+def sri(data: bytes) -> str:
+    return "sha384-" + base64.b64encode(hashlib.sha384(data).digest()).decode("ascii")
+
+
+def fetch_katex(tarball: Path | None = None) -> Path:
+    """dist/katex.min.js in the local cache (from the npm registry, checked twice: the tarball's
+    integrity and the file's SRI hash that the claude.ai page also uses)."""
+    from ..profile import home_dir
+    path = home_dir() / f"katex-{KATEX_VERSION}" / "katex.min.js"
+    if path.exists() and sri(path.read_bytes()) == KATEX_SRI:
+        return path
+    tarball = tarball or (Path(os.environ["GAL_KATEX_TARBALL"]) if os.environ.get("GAL_KATEX_TARBALL") else None)
+    if tarball is None:
+        with urllib.request.urlopen(KATEX_TARBALL, timeout=60) as r:
+            data = r.read()
+    else:
+        data = Path(tarball).read_bytes()
+    if integrity(data) != KATEX_INTEGRITY:
+        raise RuntimeError(f"il pacchetto non è katex-{KATEX_VERSION}.tgz del registro npm")
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        js = tar.extractfile(tar.getmember("package/dist/katex.min.js")).read()
+    if sri(js) != KATEX_SRI:
+        raise RuntimeError("katex.min.js non coincide con l'impronta attesa")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(js)
+    return path
+
+
 def build(out: Path, tarball: Path | None = None, runtime: str = "bundled") -> Path:
     """runtime 'bundled': Pyodide's files are part of the site (gal web, any static host);
     'device': the claude.ai page, Pyodide comes from jsdelivr + the student's npm tarball."""
@@ -114,11 +151,17 @@ def build(out: Path, tarball: Path | None = None, runtime: str = "bundled") -> P
             else:
                 shutil.copyfile(src / name, out / "pyodide" / name)
         rt = {"mode": "bundled", "version": PYODIDE_VERSION}
+        try:
+            shutil.copyfile(fetch_katex(), out / "katex.min.js")
+            rt["katex"] = {"src": "katex.min.js"}
+        except Exception as e:                       # offline: formulas stay as text
+            print(f"KaTeX non disponibile ({e}): le formule restano in forma testuale.")
     else:
         rt = {"mode": "device", "version": PYODIDE_VERSION, "cdn": PYODIDE_CDN,
               "tarball": NPM_TARBALL, "integrity": PYODIDE_INTEGRITY,
               "files": {n: {"sha256": hashlib.sha256((src / n).read_bytes()).hexdigest(),
-                            "size": (src / n).stat().st_size} for n in DEVICE_FILES}}
+                            "size": (src / n).stat().st_size} for n in DEVICE_FILES},
+              "katex": {"src": KATEX_CDN, "integrity": KATEX_SRI}}
     files = package_files()
     digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:12]
     (out / "gal-bundle.js").write_text(

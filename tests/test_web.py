@@ -27,6 +27,18 @@ def fake_tarball(tmp_path, monkeypatch):
     p = tmp_path / "pyodide.tgz"
     p.write_bytes(buf.getvalue())
     monkeypatch.setattr(web, "PYODIDE_INTEGRITY", web.integrity(buf.getvalue()))
+    # and a stand-in for KaTeX's npm package, so no test downloads it
+    kbuf = io.BytesIO()
+    js = b"window.katex={render(){}};"
+    with tarfile.open(fileobj=kbuf, mode="w:gz") as tar:
+        info = tarfile.TarInfo("package/dist/katex.min.js")
+        info.size = len(js)
+        tar.addfile(info, io.BytesIO(js))
+    k = tmp_path / "katex.tgz"
+    k.write_bytes(kbuf.getvalue())
+    monkeypatch.setenv("GAL_KATEX_TARBALL", str(k))
+    monkeypatch.setattr(web, "KATEX_INTEGRITY", web.integrity(kbuf.getvalue()))
+    monkeypatch.setattr(web, "KATEX_SRI", web.sri(js))
     return p
 
 
@@ -70,7 +82,26 @@ def test_device_build_for_claude_ai(tmp_path, fake_tarball, monkeypatch):
     assert rt["files"] == {n: {"sha256": hashlib.sha256(d).hexdigest(), "size": len(d)} for n, d in
                            [("pyodide.asm.wasm", b"\0asm"), ("python_stdlib.zip", b"PK\x03\x04stdlib"),
                             ("pyodide-lock.json", b"{}")]}
-    assert _runtime(web.build(tmp_path / "b", fake_tarball)) == {"mode": "bundled", "version": web.PYODIDE_VERSION}
+    assert rt["katex"] == {"src": f"https://cdn.jsdelivr.net/npm/katex@{web.KATEX_VERSION}/dist/katex.min.js",
+                           "integrity": web.KATEX_SRI}
+    b = web.build(tmp_path / "b", fake_tarball)
+    assert _runtime(b) == {"mode": "bundled", "version": web.PYODIDE_VERSION, "katex": {"src": "katex.min.js"}}
+    assert (b / "katex.min.js").read_bytes() == b"window.katex={render(){}};"
+
+
+def test_katex_pins_are_consistent():
+    """The real pins: npm's integrity of the tarball, SRI of dist/katex.min.js (checked against the
+    real file by tests/test_latex.py through fetch_katex)."""
+    assert web.KATEX_INTEGRITY.startswith("sha512-") and len(base64.b64decode(web.KATEX_INTEGRITY[7:])) == 64
+    assert web.KATEX_SRI.startswith("sha384-") and len(base64.b64decode(web.KATEX_SRI[7:])) == 48
+    assert web.KATEX_VERSION in web.KATEX_CDN and web.KATEX_VERSION in web.KATEX_TARBALL
+
+
+def test_build_without_katex_still_works(tmp_path, fake_tarball, monkeypatch):
+    monkeypatch.setenv("GAL_TRAINER_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(web, "KATEX_INTEGRITY", web.integrity(b"other"))
+    out = web.build(tmp_path / "s", fake_tarball)
+    assert "katex" not in _runtime(out) and not (out / "katex.min.js").exists()
 
 
 def test_refuses_a_tarball_that_is_not_the_official_one(tmp_path, fake_tarball, monkeypatch):

@@ -57,6 +57,12 @@ const URL = process.env.SITE_URL;
     await page.locator('section.gens .list .item').nth(gens.indexOf(g)).click();
     await page.waitForSelector('[data-part]');
     await answerOnScreen(t + '/' + g);
+    if (t === 'systems' || t === 'eigen') {     // the formulas are typeset (KaTeX, MathML), the solution too
+      path['math_' + g] = await page.locator('.tex math').count();
+      await page.locator('details summary', { hasText: 'Soluzione' }).first().click().catch(() => {});
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: (process.env.OUT_DIR || '.') + `/${g}.png`, fullPage: true });
+    }
   }
   // official items: a multiple choice, an open (self-assessed) and a 'not defined' matrix item
   for (const [sid, pick] of [['Q01', (it) => it.auto], ['F07', (it) => !it.auto], ['F01', (it) => it.id.startsWith('F01-E2')]]) {

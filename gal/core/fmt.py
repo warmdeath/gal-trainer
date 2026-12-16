@@ -1,12 +1,87 @@
-"""Plain-text rendering of scalars, vectors, matrices, systems (terminal friendly)."""
+"""Plain-text rendering of scalars, vectors, matrices, systems (terminal friendly).
+
+The browser renders maths with KaTeX: while `latex_mode()` is active (only gal/webapi.py turns it
+on), the multi-line renderers (fm, fcol, named, named_many, fsys, hcat) return ONE line with
+LaTeX between \\( \\) (inline) or \\[ \\] (display), and the page typesets those segments.
+Everything else (fs, fv, fparam, flin, fm_inline: the input syntax the student types) is the
+same in both modes. tests/test_latex.py renders every generated segment with KaTeX.
+"""
 from __future__ import annotations
 
+import contextvars
+import re
+from contextlib import contextmanager
 from fractions import Fraction
 from typing import Sequence
 
 from .matrix import Matrix
 
 MINUS = "-"
+_LATEX = contextvars.ContextVar("gal_latex", default=False)
+
+
+@contextmanager
+def latex_mode(on: bool = True):
+    token = _LATEX.set(on)
+    try:
+        yield
+    finally:
+        _LATEX.reset(token)
+
+
+def is_latex() -> bool:
+    return _LATEX.get()
+
+
+GREEK = {"λ": r"\lambda ", "μ": r"\mu ", "α": r"\alpha ", "β": r"\beta ", "θ": r"\theta ", "π": r"\pi ",
+         "ε": r"\varepsilon "}
+
+
+def tex_scalar(x) -> str:
+    """A number or a short expression in the input syntax (3/2, 2*sqrt(3)/3, t^2 - (1/2)t) as LaTeX."""
+    if isinstance(x, Fraction):
+        if x.denominator == 1:
+            return str(x.numerator)
+        sign = "-" if x < 0 else ""
+        return f"{sign}\\frac{{{abs(x.numerator)}}}{{{x.denominator}}}"
+    if isinstance(x, int):
+        return str(x)
+    return tex_text(str(x))
+
+
+def tex_text(t: str) -> str:
+    t = re.sub(r"sqrt\((\d+)\)", r"\\sqrt{\1}", t)
+    t = re.sub(r"(\d)\*\\sqrt", r"\1\\sqrt", t)
+    t = re.sub(r"\((-?\d+)/(\d+)\)", lambda m: ("-" if m[1].startswith("-") else "") +
+               f"\\frac{{{m[1].lstrip('-')}}}{{{m[2]}}}", t)
+    t = re.sub(r"(\d*(?:\\sqrt\{\d+\})?|\d+)/(\d+)", lambda m: f"\\frac{{{m[1]}}}{{{m[2]}}}" if m[1] else m[0], t)
+    t = re.sub(r"\^(\d{2,})", r"^{\1}", t)
+    t = t.replace("*", r"\cdot ").replace("·", r"\cdot ")
+    for k, v in GREEK.items():
+        t = t.replace(k, v)
+    return t
+
+
+def tex_name(name: str) -> str:
+    """A matrix name as the notes write it: A, A^T, P^-1, M^B_C(f), Â1,2."""
+    t = name.strip()
+    t = t.replace("^-1", "^{-1}").replace("⁻¹", "^{-1}").replace("^T", "^{T}").replace("ᵀ", "^{T}")
+    t = re.sub(r"Â(\d+),(\d+)", r"\\hat A_{\1,\2}", t)
+    br = lambda x: x[1:-1] if x.startswith("{") else x
+    t = re.sub(r"\^(\{[^}]*\}|[A-Za-z0-9']+)_(\{[^}]*\}|[A-Za-z0-9']+)",
+               lambda m: f"^{{{br(m[1])}}}_{{{br(m[2])}}}", t)
+    for k, v in GREEK.items():
+        t = t.replace(k, v)
+    return t
+
+
+def _tex_matrix(rows, aug: int | None = None) -> str:
+    body = r" \\ ".join(" & ".join(tex_scalar(x) for x in r) for r in rows)
+    n = len(rows[0]) if rows else 0
+    if aug is not None and 0 < aug < n:     # the bar as a column of its own (MathML Core has no columnlines)
+        body = r" \\ ".join(" & ".join([tex_scalar(x) for x in r[:aug]] + [r"\vert"] + [tex_scalar(x) for x in r[aug:]])
+                             for r in rows)
+    return f"\\begin{{bmatrix}}{body}\\end{{bmatrix}}"
 
 
 def fs(x) -> str:
@@ -32,6 +107,8 @@ def fm_inline(M: Matrix) -> str:
 
 def fm(M: Matrix | Sequence[Sequence], aug: int | None = None) -> str:
     """Multi-line matrix with brackets. `aug` = number of columns left of the bar."""
+    if _LATEX.get():
+        return "\\(" + _tex_matrix(M.rows if isinstance(M, Matrix) else M, aug) + "\\)"
     rows = [[fs(x) for x in r] for r in (M.rows if isinstance(M, Matrix) else M)]
     n = len(rows[0])
     widths = [max(len(r[j]) for r in rows) for j in range(n)]
@@ -60,6 +137,8 @@ def fcol(v: Sequence) -> str:
 
 def hcat(*blocks: str, sep: str = "") -> str:
     """Join multi-line blocks horizontally, vertically centred."""
+    if _LATEX.get():
+        return sep.join(blocks).rstrip()
     split = [b.split("\n") for b in blocks]
     h = max(len(s) for s in split)
     cols = []
@@ -72,11 +151,16 @@ def hcat(*blocks: str, sep: str = "") -> str:
 
 
 def named(name: str, M, aug: int | None = None) -> str:
+    if _LATEX.get():
+        return f"\\[{tex_name(name)} = {_tex_matrix(M.rows if isinstance(M, Matrix) else M, aug)}\\]"
     return hcat(f"{name} = ", fm(M, aug))
 
 
 def named_many(*pairs, aug=None) -> str:
     """named_many(("A", A), ("B", B)) -> 'A = [..],  B = [..]' on one band."""
+    if _LATEX.get():
+        return "\\[" + r",\quad ".join(f"{tex_name(n)} = {_tex_matrix(M.rows if isinstance(M, Matrix) else M, aug)}"
+                                       for n, M in pairs) + "\\]"
     blocks = []
     for k, (name, M) in enumerate(pairs):
         blocks.append(("   " if k else "") + f"{name} = ")
@@ -103,6 +187,19 @@ def flin(coeffs: Sequence, names: Sequence[str], zero: str = "0") -> str:
     return out or zero
 
 
+def _tex_lin(coeffs: Sequence, names: Sequence[str]) -> str:
+    out = ""
+    for c, name in zip(coeffs, names):
+        c = Fraction(c)
+        if c == 0:
+            continue
+        v = re.sub(r"^([a-zA-Z])(\d+)$", r"\1_{\2}", name)
+        a = abs(c)
+        term = ("" if a == 1 else tex_scalar(a)) + v
+        out = (("-" if c < 0 else "") + term) if not out else out + (" - " if c < 0 else " + ") + term
+    return out or "0"
+
+
 def var_names(n: int) -> list[str]:
     if n <= 3:
         return ["x", "y", "z"][:n]
@@ -114,6 +211,9 @@ def var_names(n: int) -> list[str]:
 def fsys(A: Matrix, b: Sequence, names: Sequence[str] | None = None) -> str:
     """A linear system written equation by equation."""
     names = names or var_names(A.n)
+    if _LATEX.get():
+        rows = [f"{_tex_lin(A.row(i), names)} &=& {tex_scalar(Fraction(b[i]))}" for i in range(A.m)]
+        return "\\[\\left\\{\\begin{array}{rcl}" + r" \\ ".join(rows) + "\\end{array}\\right.\\]"
     lhs = [flin(A.row(i), names) for i in range(A.m)]
     w = max(len(s) for s in lhs)
     lines = [f"{lhs[i].rjust(w)} = {fs(Fraction(b[i]))}" for i in range(A.m)]

@@ -5,10 +5,11 @@
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const path = require('path');
 const SITE = process.env.SITE_URL, CDN = process.env.CDN, LOCAL = process.env.PYODIDE_DIR;
+const KATEX_URL = process.env.KATEX_URL, KATEX_FILE = process.env.KATEX_FILE;
 const PICK = JSON.parse(process.env.PICKS);     // {wrong: [..], tgz: [..], tar: [..], two: [..], last: [..]}
 (async () => {
   const browser = await chromium.launch();
-  const out = { errors: [], refused: [], cdn: 0 };
+  const out = { errors: [], refused: [], cdn: 0, katex: 0 };
   async function fresh() {                       // a new browser profile: empty IndexedDB
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route('**/*', (route) => {
@@ -20,6 +21,11 @@ const PICK = JSON.parse(process.env.PICKS);     // {wrong: [..], tgz: [..], tar:
           return route.fulfill({ path: path.join(LOCAL, name), contentType: 'text/javascript; charset=utf-8',
                                  headers: { 'access-control-allow-origin': '*' } });
         }
+      }
+      if (u === KATEX_URL) {                       // pinned + Subresource Integrity: needs CORS
+        out.katex++;
+        return route.fulfill({ path: KATEX_FILE, contentType: 'text/javascript; charset=utf-8',
+                               headers: { 'access-control-allow-origin': '*' } });
       }
       if (u.startsWith(SITE)) return route.continue();
       if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u)) {     // allowed by the viewer, offline here
@@ -57,6 +63,13 @@ const PICK = JSON.parse(process.env.PICKS);     // {wrong: [..], tgz: [..], tar:
     await pick(page, PICK.tgz);
     await ready(page);
     out.tgz = await works(page);
+    // formulas typeset by KaTeX (MathML) in an exercise
+    await page.evaluate(() => window.GAL.go('t-systems'));
+    if (await page.locator('button', { hasText: 'Apri comunque' }).count()) await page.locator('button', { hasText: 'Apri comunque' }).click();
+    await page.waitForSelector('text=Tipi di esercizio');
+    await page.locator('section.gens .list .item').first().click();
+    await page.waitForSelector('[data-part]');
+    out.math = await page.locator('.prompt .tex math').count();
     // 2. the next opening starts from the copy kept in the browser
     await page.reload({ waitUntil: 'domcontentloaded' });
     await ready(page);

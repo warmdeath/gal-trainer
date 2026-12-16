@@ -48,6 +48,7 @@ def test_site_in_a_real_browser(tmp_path, monkeypatch):
     assert "/16" in res["paper"] or "/32" in res["paper"]
     assert res["mock"].endswith("/30") and "Niente di nuovo" in res["toast"]
     assert res["path"]["finished"] and "Rette e piani" in res["path"]["next"], res["path"]
+    assert res["path"]["math_solve"] >= 3 and res["path"]["math_charpoly"] >= 1, res["path"]
     exported = json.loads(Path(res["file"]).read_text(encoding="utf-8"))
     assert exported["app"] == "gal-trainer" and len(exported["past_exams"]) == 1 and len(exported["exams"]) == 1
     terminal = Profile.load(ppath)                    # the browser's progress reached the terminal profile
@@ -93,6 +94,7 @@ def test_device_runtime_in_a_real_browser(tmp_path):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
         env = dict(os.environ, SITE_URL=f"http://127.0.0.1:{port}/", CDN=web.PYODIDE_CDN, PYODIDE_DIR=str(cache),
+                   KATEX_URL=web.KATEX_CDN, KATEX_FILE=str(web.fetch_katex()),
                    PICKS=json.dumps({"wrong": p("not-the-lock.json"),
                                      "tgz": p(f"pyodide-{web.PYODIDE_VERSION}.tgz"),
                                      "tar": p(f"pyodide-{web.PYODIDE_VERSION}.tar"),
@@ -111,3 +113,4 @@ def test_device_runtime_in_a_real_browser(tmp_path):
     assert res["reload"] == {"works": True, "sawRuntime": False}
     assert "pyodide-lock.json" in res["partial"] and "pyodide.asm.wasm" not in res["partial"]
     assert res["cdn"] == 8                       # pyodide.js + pyodide.asm.js for each of the 4 boots
+    assert res["katex"] == 4 and res["math"] >= 1, res      # KaTeX pinned from jsdelivr, formulas typeset
