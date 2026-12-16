@@ -97,6 +97,9 @@ Suggerimento: da Esplora file di Windows trovi i file di WSL in `\\wsl$\Ubuntu\h
 Ogni comando ha un nome italiano; il nome inglese tra parentesi funziona ugualmente.
 
 ```
+gal> oggi                  # (today) il percorso guidato: riprende da dove eri (lezione, serie, ripassi)
+gal> percorso              # (path) a che punto sei in ogni argomento e micro-argomento
+gal> serie det             # (series) la serie di esercizi di un argomento, micro-argomento per micro-argomento
 gal> prossimo              # (next) decide il trainer: il tema previsto oggi, una lezione, esercizi, un ripasso
 gal> argomenti             # (topics) tutti gli argomenti, la tua padronanza, quando tocca il ripasso
 gal> impara rank           # (learn) lezione + esempi svolti dalle note, poi esercizi
@@ -118,6 +121,7 @@ gal> passati aggiungi      # (past add) registra un esame vero fatto su carta e 
 gal> passati               # (past) i tuoi esami passati e la tua "preparazione all'esame" /30
 gal> dataesame 2027-01-18  # (examdate) imposta la data del tuo esame
 gal> sync esporta          # salva il profilo in un file .json (per il browser o un altro computer)
+gal> sync gist token <T>   # sincronizzazione automatica con un gist segreto di GitHub (vedi sotto)
 gal> ia                    # (ai) capitolo bonus: una piccola rete neurale
 ```
 
@@ -144,6 +148,34 @@ risposta che non si riesce a leggere non conta mai come errore.
 Ogni forma corretta è accettata: un'altra base dello stesso sottospazio, un altro punto o
 un'altra direzione di una retta, un sistema equivalente di equazioni cartesiane, qualsiasi
 matrice P con P⁻¹AP diagonale, oppure vettori di Gram-Schmidt riscalati.
+
+### Il percorso guidato: `oggi`
+
+Se non sai da dove cominciare, scrivi `oggi` (nel browser: la scheda **Oggi**). Il trainer
+riprende esattamente da dove eri, come un segnalibro:
+
+1. **lezione** dell'argomento (intuizione, definizioni, esempi svolti dalle note);
+2. **serie**: l'argomento è diviso in micro-argomenti (per i sistemi: *forma a scala*, poi
+   *MEG*). Per ognuno servono da 1 a 3 risposte giuste di fila, secondo la difficoltà; i
+   micro-argomenti si alternano, e una risposta sbagliata azzera solo il conto di quel
+   micro-argomento. È come una via d'arrampicata con i rinvii: se cadi, torni all'ultimo rinvio,
+   non a terra. Se l'argomento lo conosci già, «Lo so già» ti fa partire subito dalla serie;
+3. **ripassi** degli argomenti finiti dopo 1, 3, 7, 14, 30 e 60 giorni.
+
+Il percorso segna *cosa hai fatto* e non torna mai indietro; la padronanza misura *come va
+adesso* e può scendere. Sono due cose diverse: una giornata storta non ti richiude un
+argomento. Gli argomenti successivi si sbloccano in ordine, ma puoi sempre aprirne uno
+(«Apri comunque»): il percorso è una guida, non una gabbia. `percorso` mostra la tabella completa.
+
+### Quante ore servono
+
+`piano` (e la scheda **Oggi** nel browser) stima le ore che ti mancano: ogni argomento pesa
+3, 4,5 o 6 ore secondo quanto è pesante (la lezione è circa il 40%), ogni tema d'esame la sua
+durata più la correzione, ogni ripasso un quarto d'ora. Diviso per i giorni fino all'esame dà
+le **ore al giorno**, con un giudizio (ci stai con margine / ci stai, con costanza / ci stai
+solo con giornate piene / così non ci stai). Se non ci stai, il trainer non ti abbassa l'obiettivo: ti dice come arrivarci (salta le
+lezioni degli argomenti che sai già, aggiungi giorni, ...). Sono stime, ma servono a vedere il
+problema in tempo e non la settimana prima.
 
 ### Progressi, ripasso a intervalli e `prossimo`
 
@@ -240,7 +272,9 @@ nel piano come esercitazione: rifarlo mostra quanta strada hai fatto.
 La stessa app gira anche in una pagina web: il pacchetto Python del trainer viene eseguito
 dentro il browser da [Pyodide](https://pyodide.org) (Python compilato in WebAssembly), quindi
 esercizi, correzione esatta, diagnosi degli errori, temi a tempo e piano di studio sono gli
-stessi del terminale. L'interfaccia è pensata per il telefono: matrici e vettori si scrivono in
+stessi del terminale. Le formule (matrici, sistemi, M^B_C(f), radici) sono scritte come sulla
+carta con [KaTeX](https://katex.org); se KaTeX non si carica restano leggibili come testo.
+In fondo alla pagina c'è la versione del trainer. L'interfaccia è pensata per il telefono: matrici e vettori si scrivono in
 caselline con un tastierino (−, /, √, parentesi), le scelte multiple sono pulsanti, e nei temi
 d'esame il timer resta fisso in alto.
 
@@ -292,6 +326,24 @@ dall'altra parte vengono aggiunti, ognuno contato una volta anche se importi due
 stesso file; i temi svolti e gli esami registrati si sommano senza doppioni; per la data
 d'esame e il piano vince la modifica più recente. Puoi quindi esportare e importare in tutte e
 due le direzioni senza perdere niente.
+
+### Sincronizzazione automatica con un gist di GitHub
+
+Per non dover esportare e importare a mano tra il terminale e `gal web` (anche su computer
+diversi), i progressi possono stare in un **gist segreto** del tuo account GitHub: un file
+`gal-profile.json` che il trainer scarica, unisce al tuo profilo e ricarica, da solo.
+
+1. Su GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained
+   tokens → Generate new token**. Come permessi basta **Gists: Read and write** (account
+   permissions). Copia il token.
+2. Nel terminale: `sync gist token <il-token>`. Il token resta solo in
+   `~/.gal_trainer/gist.json` (leggibile solo da te). Da lì in poi il trainer sincronizza
+   all'avvio e all'uscita; `sync gist ora` lo fa subito, `sync gist scollega` dimentica il token.
+3. Nel browser con `gal web` (o su un altro computer): **Profilo → Sync tra computer (gist GitHub)**,
+   incolla lo stesso token. La pagina sincronizza dopo ogni esercizio.
+
+Anche qui è un'unione, mai una sovrascrittura, e il file viene ricaricato solo se è cambiato.
+La pagina claude.ai non lo usa: si sincronizza già da sola tra i tuoi dispositivi.
 
 ### Pubblicarla altrove (facoltativo)
 

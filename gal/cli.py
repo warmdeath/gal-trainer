@@ -33,7 +33,7 @@ NO_WORDS = {"n", "no"}
 OFFICIAL_SHARE = 0.3   # in 'practice', share of exercises taken from the official sheets (if unsolved ones exist)
 
 BANNER = """\
-GAL trainer — Geometria e Algebra Lineare (Politecnico di Milano)
+GAL trainer {version} — Geometria e Algebra Lineare (Politecnico di Milano)
 Dispense del corso: Note_GAL26.pdf. Aritmetica esatta: scrivi frazioni come -3/2, radici come sqrt(2).
 Scrivi 'oggi' per riprendere il percorso da dove eri, 'aiuto' per tutti i comandi."""
 
@@ -170,7 +170,8 @@ class App:
 
     # ------------------------------------------------------------ main loop
     def run(self) -> None:
-        self.out(Panel(Text(BANNER), title="GAL trainer", border_style="cyan"))
+        from . import __version__
+        self.out(Panel(Text(BANNER.replace("{version}", "v" + __version__)), title="GAL trainer", border_style="cyan"))
         days = self.prof.days_to_exam()
         if days is not None and days >= 0:
             self.out(f"{days} giorni al tuo esame ({self.prof.exam_date}).  Cambiala con: dataesame AAAA-MM-GG",
@@ -1468,6 +1469,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("command", nargs="*", help="comando facoltativo da eseguire subito, es. 'prossimo' o 'esercizi det'")
     ap.add_argument("--seed", type=int, default=None, help="seme casuale (esercizi riproducibili)")
     ap.add_argument("--profile", default=None, help="percorso del profilo JSON")
+    from . import __version__
+    ap.add_argument("--version", action="version", version=f"gal-trainer {__version__}")
     ns = ap.parse_args(argv)
     from pathlib import Path
     prof = Profile.load(Path(ns.profile) if ns.profile else None)

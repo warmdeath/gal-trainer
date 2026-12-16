@@ -33,6 +33,8 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
+from .. import __version__
+
 PYODIDE_VERSION = "0.29.5"
 NPM_TARBALL = f"https://registry.npmjs.org/pyodide/-/pyodide-{PYODIDE_VERSION}.tgz"
 # the registry's own integrity of that tarball (dist.integrity): the page checks the user's copy
@@ -165,7 +167,8 @@ def build(out: Path, tarball: Path | None = None, runtime: str = "bundled") -> P
     files = package_files()
     digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:12]
     (out / "gal-bundle.js").write_text(
-        "window.GAL_BUILD=" + json.dumps(digest) + ";\nwindow.GAL_PYODIDE=" + json.dumps(PYODIDE_VERSION) +
+        "window.GAL_BUILD=" + json.dumps(digest) + ";\nwindow.GAL_VERSION=" + json.dumps(__version__) +
+        ";\nwindow.GAL_PYODIDE=" + json.dumps(PYODIDE_VERSION) +
         ";\nwindow.GAL_RUNTIME=" + json.dumps(rt) +
         ";\nwindow.GAL_FILES=" + json.dumps(files, ensure_ascii=False) + ";\n", encoding="utf-8")
     shutil.copyfile(STATIC / "app.js", out / "app.js")

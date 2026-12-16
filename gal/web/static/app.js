@@ -7,6 +7,7 @@
 "use strict";
 (() => {
   const PYO = "pyodide/";
+  const APP_VERSION = "1.1.0";       // = gal.__version__ (tests/test_version.py); shown in the footer
   const LS_PROFILE = "gal-profile-v1", LS_DRAFT = "gal-paper-draft-v1", LS_DEVICE = "gal-device-v1";
   const PARAMS = ["t", "s", "u", "v", "w", "r"];
 
@@ -323,7 +324,10 @@
       route();
       connectSinks();
       if (gist.enabled()) gist.run();
-      window.GAL = { api, ready: true, fillPart, go: (hash) => go(hash), build: window.GAL_BUILD };   // used by the automated tests
+      window.GAL = { api, ready: true, fillPart, go: (hash) => go(hash), build: window.GAL_BUILD, version: APP_VERSION };   // used by the automated tests
+      const foot = $("#foot");
+      if (foot) foot.textContent = `GAL Trainer v${APP_VERSION} · build ${window.GAL_BUILD || "?"} · Pyodide ${window.GAL_PYODIDE || ""}`;
+      if (window.GAL_VERSION && window.GAL_VERSION !== APP_VERSION) toast(`La pagina (v${APP_VERSION}) e il motore (v${window.GAL_VERSION}) non coincidono: ricarica la pagina.`, true);
     } catch (e) {
       const err = $("#booterr");
       if (err) { err.hidden = false; err.textContent = "Il motore non è partito: " + (e && e.message || e) + ". Ricarica la pagina; se succede ancora, usa la versione da terminale."; }
@@ -1494,7 +1498,7 @@
             h("button", { class: "btn danger", text: "Cancella tutto", onclick: () => { api("reset"); store.del(LS_DRAFT); toast("Progressi cancellati."); viewProfile(); } }),
             h("button", { class: "btn quiet", text: "Annulla", onclick: () => dangerBox.replaceChildren() }))));
         } }))),
-      h("p", { class: "small muted", text: `Motore: Pyodide ${window.GAL_PYODIDE || ""} · build ${window.GAL_BUILD || ""}` }));
+      h("p", { class: "small muted", text: `GAL Trainer v${APP_VERSION} · motore: Pyodide ${window.GAL_PYODIDE || ""} · build ${window.GAL_BUILD || ""}` }));
   }
   function importText(text) {
     if (!text.trim()) return toast("Niente da importare.", true);

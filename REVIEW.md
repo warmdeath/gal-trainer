@@ -11,9 +11,13 @@
 | Past exam papers | 37 papers (13 by this year's lecturer with official solutions, 24 by the previous one): 690 items, 589 auto-checked; timed `paper` mode graded /32, study `plan` |
 | Language | Italian throughout, with the English term in parentheses ("rango (rank)"); English command names kept as aliases |
 | Browser version | the same Python package run by Pyodide: `gal web` (same computer, synced with the terminal profile) and a claude.ai page for phone and tablet (synced between devices) |
-| Sync | profile merge (`sync esporta/importa`, Profilo → Esporta/Importa), never an overwrite |
-| Tests | ~2900 (`pytest`, under a minute) + 2 browser tests in Chromium (`GAL_E2E=1`) |
-| Code | ~10.9k lines of Python in `gal/`, ~1.5k of JS/HTML for the page, ~4k lines of tests, ~14.4k lines of bank data |
+| Guided path | «Oggi»: lesson → series per micro-topic → spaced reviews (1/3/7/14/30/60 days), progress kept apart from mastery |
+| Study hours | estimated per topic and per paper; the plan says whether it fits before the exam, and how to make it fit |
+| Formulas | KaTeX on the page (MathML), every generated formula rendered in the tests |
+| Sync | profile merge (`sync esporta/importa`, Profilo → Esporta/Importa), never an overwrite; automatic through a secret GitHub gist (`sync gist`) |
+| Version | 1.1.0 (footer of the page, `gal --version`); HANDOFF.md for the next session |
+| Tests | ~3020 (`pytest`, about a minute) + 3 browser tests in Chromium (`GAL_E2E=1`) |
+| Code | ~12.3k lines of Python in `gal/`, ~1.8k of JS/HTML for the page, ~4.5k lines of tests, ~14.4k lines of bank data |
 
 ## Architecture (summary — details in CLAUDE.md)
 
@@ -123,29 +127,29 @@ These are mostly theory. The definition, statement and an example are in the les
 
 ## Decisions and simplifications (with reasons)
 
-1. **The notes override the requested topic list.** The order and grouping follow the notes:
+1. **D1 · The notes override the requested topic list.** The order and grouping follow the notes:
    - lines and planes appear at §0.2, in §2.7 (affine positions) and in §5.5 (distances),
      instead of a single "lines and planes" topic near the end;
    - kernel/image and linear maps are one topic, because §3.1–3.3 treat them together.
-2. **Conics are not in the notes.** The notes stop at §5.6 and announce quadratic forms and
+2. **D2 · Conics are not in the notes.** The notes stop at §5.6 and announce quadratic forms and
    quadrics for a later chapter. The request lists "conics basics", so there is a short
    *extra* topic: invariants of the 3×3 matrix, type, centre. It is flagged `extra`, listed
    last, excluded from `next` and from mock exams, and its lesson says to follow the official
    notes once published.
-3. **Language.** The lessons are in English with the Italian term next to the English one, as
+3. **D3 · Language.** The lessons are in English with the Italian term next to the English one, as
    requested; theorem names stay in Italian (Rouché-Capelli, nullità più rango, ...). The UI
    is in English. Italian yes/no answers are accepted (`sì`, `no`).
-4. **Representative matrix notation.** In plain text it is written M^B_C(f): superscript =
+4. **D4 · Representative matrix notation.** In plain text it is written M^B_C(f): superscript =
    basis of the domain, subscript = basis of the codomain (the notes' typesetting). The
    lesson states this explicitly.
-5. **Fraction-free elimination in the displayed steps.** When dividing would create fractions
+5. **D5 · Fraction-free elimination in the displayed steps.** When dividing would create fractions
    from integers, the steps use `Ri → a·Ri + k·Rj` (a ≠ 0): move 2 followed by move 3. This is
    always legal and much easier to follow by hand. The lesson explains it and notes that it
    multiplies det by a. `det()` itself uses the plain MEG. Pivots equal to ±1 are preferred,
    which is what students do on paper.
-6. **One attempt per part.** On a wrong answer, the likely error and the full solution appear
+6. **D6 · One attempt per part.** On a wrong answer, the likely error and the full solution appear
    immediately, as requested. Unreadable input is never penalised.
-7. **Likely-error diagnosis.** It works on two levels:
+7. **D7 · Likely-error diagnosis.** It works on two levels:
    - generic heuristics per answer type: wrong sign, reciprocal, k-times, transposed, a single
      wrong entry/row/column, dependent vectors, a vector not in W, wrong number of
      parameters, square instead of root;
@@ -154,10 +158,10 @@ These are mostly theory. The definition, statement and an example are in the les
      non-orthogonal basis, P A P⁻¹, P⁻¹AP for a bilinear form, forgetting ReLU or the bias, ...).
 
    It can't reconstruct arbitrary errors. In those cases the full solution is the fallback.
-8. **Fields.** Exercises are over Q/R only. Diagonalisation over C and the field with two
+8. **D8 · Fields.** Exercises are over Q/R only. Diagonalisation over C and the field with two
    elements appear in the lessons, not in the exercises, because exact complex arithmetic
    would add a lot of code for very little exam value.
-9. **Nice numbers.** These generators give small integers by construction:
+9. **D9 · Nice numbers.** These generators give small integers by construction:
    - unimodular change of basis matrices, which have integer inverses;
    - A = P D P⁻¹ for diagonalisation;
    - rank-r products L·R;
@@ -166,47 +170,47 @@ These are mostly theory. The definition, statement and an example are in the les
 
    Generators that can still produce ugly fractions (projections, Gram-Schmidt, least squares)
    resample until the denominators are small.
-10. **Mastery and scheduling.** I chose simple, explainable rules over SM-2:
+10. **D10 · Mastery and scheduling.** I chose simple, explainable rules over SM-2:
     - mastery is a running mean of the scores, then a moving average with α = 0.25;
     - review intervals follow Leitner boxes: 0, 1, 2, 4, 7, 14 days;
     - "mastered" means mastery ≥ 75%, at least 3 attempts, and a last answer that wasn't a
       failure (otherwise a just-failed topic would never come back).
-11. **Mock exams.** The 6-slot blueprint is my *approximation* of a GAL written exam (systems
+11. **D11 · Mock exams.** The 6-slot blueprint is my *approximation* of a GAL written exam (systems
     with parameters, subspaces, linear maps, diagonalisation, Euclidean, geometry), not an
     official template. There is no feedback until hand-in; then you get a grade /30, a
     per-exercise table and solutions on request. Exam results also update mastery. Real
     exams also contain theory questions and proofs, which are not simulated.
-12. **The AI chapter uses floats on purpose.** Training is numerical, and it is the only
+12. **D12 · The AI chapter uses floats on purpose.** Training is numerical, and it is the only
     place with floats. To keep the link with the course exact, the chapter also runs:
     - an exact hand-built ReLU network for XOR, computed with `Matrix`;
     - exact exercises (a layer forward pass, collapsing two linear layers into W2W1, least
       squares as an orthogonal projection) verified with sympy.
-13. **Default exam date** is 2027-01-18 (a guess for the January session). Change it with
+13. **D13 · Default exam date** is 2027-01-18 (a guess for the January session). Change it with
     `examdate`.
-14. **PDF extraction.** The notes were read through `pdftotext`; formulas come out garbled
+14. **D14 · PDF extraction.** The notes were read through `pdftotext`; formulas come out garbled
     in places. Every numerical example reused from the notes was recomputed by the engine
     and is asserted in the tests, so a transcription error would show up as a failure.
 
 ### Practice bank (official material)
 
-15. **Transcribed by hand, verified by machine.** pdftotext garbles matrices, so every
+15. **D15 · Transcribed by hand, verified by machine.** pdftotext garbles matrices, so every
     item was rewritten from the PDF pages. Correctness comes from the tests:
     - every auto task is recomputed from its raw data by an independent sympy verifier per
       task kind (`tests/test_bank.py`);
     - every hand-keyed answer that is computable (yes/no, multiple choice, values) has an
       item-specific sympy check (`tests/test_bank_keys.py`);
     - MCQ keys must match the "(N risposte corrette)" count printed in the quiz.
-16. **Data, not code, for new material.** Adding a sheet means writing TOML, never Python,
+16. **D16 · Data, not code, for new material.** Adding a sheet means writing TOML, never Python,
     unless a genuinely new kind of question appears. New PDFs are usable the moment they are
     ingested (self-assessed), and become auto-checked item by item. `test_material.py` fails
     while a PDF in the folders is unknown, so new material can't be forgotten silently.
-17. **Fingerprints over file names.** The course website zips folders with a date suffix
+17. **D17 · Fingerprints over file names.** The course website zips folders with a date suffix
     (`Esercizi-20261117`), so a re-download duplicates every file. The manifest keys on
     SHA-256:
     - same content means a duplicate, ignored;
     - same name with different content means a revision, reported and accepted only with
       `--rehash`, after a human has checked it.
-18. **"Al variare di λ" is exact.** For a matrix with a parameter, rank drops happen exactly
+18. **D18 · "Al variare di λ" is exact.** For a matrix with a parameter, rank drops happen exactly
     at the common roots of the r×r minors, so the trainer takes the gcd of those polynomials
     and finds its rational roots. If the gcd also has *irrational* real roots (checked with a
     Sturm sequence), the builder refuses the item rather than give an incomplete answer, and
@@ -214,18 +218,18 @@ These are mostly theory. The definition, statement and an example are in the les
     values where the outcome differs from the generic one. The trainer does not ask for every
     root of det, because a root can leave the outcome unchanged, and the sheets don't ask for
     it either.
-19. **Self-assessment for proofs.** Proofs, counterexamples and "give an example" questions
+19. **D19 · Self-assessment for proofs.** Proofs, counterexamples and "give an example" questions
     have many correct answers that can't be checked mechanically. The student writes theirs,
     sees a model answer, and grades it y/p/n. The grade feeds mastery like any other score.
-20. **Handwritten esercitazioni are linked, not parsed.** OCR of tablet handwriting is
+20. **D20 · Handwritten esercitazioni are linked, not parsed.** OCR of tablet handwriting is
     unreliable, so each page was read once and mapped to the sheet items it solves. The
     trainer points to the PDF and page. Their numerical results were cross-checked against
     the engine, and all matched.
-21. **Past exams in mock exams.** Exercises marked "Dal tema d'esame" (F06-E4, F08-E1) are
+21. **D21 · Past exams in mock exams.** Exercises marked "Dal tema d'esame" (F06-E4, F08-E1) are
     chained into one multi-part exercise, as on the real paper. One replaces the last mock-exam
     slot with probability 1/2, and its score is credited to each official sub-item.
     Self-assessed sub-questions are left out of the exam.
-22. **Grades entered by hand.** Past papers and proofs are graded outside the trainer, by the
+22. **D22 · Grades entered by hand.** Past papers and proofs are graded outside the trainer, by the
     student or another agent, and entered with `past add` / `grade`.
     - A weight w moves mastery as much as w identical results would:
       alpha_w = 1 − (1 − alpha)^w. That is principled and needs no new state. The record
@@ -237,7 +241,7 @@ These are mostly theory. The definition, statement and an example are in the les
     - No past papers are bundled. The course page found online lists only the notes, and the
       papers are behind the course's login. `Esami*`/`Temi*` folders are already scanned by
       `gal ingest` for when they arrive.
-23. **Typos in the material, and how they were read** (each is stated in the item text):
+23. **D23 · Typos in the material, and how they were read** (each is stated in the item text):
     - F08-E2 prints `v = (1, −1, 1 − 1)`; it is read as (1, −1, 1, −1).
     - Q02-D15's options call the same line both *s* and *l*; they are the same line.
     - F02-E4b is inconsistent for *every* λ: the key says so, rather than "fixing" the
@@ -247,44 +251,44 @@ These are mostly theory. The definition, statement and an example are in the les
 
 ### Past exam papers and the study plan
 
-24. **A paper is a bank source**, not a new kind of object: the same items, answer checkers
+24. **D24 · A paper is a bank source**, not a new kind of object: the same items, answer checkers
     and verifiers, plus `section` (Parte I/II), `points` and `paper` metadata. Everything
     that works for sheets (practice, `item`, per-item progress) works for papers too.
-25. **Points.** This year's papers do not print the exercise points: the 22 (or 11)
+25. **D25 · Points.** This year's papers do not print the exercise points: the 22 (or 11)
     points are split evenly over the sub-questions and flagged `points_estimated`. The
     previous lecturer's papers print them, and the test is 1 point per question (12
     questions + 20 points = 32 for a full sitting). Itinere papers keep their real
     structure (last year's had 4 questions, this year's 5) and are always worth 16.
-26. **Keys.** For this lecturer they come from the official *Soluzioni*: the `@`-marked
+26. **D26 · Keys.** For this lecturer they come from the official *Soluzioni*: the `@`-marked
     option in the appelli; the itinere solutions put the right option first, so those
     keys were recomputed against the paper's own option order. For the previous lecturer
     there are no solutions: every key was worked out, and every computable one (ranks,
     inverses, coordinates, signatures, distances, quadric reductions) is re-derived with
     sympy in `tests/test_paper_keys.py`. Every paper also has a full-marks run in
     `tests/test_papers.py`, so a broken item can't hide.
-27. **Exam conditions over convenience.** No feedback until hand-in, the toolbar clock,
+27. **D27 · Exam conditions over convenience.** No feedback until hand-in, the toolbar clock,
     answers arriving after time are refused, proofs are written on paper and graded at the
     end against the model answer (the info sheet says clarity of reasoning counts).
     A paper sat in the trainer is recorded like a real past paper (weight 2×).
-28. **The plan's shape.** Itinere papers first: they cover chapters 1-3 and take 60 minutes,
+28. **D28 · The plan's shape.** Itinere papers first: they cover chapters 1-3 and take 60 minutes,
     so they fit while the student is still catching up. Then the previous lecturer's most
     recent papers. This lecturer's appelli come last, in date order, so the final weeks
     rehearse the real thing and the last one is two days before the exam. The cadence is
     2 per week, then every other day in the last 14 days. Missed sessions stay due rather
     than silently moving, so `next` keeps asking. With more papers than slots, the oldest
     older-lecturer papers are left out of the plan (still available via `papers`).
-29. **Ambiguities found while transcribing** (stated in the item text): 02/2024 D4 says
+29. **D29 · Ambiguities found while transcribing** (stated in the item text): 02/2024 D4 says
     "H, K ⊆ R³" with vectors in R⁴; 11/2024 versione B D3 has two options that are true as
     worded (the intended one is d; a is accepted too, via `accept`); 01/2026 V1 has all ten
     keys on option A (V2 shuffles them, so practise both).
 
 ### Italian UI, sync and the browser version
 
-30. **Italian first, English in parentheses.** The exam, the notes and the oral are in
+30. **D30 · Italian first, English in parentheses.** The exam, the notes and the oral are in
     Italian, so that is the language the student must think in; the English term in
     parentheses is the bridge to English videos and books. Commands keep their English
     names as aliases, so nothing learnt earlier stops working.
-31. **Merge, never overwrite.** Two copies of a profile are like two copies of a logbook
+31. **D31 · Merge, never overwrite.** Two copies of a profile are like two copies of a logbook
     kept on different devices: syncing copies over the entries the other one has and this
     one lacks, and never rewrites an entry. Mastery and Leitner boxes are then *replayed*
     from those entries, so an exercise done on the phone counts exactly once, however many
@@ -292,21 +296,21 @@ These are mostly theory. The definition, statement and an example are in the les
     same second are two events), and entries older than the start of a copy's history are
     not replayed (a history shortened to fit the cloud must not double count). For the exam
     date and the plan, the most recent change wins.
-32. **The same engine in the browser, not a JavaScript port.** Correctness rests on the
+32. **D32 · The same engine in the browser, not a JavaScript port.** Correctness rests on the
     exact engine and its ~2900 tests; a port would need its own. Pyodide runs the package
     unchanged (the terminal-only modules are left out of the bundle). The cost is the first
     load: about 14 MB, then cached.
-33. **One boundary.** `webapi.call(name, json)` is the only way in: JSON in, JSON out, never
+33. **D33 · One boundary.** `webapi.call(name, json)` is the only way in: JSON in, JSON out, never
     an exception (errors come back as `{"error": ...}`; unreadable input is an error
     message, never a wrong answer). Calls that change the profile return `changed`, and
     that flag is what triggers a save.
-34. **Where progress is saved.** Always in the browser (localStorage). On the claude.ai page
+34. **D34 · Where progress is saved.** Always in the browser (localStorage). On the claude.ai page
     also in the viewer's private cloud document (`data/users/<id>/profile`, at most
     256 KiB: the history is shortened to fit), which syncs the student's devices; each
     device ignores its own echoes. Under `gal web` also in the terminal's profile, through
     `/api/profile` on 127.0.0.1 (Host and Origin checked, so another site cannot reach it
     by DNS rebinding).
-35. **The claude.ai page brings no engine of its own.** The artifact viewer lets a page
+35. **D35 · The claude.ai page brings no engine of its own.** The artifact viewer lets a page
     load scripts from a few CDNs but no other file from outside, and the Pyodide binaries
     are not ours to publish. So the page loads Pyodide's two loader scripts from jsdelivr
     (pinned to 0.29.5) and asks the student, once per device, for the official npm
@@ -315,6 +319,67 @@ These are mostly theory. The definition, statement and an example are in the les
     from a tarball whose npm integrity was verified when building), and keeps them in
     IndexedDB. It is like a kitchen that can only receive recipes: the student brings the
     oven once, and the page checks its serial number before plugging it in.
+
+### Guided path, effort, formulas, sync and versions (v1.1)
+
+Ideas taken from a sister trainer (Analisi 1), adapted here.
+
+36. **D36 · A guided path, one micro-topic at a time.** The topics stay as they are, but
+    each one is split into micro-topics: for example "forma a scala" and "MEG" for systems.
+    Every generator belongs to exactly one micro-topic (tested).
+    «Oggi» does not ask the student to choose. It resumes where they left off:
+    - the lesson first;
+    - then a *series* per micro-topic. It needs 1–3 right answers in a row, by difficulty
+      level, with the micro-topics interleaved. A wrong answer resets the count.
+    - then reviews of the finished topics at 1/3/7/14/30/60 days.
+
+    It is like a climbing route with bolts: each clip is a short series. A fall only takes
+    you back to the last bolt, not to the ground. The current exercise is stored as
+    (micro, generator, seed) and rebuilt the same way, so it survives a reload on the phone.
+    A locked topic can still be opened ("Apri comunque"): the path is a guide, not a cage.
+37. **D37 · Progress is not mastery.** Mastery (EMA, Leitner) measures how well the student
+    does now, and it can go down. Path progress records what has been done, and it never
+    goes back. They are kept apart:
+    - a bad day does not lock a topic again;
+    - a lucky streak does not make a topic "mastered".
+
+    When two devices sync, path progress merges by taking the further one (`merge_path`).
+38. **D38 · Hours, not good intentions.** Each topic has a weight (pesante 6 h, media 4.5 h,
+    leggera 3 h); the lesson is 40% of it. A paper counts its minutes plus the correction
+    (1 h for an appello, 0.5 h for an itinere). Each review is 0.25 h.
+    The plan adds up what is left and divides it by the days until the exam. The verdict
+    thresholds are 2.5, 4.5 and 7 h a day.
+    When it does not fit, the plan does not lower the goal. It lists ways to reach it: skip
+    lessons on topics already known, papers in exam conditions only, more days. The numbers
+    are estimates and are labelled as such; their point is to make the gap visible early.
+39. **D39 · Formulas as on paper (KaTeX), without trusting the renderer blindly.** The engine
+    writes LaTeX only inside `latex_mode()`: the terminal keeps its text output, and the
+    answer syntax does not change.
+    - KaTeX 0.19.1 renders MathML, with Noto Sans Math for stretchy brackets.
+    - MathML Core has no column lines, so the bar of an augmented matrix is an explicit
+      `\vert` column.
+    - The page switches to LaTeX only after KaTeX has loaded (`set_math`). If the CDN is
+      unreachable, the formulas stay readable as text.
+
+    `tests/test_latex.py` renders every generated formula with the real KaTeX in node. A
+    formula that does not parse fails the suite, not the student.
+40. **D40 · Sync through a secret gist, as a third way.** Earlier ways to sync were the
+    profile file (D31) and the claude.ai cloud (D34). The gist adds a third way that works
+    between the terminal and `gal web` on any computer.
+    - A sync is GET → merge → PATCH, and the PATCH is sent only if the canonical JSON
+      changed, so two idle devices do not ping-pong.
+    - The token stays on the device: `gist.json` with mode 600 in the terminal, localStorage
+      in the browser.
+    - It is never in the profile and never in tests: `conftest.py` redirects it.
+    - The claude.ai page does not offer it: the page already syncs through its own cloud,
+      and it cannot reach api.github.com.
+41. **D41 · One version everywhere, and a handoff.** `gal.__version__`, `pyproject.toml` and
+    app.js's `APP_VERSION` must agree (`tests/test_version.py`). The page footer shows the
+    version. A page whose bundle comes from another build says so instead of failing
+    strangely.
+    HANDOFF.md holds the state, the backlog and a prompt to paste into a new chat. A new
+    session then starts from the facts, not from memory, like a shift change in a hospital
+    ward.
 
 ## Known limitations
 

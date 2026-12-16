@@ -37,7 +37,9 @@ gal/
     param.py       PMatrix: matrices with one parameter (entries = Poly), det, minors,
                    rank_profile (generic rank + rational drop values via gcd of minors;
                    irrational drops detected with Sturm and refused)
-    fmt.py         text rendering of matrices/systems/vectors (also the input syntax), reflow
+    fmt.py         text rendering of matrices/systems/vectors (also the input syntax), reflow;
+                   inside `latex_mode()` the same functions return LaTeX for KaTeX (bmatrix,
+                   augmented bar = explicit \vert column, tex_name for M^B_C(f), A^-1, ...)
     parse.py       parser of student answers (expressions, vectors, matrices, param. sets, eqs)
   exercise.py      Answer checkers (+ likely-error diagnosis), Part, Exercise, mk()
   topics/          one module per chapter: ch0..ch5, conics (extra), ai (bonus)
@@ -61,19 +63,34 @@ gal/
                    lacks (unique entry ids; never entries older than this copy's history start),
                    unions exams/past exams/bank progress, newest exam date and plan win
   planner.py       `next` recommendation
+  micro.py         MICROS: each topic split into micro-topics with a level 1-3; every generator
+                   in exactly one; make(mid, seed) rebuilds an exercise deterministically
+  study.py         guided path (`oggi`): stage lesson → series (PASS 0.75, streak of `level`
+                   right answers, interleaved micro-topics, wrong resets) → spaced reviews at
+                   REVIEW_DAYS 1/3/7/14/30/60; kept in Profile.guided, separate from mastery;
+                   merge_path only moves forward
+  effort.py        hour estimates: topic weights (6 / 4.5 / 3 h, lesson 40%), papers (minutes +
+                   correction), reviews; remaining() → total, per day, verdict, ways to fit
+  gist.py          automatic sync through a secret GitHub gist (gal-profile.json): GET → merge →
+                   PATCH only if the canonical JSON changed; token in $GAL_TRAINER_HOME/gist.json
+                   (0600); terminal only (excluded from the bundle; the page has its own JS copy)
   exam.py          mock-exam blueprint, timer, /30 grading
   cli.py           App (all I/O via App.ask/App.out → scriptable), commands with Italian names and
                    English aliases, `sync esporta/importa`, main() (routes `gal web` first)
   webapi.py        the browser's API over the same engine: JSON in, JSON out. Session (profile, rng,
                    open exercises, paper, mock exam); widget() maps every Answer class to an input
-                   widget; call(name, args_json) never raises (errors come back as {"error": ...})
+                   widget; call(name, args_json) never raises (errors come back as {"error": ...});
+                   runs every call in latex_mode(Session.math), switched on by set_math
   web/             `gal web`: build() writes the static site; runtime "bundled" copies Pyodide into
                    it, runtime "device" (--artifact, the claude.ai page) ships no Pyodide file: the
                    student's device supplies the npm tarball once, checked file by file against the
                    SHA-256 written in the build and kept in IndexedDB. serve(): 127.0.0.1 only,
                    /api/profile merges with the terminal profile (Host/Origin checked)
-    static/        page.html (content + CSS tokens, light/dark), app.js (vanilla JS: views, answer
-                   widgets, paper runner, saving to localStorage / claude.ai db / the local server)
+                   KaTeX 0.19.1: copied into the bundled build (fetch_katex, npm tarball checked
+                   against KATEX_INTEGRITY), loaded from jsdelivr with KATEX_SRI in device mode
+    static/        page.html (content + CSS tokens, light/dark, footer), app.js (vanilla JS: views,
+                   Oggi/path cards, answer widgets, paper runner, KaTeX, gist sync, saving to
+                   localStorage / claude.ai db / the local server; APP_VERSION)
   ai/nn.py         float matrix ops + 2-4-1 network, backprop, XOR training
   ai/exact.py      the exact (Fraction) XOR network shown by the chapter
   ai/chapter.py    interactive bonus chapter
@@ -91,7 +108,12 @@ tests/             helpers.py (sympy conversions), verify.py (run(topic, key, ve
                    test_webapi (every generator and official item through the API, widgets,
                    papers, mock exam, plan, export/import, the `changed` save flag) /
                    test_web (site build, device build, integrity, local server + profile sync) /
-                   test_web_e2e (GAL_E2E=1: tests/e2e/*.js drive both builds in Chromium)
+                   test_web_e2e (GAL_E2E=1: tests/e2e/*.js drive both builds in Chromium, plus
+                   gist sync between two browsers) /
+                   test_micro / test_study (guided path) / test_effort / test_gist (FakeGitHub in
+                   tests/fake_github.py; conftest.py keeps the real token out of every test) /
+                   test_latex (every generated formula rendered by real KaTeX in node) /
+                   test_version (one version in package, pyproject, app.js and HANDOFF.md)
 ```
 
 ### Conventions for generators
@@ -108,6 +130,8 @@ tests/             helpers.py (sympy conversions), verify.py (run(topic, key, ve
 ```bash
 pip install -e '.[dev]'
 gal                 # or: python -m gal ; single command: gal practice det
+gal oggi            # guided path: resume lesson / series / reviews ; `percorso`, `serie <topic>`
+gal sync gist token <T>   # automatic sync through a secret gist (then: sync gist ora / scollega)
 pytest              # full suite (~2900 tests, under a minute)
 pytest tests/test_generators.py -k determinant
 pytest tests/test_bank.py tests/test_bank_keys.py tests/test_material.py   # just the bank
@@ -121,6 +145,12 @@ function in `PUBLIC` there plus a view in app.js. Modules excluded from the brow
 listed in `gal/web/__init__.py` (`EXCLUDE`); everything else must import without rich,
 prompt_toolkit or sympy (test_web checks it). Upgrading Pyodide: change `PYODIDE_VERSION` and
 `PYODIDE_INTEGRITY` (npm's `dist.integrity` of the tarball), rebuild, run the E2E tests.
+Upgrading KaTeX: `KATEX_VERSION`, `KATEX_INTEGRITY` (npm) and `KATEX_SRI` (sha384 of
+katex.min.js), then test_web, test_latex and the E2E tests.
+Versions: a release bumps `gal/__init__.py` `__version__`, `pyproject.toml` and app.js
+`APP_VERSION` together, and HANDOFF.md names it (test_version checks all four). Update
+HANDOFF.md (status, backlog) at the end of every working session; decisions go in REVIEW.md
+as D<n>.
 Profile location: `$GAL_TRAINER_HOME` (default `~/.gal_trainer/`), or `--profile path`.
 Bank / material location overrides: `$GAL_BANK_DIR`, `$GAL_MATERIAL_DIR` (default: repo root).
 

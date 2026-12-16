@@ -233,6 +233,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .card, .fb { animation: rise .18s ease-out; }
   @keyframes rise { from { transform: translateY(4px); opacity: .6; } to { transform: none; opacity: 1; } }
 }
+.foot { max-width: 760px; margin: 0 auto; padding: 8px 16px 96px; font-size: .75rem; color: var(--muted); text-align: center; }
+body.exam-mode .foot { display: none; }
 @media (max-width: 420px) {
   h1 { font-size: 1.5rem; }
   .box { width: 3.7em; }
@@ -266,6 +268,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <p class="fb bad" id="booterr" hidden></p>
   </section>
 </main>
+<footer class="foot" id="foot"></footer>
 <div id="toast" role="status" hidden></div>
 <div id="busy" hidden>calcolo…</div>
 <script src="app.js"></script>

@@ -116,6 +116,25 @@ as a claude.ai page has hard constraints (no outside fetches, no publishing Pyod
 binaries: the device supplies the runtime once, checked by hash). Read
 `references/browser-and-sync.md` before starting: it lists every trap met in GAL.
 
+### Phase 8 — Guided path, hours, formulas, handoff (what made the second trainer better)
+- **Guided path** (`oggi`/today): split each topic into micro-topics with a level 1–3, map
+  every generator to exactly one (tested), and run lesson → series (1–3 right in a row per
+  micro-topic, interleaved, a wrong answer resets that count) → reviews at
+  1/3/7/14/30/60 days. Store the current exercise as (micro, generator, seed) so a reload
+  rebuilds it. Keep path progress (only moves forward, merged by max) apart from mastery
+  (can go down).
+- **Hours**: weight each topic (heavy/medium/light hours, lesson ≈40%), papers = minutes +
+  correction, reviews ¼ h; show hours per day until the exam with a verdict and concrete
+  ways to make it fit (never a smaller goal).
+- **Formulas**: the engine emits LaTeX only inside a context flag (the terminal and the
+  answer syntax stay plain text); KaTeX on the page, and a test that renders *every*
+  generated formula with the real KaTeX in node. Details in `references/browser-and-sync.md`.
+- **Sync through a secret gist** (terminal + local web page): GET → merge → PATCH only if
+  the canonical JSON changed; the token stays on the device, never in tests.
+- **Versions and handoff**: one version in the package, pyproject and the page (a test
+  checks it; the footer shows it); decisions numbered D1… in REVIEW.md; HANDOFF.md with
+  status, backlog and a paste-ready prompt, updated at the end of every session.
+
 ## Course playbooks
 
 - **Analisi Matematica 1** → `references/analisi1.md` (read it in Phase 0: it changes the

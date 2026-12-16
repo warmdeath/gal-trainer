@@ -90,6 +90,31 @@ What the viewer allows, learnt by testing in the real viewer:
 - After publishing, one functional check: write a probe document shaped like the page's,
   read it back, delete it.
 
+## Formulas (KaTeX) on a claude.ai page
+
+- The viewer allows scripts from a few CDNs: load `katex.min.js` from jsdelivr with an exact
+  version and an SRI hash; never publish the files yourself. In a self-hosted build, copy
+  them from the npm tarball checked against npm's integrity.
+- Use KaTeX's **MathML** output: no CSS or font files to load. Add a math font (Noto Sans
+  Math from Google Fonts) or brackets around tall matrices don't stretch. MathML Core has
+  no column lines, so draw the bar of an augmented matrix as an explicit `\vert` column.
+- Turn LaTeX on in the engine only after KaTeX has loaded *and* after the session init
+  (an init that resets the session also resets the flag). If the CDN fails, the text
+  rendering is still correct.
+- Test: render every formula of every generator and worked example with the real KaTeX
+  in node (`throwOnError: true`), so a bad formula fails the suite.
+
+## Gist sync (terminal + local page)
+
+- One file in a secret gist. A sync is GET, then a merge, then a PATCH only if the
+  canonical JSON (sorted keys) differs. Sort the merged history deterministically, e.g. by
+  (time, id). Otherwise two equal profiles serialise differently and every sync uploads.
+- Token: a fine-grained PAT with Gists read/write. Keep it in a 0600 file in the terminal
+  and in localStorage in the browser; never put it in the profile.
+- Tests use a fake GitHub server (with CORS for the browser). An autouse fixture points
+  the config path and the API URL at temporary or dead ones, so no test can ever read the
+  real token.
+
 ## Tests
 
 - Unit: the API over every generator and every official item (`typed()` through the API
