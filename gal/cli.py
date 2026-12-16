@@ -389,7 +389,9 @@ class App:
     def today(self) -> None:
         """«Oggi»: today's spaced review first, then the path from where the student left."""
         from . import study
+        from .effort import remaining
         d = date.today()
+        self.out(remaining(self.prof, d, self._bank())["summary"] + "  (dettagli: 'percorso')", "dim")
         nxt = study.path_next(self.prof, d)
         sess = self.prof.guided.get("_review")
         active = isinstance(sess, dict) and sess.get("date") == d.isoformat() and study.review_next(sess) is not None
@@ -503,6 +505,20 @@ class App:
                         f"{bar(r['mastery'], 8)} {r['mastery']:4.0%}")
         self.out(tab)
         self.out("Il progresso avanza solo finendo lezioni e serie; la padronanza misura come vanno gli esercizi.", "dim")
+        from .effort import remaining
+        self.show_effort(remaining(self.prof, date.today(), self._bank()))
+
+    def show_effort(self, r: dict) -> None:
+        """Hours left (from progress), hours per day until the exam, and ways to fit them."""
+        from .effort import _fmt
+        paper = f"{r['n_papers']} temi a tempo" + (" (del piano che verrebbe creato oggi)" if r["papers_hypothetical"] else "")
+        lines = [r["summary"],
+                 f"  argomenti: {_fmt(r['topics'])} h ({r['topics_left']} da finire)  ·  {paper}: {_fmt(r['papers'])} h"
+                 f"  ·  ripassi a intervalli: {_fmt(r['reviews'])} h"]
+        if r["ways"]:
+            lines.append("Per farcela:")
+            lines += [f"  • {w}" for w in r["ways"]]
+        self.out(Panel(Text("\n".join(lines)), title="Tempo che serve (stima)", border_style="green" if r["fits"] else "yellow"))
 
     def _pause(self, label="Invio: continua, q: esci ") -> bool:
         return self.ask(label).strip().lower() in QUIT
@@ -995,7 +1011,8 @@ class App:
                      " (due volte a settimana, a giorni alterni nelle ultime 2 settimane; prima i temi di itinere da 60 minuti, "
                      "gli appelli del docente di quest'anno come prove generali finali).", "green")
         tab = Table(title="Piano di studio: temi d'esame a tempo")
-        for c in ("data", "giorno", "tema", "formato", "stato"):
+        from .effort import _fmt, plan_entry_hours, remaining
+        for c in ("data", "giorno", "tema", "formato", "ore", "stato"):
             tab.add_column(c)
         for s in self.prof.plan:
             d = date.fromisoformat(s["date"])
@@ -1010,8 +1027,11 @@ class App:
                 st = "OGGI"
             else:
                 st = ""
-            tab.add_row(s["date"], WEEKDAYS_IT[d.weekday()], f"{s['paper']}  {title}", fmt, st)
+            hrs = plan_entry_hours(bank, s)
+            tab.add_row(s["date"], WEEKDAYS_IT[d.weekday()], f"{s['paper']}  {title}", fmt,
+                        "≈" + _fmt(hrs) if hrs else "", st)
         self.out(tab)
+        self.show_effort(remaining(self.prof, today, bank))
         self.out("'tema' svolge il prossimo. Hai saltato un giorno? Resta da fare finché non lo fai; "
                  "'piano ricalcola' ridistribuisce i temi rimasti a partire da oggi.")
 

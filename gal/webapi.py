@@ -337,8 +337,10 @@ class Session:
             active = {"done": sum(1 for i in sess["items"] if i.get("score") is not None), "total": len(sess["items"])}
         nxt = study.path_next(self.prof, today)
         nxt["reviews"] = [{"id": t, "title": BY_ID[t].title_it} for t in nxt["reviews"]]
+        from .effort import remaining
         return {"next": nxt, "review_active": active, "topics": study.overview(self.prof, today),
-                "pass": study.PASS, "review_days": study.REVIEW_DAYS}
+                "pass": study.PASS, "review_days": study.REVIEW_DAYS,
+                "effort": remaining(self.prof, today, self.bank())}
 
     def path_topic(self, args) -> dict:
         from . import study
@@ -346,7 +348,9 @@ class Session:
         if tid not in BY_ID:
             raise ApiError("argomento sconosciuto")
         row = next(r for r in study.overview(self.prof, self.day()) if r["topic"] == tid)
-        return {**row, "micros": study.micro_rows(self.prof, tid)}
+        from .effort import topic_effort, topic_left
+        eff = dict(topic_effort(tid), left=round(topic_left(self.prof, tid), 1)) if not BY_ID[tid].extra else None
+        return {**row, "micros": study.micro_rows(self.prof, tid), "effort": eff}
 
     def path_start(self, args) -> dict:
         """Lesson finished, or "Lo so già": the topic's series starts."""
@@ -721,6 +725,7 @@ class Session:
 
     # ---------------------------------------------------------- plan, exam date, stats
     def plan(self, args=None) -> dict:
+        from .effort import plan_entry_hours, remaining
         from .papers import make_plan, paper_format, paper_minutes
         args = args or {}
         bank = self.bank()
@@ -746,9 +751,10 @@ class Session:
             rows.append({"date": s["date"], "weekday": WEEKDAYS_IT[d.weekday()], "paper": s["paper"],
                          "title": src.title if src else s["paper"],
                          "format": f"{paper_format(src)} {paper_minutes(src)}'" if src else "?",
-                         "done": bool(s.get("done")), "result": s.get("result"), "status": status})
+                         "done": bool(s.get("done")), "result": s.get("result"), "status": status,
+                         "hours": plan_entry_hours(bank, s)})
         return {"sessions": rows, "message": msg, "exam_date": self.prof.exam_date,
-                "changed": bool(msg)}
+                "effort": remaining(self.prof, today, bank), "changed": bool(msg)}
 
     def set_exam_date(self, args) -> dict:
         iso = str(args.get("date", "")).strip()

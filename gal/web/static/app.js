@@ -491,6 +491,20 @@
     show(...nodes);
   }
   // ------------------------------------------------------------ guided path: «Oggi» resumes where you were
+  const hrs = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
+  function effortCard(e, open) {
+    if (!e) return null;
+    const parts = `argomenti ${hrs(e.topics)} h (${e.topics_left} da finire) · ${e.n_papers} temi a tempo ${hrs(e.papers)} h` +
+      (e.papers_hypothetical ? " (del piano che verrebbe creato oggi)" : "") + ` · ripassi ${hrs(e.reviews)} h`;
+    return h("details", { class: "card flat effort", open: !!open },
+      h("summary", null, h("span", { class: "eyebrow", text: "Tempo che serve (stima)" }), h("br"),
+        h("b", { text: e.per_day != null ? `${hrs(e.per_day)} h al giorno` : `${hrs(e.total)} h` }),
+        h("span", { class: "muted", text: " — " + e.verdict })),
+      h("p", { class: "small", text: e.summary }), h("p", { class: "small muted", text: parts }),
+      e.ways.length ? h("div", { class: "stack" }, h("p", { class: "plabel", text: "Per farcela" }),
+        h("ul", { class: "small" }, e.ways.map((w) => h("li", { text: w })))) : null,
+      h("p", { class: "small muted", text: "Le ore seguono il progresso del percorso (lezioni e serie finite), non la padronanza." }));
+  }
   function pathCards() {
     const tp = api("today_path");
     if (tp.error) return [];
@@ -508,6 +522,7 @@
       out.push(h("div", { class: "card" }, h("p", { class: "eyebrow", text: "Il tuo percorso" }),
         h("h2", { text: "Percorso completato" }),
         h("p", { class: "muted", text: "Hai finito la serie di ogni argomento del programma: restano i ripassi, i temi d'esame e il materiale ufficiale." })));
+      out.push(effortCard(tp.effort, false));
       return out;
     }
     const eyebrow = `Il tuo percorso · argomento ${n.no}/${n.of} · ${n.ref}`;
@@ -525,6 +540,7 @@
         h("div", { class: "row" }, h("button", { class: "btn", text: "Continua la serie", onclick: () => seriesRun(n.topic) }),
           h("a", { class: "btn quiet", href: "#" + topicHash(n.topic), text: "Rivedi la lezione" }))));
     }
+    out.push(effortCard(tp.effort, tp.effort && tp.effort.fits === false));
     return out;
   }
   async function startSeries(topic) {
@@ -615,8 +631,9 @@
       head = `In ripasso a intervalli: ${pt.reviews} ripassi fatti, il prossimo ${pt.due_now ? "è oggi" : "il " + itDate(pt.due)}.`;
       actions = pt.due_now ? h("div", { class: "row" }, h("button", { class: "btn", text: "Ripassa ora", onclick: () => reviewRun() })) : null;
     }
+    const ef = pt.effort ? h("p", { class: "small muted", text: `Argomento ${pt.effort.weight_it}: circa ${hrs(pt.effort.hours)} h (lezione ${hrs(pt.effort.lesson_hours)} h, serie ed esercizi ${hrs(pt.effort.practice_hours)} h)` + (pt.stage === "spaced" ? "." : ` · restano ${hrs(pt.effort.left)} h.`) }) : null;
     return { locked: false, stage: pt.stage, card: h("section", { class: "card flat" },
-      h("p", { class: "eyebrow", text: "Percorso guidato · progresso (separato dalla padronanza)" }), h("p", { text: head }), actions, micros) };
+      h("p", { class: "eyebrow", text: "Percorso guidato · progresso (separato dalla padronanza)" }), h("p", { text: head }), ef, actions, micros) };
   }
   function viewTopic(id) {
     const pc = pathCard(id);
@@ -1051,12 +1068,14 @@
         h("div", { class: "row" }, h("button", { class: "btn", text: "Crea il piano", onclick: async () => { const r = await call("plan", { create: true }); if (r.message) toast(r.message); viewPapers(); } })));
     } else {
       planCard.append(h("div", { class: "scroll-x" }, h("table", null,
-        h("thead", null, h("tr", null, h("th", { text: "data" }), h("th", { text: "tema" }), h("th", { text: "formato" }), h("th", { text: "stato" }))),
+        h("thead", null, h("tr", null, h("th", { text: "data" }), h("th", { text: "tema" }), h("th", { text: "formato" }), h("th", { text: "ore" }), h("th", { text: "stato" }))),
         h("tbody", null, pl.sessions.map((s) => h("tr", null,
           h("td", { class: "num", text: `${s.weekday} ${itDate(s.date, { day: "numeric", month: "short" })}` }),
           h("td", null, s.done ? h("span", { text: s.title }) : h("a", { href: "#tema", text: s.title, onclick: (e) => { e.preventDefault(); paperIntro(s.paper); } })),
           h("td", { class: "small", text: s.format }),
+          h("td", { class: "small num", text: s.hours ? "≈" + hrs(s.hours) : "" }),
           h("td", null, s.done ? h("span", { class: "chip ok num", text: "✓ " + (s.result || "") }) : s.status === "in ritardo" ? h("span", { class: "chip bad", text: "in ritardo" }) : s.status === "oggi" ? h("span", { class: "chip warn", text: "oggi" }) : null)))))),
+      effortCard(pl.effort, false),
       h("div", { class: "row" }, h("button", { class: "btn quiet sm", text: "Ricalcola dal giorno di oggi", onclick: async () => { const r = await call("plan", { rebuild: true }); if (r.message) toast(r.message); viewPapers(); } })));
     }
     show(h("h1", { text: "Temi d'esame" }),

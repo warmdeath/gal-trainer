@@ -43,7 +43,8 @@ const URL = process.env.SITE_URL;
   await page.locator('button', { hasText: 'Torna a Oggi' }).click();
   await page.waitForSelector('text=Il tuo percorso');
   path.next = await page.locator('.card', { hasText: 'Il tuo percorso' }).first().innerText();
-  await page.screenshot({ path: (process.env.OUT_DIR || '.') + '/oggi.png' });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: (process.env.OUT_DIR || '.') + '/oggi.png', fullPage: true });
   // one exercise of each kind of answer widget, from the generators
   for (const [t, g] of [['determinant', 'det'], ['inverse', 'inverse'], ['systems', 'solve'], ['bases', 'dim_span'],
                         ['cart_param', 'param_to_cart'], ['eigen', 'charpoly'], ['eigen', 'eigenvalues'], ['affine', 'line_line'],
