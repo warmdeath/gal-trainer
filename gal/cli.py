@@ -53,6 +53,7 @@ Comandi (tra parentesi il nome inglese, che funziona ugualmente)
   dataesame AAAA-MM-GG (examdate)  imposta la data del tuo esame
   ia (ai)                  capitolo bonus: perché serve all'IA (una piccola rete neurale)
   sync esporta [file] / sync importa <file>   sincronizza i progressi con la versione browser
+  sync gist [token <T> | scollega]   sync automatico tra computer con un gist segreto di GitHub
   (dalla shell) gal web    apre la versione browser su questo computer, con i progressi in comune
   reset                    cancella i tuoi progressi
   esci (quit)
@@ -89,6 +90,15 @@ Mentre rispondi
 Formati di risposta: numero 3/4, radice 2*sqrt(3)/3, vettore (1, -2, 0), matrice 1 2; 3 4,
 più vettori (1,0,1); (0,1,1), parametrica (1,0,0) + t(1,1,0) + s(0,0,1), 'nessuno'/'nessuna',
 equazioni x - 2z = 0; y + w = 1, polinomio t^3 - 4t^2 + 5t - 2, sì/no, lettera a/b/c."""
+
+GIST_HELP = """\
+Sync tra computer con un gist segreto di GitHub (anche con la pagina di 'gal web'):
+  1. su github.com: Settings → Developer settings → Fine-grained tokens → Generate new token,
+     con il solo permesso Account permissions → Gists: Read and write;
+  2. qui: sync gist token <TOKEN>  (resta in ~/.gal_trainer/gist.json, leggibile solo da te);
+  3. sync gist  sincronizza ora; poi avviene da solo all'avvio e all'uscita del trainer.
+Ogni sync scarica il gist, lo UNISCE ai progressi di qui e ricarica il risultato: non si perde niente.
+  sync gist scollega   dimentica il token."""
 
 ALIASES = {"det": "determinant", "inv": "inverse", "gs": "gram_schmidt", "diag": "diagonalization",
            "proj": "projections", "grassmann": "sum_intersection", "maps": "linear_maps",
@@ -167,13 +177,29 @@ class App:
                      "dim")
         self.material_notice()
         self.plan_notice()
+        self.gist_auto()
         while True:
             line = self.ask("\ngal> ").strip()
             if not line:
                 continue
             if not self.command(line):
                 break
+        self.gist_auto()
         self.out("Arrivederci! Progressi salvati.", "cyan")
+
+    def gist_auto(self) -> None:
+        """With a gist token set: sync at start and at exit, one quiet line."""
+        from . import gist
+        if not gist.enabled():
+            return
+        try:
+            r = gist.sync(self.prof)
+            self.prof.save()
+            got = sum(int(v) for v in (r["report"] or {}).values() if isinstance(v, int))
+            self.out("☁ gist sincronizzato" + (f": {got} novità dagli altri dispositivi" if got else "")
+                     + (", caricato" if r["uploaded"] else ""), "dim")
+        except gist.GistError as e:
+            self.out(f"☁ sync del gist non riuscito: {e} (i progressi restano qui)", "yellow")
 
     def command(self, line: str) -> bool:
         """Execute one command; False means quit."""
@@ -1043,7 +1069,9 @@ class App:
         words = arg.split(maxsplit=1)
         sub = words[0].lower() if words else ""
         target = words[1].strip().strip('"') if len(words) > 1 else ""
-        if sub in ("esporta", "export", "salva"):
+        if sub == "gist":
+            self.gist_command(target)
+        elif sub in ("esporta", "export", "salva"):
             path = Path(target or f"gal-profilo-{date.today().isoformat()}.json").expanduser()
             data = dict(self.prof.to_dict(), exported=datetime.now().isoformat(timespec="seconds"),
                         app="gal-trainer")
@@ -1063,9 +1091,44 @@ class App:
             changes = ", ".join(f"{k}: {v}" for k, v in rep.items() if v) or "niente di nuovo"
             self.out(f"Profilo unito (merge) da {path.name} — {changes}.", "green")
         else:
-            self.out("Uso: sync esporta [file.json]  ·  sync importa <file.json>\n"
+            self.out("Uso: sync esporta [file.json]  ·  sync importa <file.json>  ·  sync gist [token <TOKEN> | scollega]\n"
                      "Esporta qui e importa nel browser (o viceversa): l'unione tiene il meglio dei due "
                      "senza contare due volte lo stesso esercizio.", "yellow")
+
+    def gist_command(self, arg: str) -> None:
+        """sync gist: sync now · sync gist token <TOKEN>: connect · sync gist scollega: forget the token."""
+        from . import gist
+        words = arg.split()
+        sub = words[0].lower() if words else ""
+        if sub == "token":
+            tok = words[1] if len(words) > 1 else self.ask("Token GitHub (permesso «Gists: read and write»): ").strip()
+            try:
+                gist.set_token(tok)
+            except gist.GistError as e:
+                self.out(str(e), "red")
+                return
+            self.out(f"Token salvato in {gist.config_path()} (leggibile solo da te).", "green")
+        elif sub in ("scollega", "disconnetti", "off", "logout"):
+            gist.forget()
+            self.out("Token dimenticato: questo computer non sincronizza più col gist (il gist resta su GitHub).")
+            return
+        elif sub and sub not in ("ora", "now", "sync"):
+            self.out(GIST_HELP, "yellow")
+            return
+        if not gist.enabled():
+            self.out(GIST_HELP, "yellow")
+            return
+        try:
+            r = gist.sync(self.prof)
+        except gist.GistError as e:
+            self.out(f"Sync non riuscito: {e}. I progressi restano su questo computer.", "red")
+            return
+        self.prof.save()
+        rep = r["report"] or {}
+        changes = ", ".join(f"{k}: {v}" for k, v in rep.items() if v) or "niente di nuovo"
+        what = "creato il gist segreto e caricato il profilo" if r["created"] else \
+            ("caricato il profilo unito" if r["uploaded"] else "il gist era già aggiornato")
+        self.out(f"☁ Sync col gist: dagli altri dispositivi {changes}; {what}.", "green")
 
     # ------------------------------------------------------------ self-graded proofs
     def _match_items(self, ref: str):

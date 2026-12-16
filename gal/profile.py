@@ -304,7 +304,7 @@ class Profile:
             if _hkey(e) not in hist:
                 hist[_hkey(e)] = e
                 rep["esercizi aggiunti"] += 1
-        self.history = sorted(hist.values(), key=lambda e: e.get("t") or "")
+        self.history = sorted(hist.values(), key=lambda e: (e.get("t") or "", e.get("id") or ""))
         for iid, b in other.bank.items():
             a = self.bank.get(iid)
             if a is None:

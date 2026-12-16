@@ -285,6 +285,7 @@
       bootStep(1);
       await loadScript("gal-bundle.js");
       const RT = window.GAL_RUNTIME || { mode: "bundled" };
+      RUNTIME = RT;
       const katexReady = RT.katex ? loadScript(RT.katex.src, RT.katex.integrity).then(() => !!window.katex, () => false) : Promise.resolve(false);
       let base;
       bootStep(2);
@@ -321,6 +322,7 @@
       window.addEventListener("hashchange", route);
       route();
       connectSinks();
+      if (gist.enabled()) gist.run();
       window.GAL = { api, ready: true, fillPart, go: (hash) => go(hash), build: window.GAL_BUILD };   // used by the automated tests
     } catch (e) {
       const err = $("#booterr");
@@ -328,6 +330,93 @@
       console.error(e);
     }
   }
+
+  // ------------------------------------------------------------ sync between computers: a secret GitHub gist
+  // One file in a secret gist, shared with the terminal (`sync gist`). Every sync downloads it, MERGES it into
+  // this browser's profile (Profile.merge, as for the .json file) and uploads the result only if it differs:
+  // two computers used offline both keep everything. At start, a few seconds after every save, or by hand
+  // (Profilo). Not on the claude.ai page: its sandbox cannot reach api.github.com (and syncs through claude.ai).
+  // The token (fine-grained, «Gists: read and write» only) stays in this browser's localStorage.
+  let RUNTIME = null;
+  const GIST = { file: "gal-profile.json", api: "https://api.github.com", token: "gal-gist-token", id: "gal-gist-id", state: "gal-gist-state" };
+  function canonicalJSON(v) {
+    if (Array.isArray(v)) return "[" + v.map(canonicalJSON).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonicalJSON(v[k])).join(",") + "}";
+    return JSON.stringify(v === undefined ? null : v);
+  }
+  const gist = {
+    timer: null, chain: Promise.resolve(),
+    available() { return !RUNTIME || RUNTIME.mode !== "device"; },
+    enabled() { return this.available() && !!store.get(GIST.token); },
+    status() { try { return JSON.parse(store.get(GIST.state) || "null"); } catch { return null; } },
+    setStatus(ok, msg) { store.set(GIST.state, JSON.stringify({ ok, msg, at: new Date().toISOString() })); storeLabel(); return { ok, msg }; },
+    async gh(path, opts = {}) {
+      let r;
+      try {
+        r = await fetch(GIST.api + path, { ...opts, cache: "no-store", headers: { Authorization: "Bearer " + store.get(GIST.token), Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) } });
+      } catch { throw new Error("offline o GitHub non raggiungibile"); }
+      if (!r.ok) {
+        const why = r.status === 401 ? "token non valido o scaduto" : r.status === 403 || r.status === 429 ? "accesso negato (manca il permesso «Gists» o troppe richieste)"
+          : r.status === 404 ? "gist non trovato" : "errore GitHub " + r.status;
+        throw Object.assign(new Error(why), { status: r.status });
+      }
+      return r.json();
+    },
+    async find() {
+      const known = store.get(GIST.id);
+      if (known) return known;
+      for (let page = 1; page <= 5; page++) {
+        const list = await this.gh(`/gists?per_page=100&page=${page}`);
+        const g = list.find((x) => x.files && x.files[GIST.file]);
+        if (g) { store.set(GIST.id, g.id); return g.id; }
+        if (list.length < 100) break;
+      }
+      return null;
+    },
+    async read(id) {
+      const g = await this.gh(`/gists/${id}`);
+      const f = g.files && g.files[GIST.file];
+      if (!f) return null;
+      let text = f.content;
+      if (f.truncated && f.raw_url) text = await (await fetch(f.raw_url)).text();    // over 1 MB
+      return text || null;
+    },
+    run() {
+      const one = () => (navigator.locks ? navigator.locks.request("gal-gist-sync", () => this._run()) : this._run());
+      const job = this.chain.then(one);
+      this.chain = job.catch(() => {});
+      return job;
+    },
+    async _run() {
+      if (!this.enabled() || !pycall) return null;
+      try {
+        let id = await this.find(), remote = null;
+        if (id) {
+          try { remote = await this.read(id); } catch (e) {
+            if (e.status !== 404) throw e;
+            store.del(GIST.id); id = await this.find(); remote = id ? await this.read(id) : null;
+          }
+        }
+        if (remote) mergeIn(remote, "gist");
+        const local = api("profile_json").json;
+        const body = (method) => ({ method, body: JSON.stringify(method === "POST"
+          ? { description: "GAL trainer — profilo (sync tra dispositivi)", public: false, files: { [GIST.file]: { content: local } } }
+          : { files: { [GIST.file]: { content: local } } }) });
+        let up = false;
+        if (!id) { const g = await this.gh("/gists", body("POST")); store.set(GIST.id, g.id); up = true; }
+        else if (!remote || canonicalJSON(JSON.parse(remote)) !== canonicalJSON(JSON.parse(local))) { await this.gh(`/gists/${id}`, body("PATCH")); up = true; }
+        return this.setStatus(true, up ? "caricato" : "aggiornato");
+      } catch (e) {
+        return this.setStatus(false, e.message || String(e));
+      }
+    },
+    schedule() {
+      if (!this.enabled()) return;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.run(), 5000);
+    },
+  };
 
   // ------------------------------------------------------------ storage: this browser, cloud, terminal
   const sinks = { db: null, server: false, local: true, unsub: null, warned: false };
@@ -347,6 +436,7 @@
     const parts = [sinks.local ? "salvato qui" : "non salvato"];
     if (sinks.db) parts.push("cloud ✓");
     if (sinks.server) parts.push("terminale ✓");
+    if (gist.enabled()) { const g = gist.status(); parts.push(g ? (g.ok ? "gist ✓" : "gist ⚠") : "gist…"); }
     $("#store").textContent = parts.join(" · ");
   }
   async function saveNow() {
@@ -382,6 +472,7 @@
     } finally {
       saving = false;
       storeLabel();
+      gist.schedule();
       if (again) { again = false; scheduleSave(); }
     }
   }
@@ -1324,6 +1415,39 @@
   }
 
   // ------------------------------------------------------------ profile, sync
+  function gistCard() {
+    if (!gist.available()) {
+      return h("section", { class: "card flat" }, h("h3", { text: "Sync tra computer (gist GitHub)" }),
+        h("p", { class: "small muted", text: "Su questa pagina claude.ai i progressi passano già fra i tuoi dispositivi dal tuo spazio claude.ai. Il gist si usa con 'gal web' sul computer e con il terminale." }));
+    }
+    const out = h("div", { class: "stack" });
+    const st = gist.status();
+    const tok = h("input", { class: "box wide", type: "password", autocomplete: "off", placeholder: "github_pat_…", "aria-label": "token GitHub" });
+    const sync = async (btn) => {
+      btn.disabled = true;
+      const r = await gist.run();
+      btn.disabled = false;
+      if (r) toast(r.ok ? "Sync col gist: " + r.msg + "." : "Sync col gist non riuscito: " + r.msg, !r.ok);
+      route();
+    };
+    if (gist.enabled()) {
+      out.append(h("p", { class: "small " + (st && !st.ok ? "fb warn" : "muted"), text: st ? (st.ok ? `Ultimo sync: ${new Date(st.at).toLocaleString("it-IT")} (${st.msg}).` : `Ultimo sync non riuscito: ${st.msg}.`) : "Non ancora sincronizzato." }),
+        h("div", { class: "row" }, h("button", { class: "btn", text: "Sincronizza ora", onclick: (e) => sync(e.target) }),
+          h("button", { class: "btn quiet", text: "Scollega", onclick: () => { store.del(GIST.token); store.del(GIST.id); store.del(GIST.state); storeLabel(); route(); } })));
+    } else {
+      out.append(h("ol", { class: "small" },
+        h("li", { text: "Su github.com: Settings → Developer settings → Fine-grained tokens → Generate new token, con il solo permesso Account permissions → Gists: Read and write." }),
+        h("li", { text: "Incollalo qui (resta solo in questo browser). Nel terminale: sync gist token <TOKEN>." })),
+        h("div", { class: "row" }, tok, h("button", { class: "btn", text: "Collega", onclick: (e) => {
+          const t = tok.value.trim();
+          if (!t || /\s/.test(t)) return toast("Incolla il token GitHub.", true);
+          store.set(GIST.token, t); store.del(GIST.id); store.del(GIST.state);
+          sync(e.target);
+        } })));
+    }
+    return h("section", { class: "card" }, h("h2", { text: "Sync tra computer (gist GitHub)" }),
+      h("p", { class: "muted", text: "Un file in un gist segreto del tuo GitHub tiene i progressi in comune fra i tuoi computer (pagina di 'gal web' e terminale). Ogni sync scarica, unisce e ricarica: nessuna copia sovrascrive l'altra." }), out);
+  }
   function viewProfile() {
     const st = api("stats");
     const dateIn = h("input", { type: "date", class: "box wide", value: st.exam_date, "aria-label": "data dell'esame", style: "max-width: 14em" });
@@ -1359,6 +1483,7 @@
         h("div", { class: "row" }, h("button", { class: "btn", text: "Esporta profilo (.json)", onclick: exportProfile }),
           h("button", { class: "btn ghost", text: "Importa profilo…", onclick: () => fileIn.click() }), fileIn),
         paste, h("div", { class: "row" }, h("button", { class: "btn quiet sm", text: "Importa il testo incollato", onclick: () => importText(paste.value) }))),
+      gistCard(),
       pastForm,
       st.exams.length ? h("section", { class: "card flat" }, h("h3", { text: "Simulazioni d'esame" }), h("div", { class: "scroll-x" }, h("table", null,
         h("thead", null, h("tr", null, h("th", { text: "data" }), h("th", { class: "num", text: "esercizi" }), h("th", { class: "num", text: "voto" }), h("th", { class: "num", text: "minuti" }))),

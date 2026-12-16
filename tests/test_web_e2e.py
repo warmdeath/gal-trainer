@@ -114,3 +114,42 @@ def test_device_runtime_in_a_real_browser(tmp_path):
     assert "pyodide-lock.json" in res["partial"] and "pyodide.asm.wasm" not in res["partial"]
     assert res["cdn"] == 8                       # pyodide.js + pyodide.asm.js for each of the 4 boots
     assert res["katex"] == 4 and res["math"] >= 1, res      # KaTeX pinned from jsdelivr, formulas typeset
+
+
+def test_gist_sync_between_two_browsers(tmp_path):
+    """Two computers keep everything through a secret gist (GitHub faked)."""
+    import functools
+    import http.server
+    import socket
+    from .fake_github import FakeGitHub
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not found")
+    tarball = os.environ.get("GAL_PYODIDE_TARBALL")
+    if not tarball and not all((web.cache_dir() / n).exists() for n in web.PYODIDE_FILES):
+        pytest.skip("no Pyodide: set GAL_PYODIDE_TARBALL")
+    site = web.build(tmp_path / "site", Path(tarball) if tarball else None)
+    with socket.socket() as s:                    # a plain static host: no terminal profile to share
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
+    handler.log_message = lambda *a: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        with FakeGitHub() as gh:
+            env = dict(os.environ, SITE_URL=f"http://127.0.0.1:{port}/", FAKE_GITHUB=gh.url)
+            out = subprocess.run([node, str(Path(__file__).parent / "e2e" / "gist_sync.js")], env=env,
+                                 capture_output=True, text=True, timeout=600)
+            res = json.loads(out.stdout.strip().splitlines()[-1])
+            assert "crash" not in res, res
+            assert not res["errors"], res
+            assert "token non valido" in res["bad"]
+            assert res["b"] == 2 and res["a"] == 2, res
+            assert "gist ✓" in res["label"]
+            prof = gh.profile()
+            assert len(prof["history"]) == 2 and len(gh.gists) == 1
+            assert next(iter(gh.gists.values()))["public"] is False
+    finally:
+        srv.shutdown()
+        srv.server_close()

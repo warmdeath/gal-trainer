@@ -51,7 +51,7 @@ KATEX_CDN = f"https://cdn.jsdelivr.net/npm/katex@{KATEX_VERSION}/dist/katex.min.
 STATIC = Path(__file__).resolve().parent / "static"
 PACKAGE = Path(__file__).resolve().parent.parent
 # not needed in the browser (terminal UI, PDF ingestion, this builder)
-EXCLUDE = {"cli.py", "__main__.py", "ai/chapter.py", "bank/ingest.py"}
+EXCLUDE = {"cli.py", "__main__.py", "ai/chapter.py", "bank/ingest.py", "gist.py"}
 EXCLUDE_DIRS = {"web", "__pycache__"}
 
 SKELETON = ('<!doctype html><html lang="it"><head><meta charset="utf-8">'
